@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Bedrock Config Editor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MINECRAFT CONFIG EDITOR</h1>
+            <p class="subtitle">The most powerful, customizable, and free Config Editor where you edit your settings visually!</p>
+        </header>
+
+```
+    <div class="actions">
+        <label for="fileInput" class="btn btn-primary">Load Config</label>
+        <input type="file" id="fileInput" accept=".json" style="display: none;">
+        <button id="downloadConfig" class="btn btn-success">Save Config</button>
+        <button id="resetDefaults" class="btn btn-warning">Reset</button>
+        <button id="toggleRaw" class="btn btn-secondary">Raw JSON</button>
+    </div>
+
+    <div id="rawJsonContainer" style="display: none;">
+        <h3>Raw JSON Editor</h3>
+        <textarea id="rawJsonEditor"></textarea>
+        <button id="applyRawJson" class="btn btn-primary">Apply Changes</button>
+    </div>
+
+    <div id="configSections"></div>
+
+    <div id="customVariables" style="display: none;">
+        <h2>CUSTOM VARIABLES</h2>
+        <p class="info-text">These variables are in your file but not in our standard categories. You can still edit them!</p>
+        <div id="customVariablesContent"></div>
+    </div>
+</div>
+
+<script src="config-definitions.js"></script>
+<script src="script.js"></script>
+```
+
+</body>
+</html>
