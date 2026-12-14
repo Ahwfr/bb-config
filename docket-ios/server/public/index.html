@@ -319,24 +319,25 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Chat</h1></div>
     <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
   </div>
-  <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:12px;padding:12px 16px">
+  <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:0;padding:12px 16px">
     <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:auto;text-align:center;font-size:14px;line-height:1.5;color:var(--mute);padding:0 24px">No messages yet.<br>What you add and finish shows up here.</div></sc-if>
     <sc-if value="{{typingOn}}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both">
+      <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both;padding-top:14px">
         <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{typingBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{typingLetter}}</span></span>
         <span style="display:flex;gap:4px;padding:16px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)))"><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .15s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .3s infinite"></i></span>
       </div>
     </sc-if>
     <sc-for list="{{chatMsgs}}" as="m" hint-placeholder-count="4">
-      <div style="display:flex;flex-direction:column;animation:up .35s both">
+      <div style="display:flex;flex-direction:column;animation:up .35s both;padding-top:{{m.pt}}px">
         <sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}">
           <button onClick="{{m.refOpen}}" style="align-self:center;max-width:300px;padding:8px 16px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)));font-size:12px;color:var(--mute);text-align:center;min-height:32px">{{m.text}}</button>
         </sc-if>
         <sc-if value="{{m.isOther}}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:flex-end;gap:8px">
-            <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{m.bg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{m.letter}}</span></span>
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{m.bg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{m.letter}}</span></span></sc-if>
+            <sc-if value="{{m.noHead}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:30px;flex:none"></span></sc-if>
             <div style="max-width:262px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
-              <span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span>
+              <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span></sc-if>
               <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
                 <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
                 <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
@@ -347,7 +348,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
         </sc-if>
         <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-            <span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span>
+            <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span></sc-if>
             <div style="max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
               <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
               <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
@@ -374,7 +375,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </sc-if>
     <sc-if value="{{hasChatMediaErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:12px;color:var(--acc);padding:0 8px">{{chatMediaErr}}</div></sc-if>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:999px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)))">
-      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" aria-label="Attach a picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
+      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*,video/*" aria-label="Attach a picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
       <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
       <input id="msg" type="text" placeholder="{{chatPh}}" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
       <button class="press" aria-label="Send" onClick="{{sendMsg}}" style="width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:opacity .2s;{{sendStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -425,7 +426,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
           </sc-for>
           <sc-if value="{{addCanAttach}}" hint-placeholder-val="{{ true }}">
             <div class="press" style="position:relative;height:72px;min-width:72px;padding:0 16px;border-radius:14px;border:1px dashed rgb(var(--ln)/calc(.34*var(--lnk)));display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>{{addAttachLabel}}</span>
-              <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple aria-label="Add a picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+              <input type="file" accept="image/*,video/*" multiple aria-label="Add a picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
             </div>
           </sc-if>
         </div>
@@ -559,6 +560,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <button aria-label="Close" onClick="{{lbClose}}" style="position:absolute;inset:0;width:100%;height:100%"></button>
   <sc-if value="{{lbImg}}" hint-placeholder-val="{{ true }}"><img src="{{lbSrc}}" alt="" style="position:relative;max-width:96%;max-height:88%;object-fit:contain;border-radius:8px"></sc-if>
   <sc-if value="{{lbVid}}" hint-placeholder-val="{{ false }}"><video src="{{lbSrc}}" controls autoplay playsinline style="position:relative;max-width:96%;max-height:88%;border-radius:8px;background:#000"></video></sc-if>
+  <a href="{{lbSrc}}" target="_blank" rel="noopener" style="position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;text-decoration:none">Open original</a>
   <button class="press" aria-label="Close the viewer" onClick="{{lbClose}}" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <sc-if value="{{lbMulti}}" hint-placeholder-val="{{ false }}">
     <button class="press" aria-label="Previous" onClick="{{lbPrev}}" style="position:absolute;left:12px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -836,24 +838,25 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
     <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.01em">Chat</h1></div>
   </div>
-  <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:12px;padding:12px 0">
+  <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:0;padding:12px 0">
     <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:auto;text-align:center;font-size:14px;line-height:1.5;color:var(--mute);padding:0 24px">No messages yet.<br>What you add and finish shows up here.</div></sc-if>
     <sc-if value="{{typingOn}}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both">
+      <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both;padding-top:14px">
         <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{typingBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{typingLetter}}</span></span>
         <span style="display:flex;gap:4px;padding:16px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)))"><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .15s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .3s infinite"></i></span>
       </div>
     </sc-if>
     <sc-for list="{{chatMsgs}}" as="m" hint-placeholder-count="4">
-      <div style="display:flex;flex-direction:column;animation:up .35s both">
+      <div style="display:flex;flex-direction:column;animation:up .35s both;padding-top:{{m.pt}}px">
         <sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}">
           <button onClick="{{m.refOpen}}" style="align-self:center;max-width:420px;padding:8px 16px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)));font-size:12px;color:var(--mute);text-align:center;min-height:32px">{{m.text}}</button>
         </sc-if>
         <sc-if value="{{m.isOther}}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:flex-end;gap:8px">
-            <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{m.bg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{m.letter}}</span></span>
+          <div style="display:flex;align-items:flex-start;gap:8px">
+            <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{m.bg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{m.letter}}</span></span></sc-if>
+            <sc-if value="{{m.noHead}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:30px;flex:none"></span></sc-if>
             <div style="max-width:460px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
-              <span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span>
+              <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span></sc-if>
               <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
                 <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
                 <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
@@ -864,7 +867,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
         </sc-if>
         <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-            <span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span>
+            <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span></sc-if>
             <div style="max-width:480px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
               <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
               <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
@@ -891,7 +894,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </sc-if>
     <sc-if value="{{hasChatMediaErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:12px;color:var(--acc);padding:0 8px">{{chatMediaErr}}</div></sc-if>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:999px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)))">
-      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" aria-label="Attach a picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
+      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*,video/*" aria-label="Attach a picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
       <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
       <input id="msg" type="text" placeholder="{{chatPh}}" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
       <button class="press" aria-label="Send" onClick="{{sendMsg}}" style="width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:opacity .2s;{{sendStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -944,7 +947,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
           </sc-for>
           <sc-if value="{{addCanAttach}}" hint-placeholder-val="{{ true }}">
             <div class="press" style="position:relative;height:72px;min-width:72px;padding:0 16px;border-radius:14px;border:1px dashed rgb(var(--ln)/calc(.34*var(--lnk)));display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>{{addAttachLabel}}</span>
-              <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple aria-label="Add a picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+              <input type="file" accept="image/*,video/*" multiple aria-label="Add a picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
             </div>
           </sc-if>
         </div>
@@ -1078,6 +1081,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <button aria-label="Close" onClick="{{lbClose}}" style="position:absolute;inset:0;width:100%;height:100%"></button>
   <sc-if value="{{lbImg}}" hint-placeholder-val="{{ true }}"><img src="{{lbSrc}}" alt="" style="position:relative;max-width:96%;max-height:88%;object-fit:contain;border-radius:8px"></sc-if>
   <sc-if value="{{lbVid}}" hint-placeholder-val="{{ false }}"><video src="{{lbSrc}}" controls autoplay playsinline style="position:relative;max-width:96%;max-height:88%;border-radius:8px;background:#000"></video></sc-if>
+  <a href="{{lbSrc}}" target="_blank" rel="noopener" style="position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;text-decoration:none">Open original</a>
   <button class="press" aria-label="Close the viewer" onClick="{{lbClose}}" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <sc-if value="{{lbMulti}}" hint-placeholder-val="{{ false }}">
     <button class="press" aria-label="Previous" onClick="{{lbPrev}}" style="position:absolute;left:12px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -1780,14 +1784,16 @@ class Component extends DCLogic {
   }
   // Pictures are shrunk to 1600 px and saved as JPEG before they go up; videos go as they are.
   prepFile(f) {
-    const t = (f.type || '').toLowerCase();
+    let t = (f.type || '').toLowerCase();
+    if (!t) { const x = ((f.name || '').split('.').pop() || '').toLowerCase(); t = { heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp', wmv: 'video/x-ms-wmv', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }[x] || ''; }
     if (t.indexOf('video/') === 0) {
-      if (!/^video\/(mp4|webm|quicktime)$/.test(t)) return Promise.reject(new Error('Use an MP4, WebM or MOV video.'));
-      if (f.size > 25 * 1048576) return Promise.reject(new Error('Videos can be up to 25 MB.'));
+      if (f.size > 50 * 1048576) return Promise.reject(new Error('Videos can be up to 50 MB.'));
       return Promise.resolve({ blob: f, type: t, kind: 'video' });
     }
-    if (t.indexOf('image/') !== 0) return Promise.reject(new Error('Pick a picture or a video.'));
-    if (t === 'image/gif') return f.size > 8 * 1048576 ? Promise.reject(new Error('Pictures can be up to 8 MB.')) : Promise.resolve({ blob: f, type: t, kind: 'image' });
+    if (t.indexOf('image/') !== 0 || t === 'image/svg+xml') return Promise.reject(new Error('Pick a picture or a video.'));
+    const asIs = () => (f.size > 20 * 1048576 ? Promise.reject(new Error('Pictures can be up to 20 MB.')) : Promise.resolve({ blob: f, type: t, kind: 'image' }));
+    if (t === 'image/gif') return asIs();
+    // Pictures the browser can read are shrunk to 1600 px JPEG; any other kind (HEIC, TIFF and so on) goes up unchanged.
     return new Promise((res, rej) => {
       const u = URL.createObjectURL(f); const im = new Image();
       im.onload = () => {
@@ -1795,9 +1801,9 @@ class Component extends DCLogic {
         const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
         const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image' }) : rej(new Error('Could not read that picture.'))), 'image/jpeg', 0.84);
+        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image' }) : asIs().then(res, rej)), 'image/jpeg', 0.84);
       };
-      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('That picture format is not supported.')); };
+      im.onerror = () => { URL.revokeObjectURL(u); asIs().then(res, rej); };
       im.src = u;
     });
   }
@@ -1807,7 +1813,7 @@ class Component extends DCLogic {
       x.open('POST', this.base() + '/api/media?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token) + '&type=' + encodeURIComponent(type));
       x.timeout = 240000;
       x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(Math.round(100 * e.loaded / e.total)); };
-      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else rej(new Error(j.error || 'Upload failed. Try again.')); };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else if (x.status === 404 || x.status === 405 || j.error === 'bad json' || j.error === 'POST only') rej(new Error('The team server is out of date and cannot take pictures or videos yet. Update it (Deploy Docket) and try again.')); else rej(new Error(j.error || 'Upload failed. Try again.')); };
       x.onerror = () => rej(new Error('Could not upload. Check your connection.'));
       x.ontimeout = () => rej(new Error('The upload took too long. Try a smaller file.'));
       x.send(blob);
@@ -2196,9 +2202,12 @@ class Component extends DCLogic {
     const dWho = d && d.claimedBy ? this.who(d.claimedBy) : null;
 
     // ---- chat ----
-    const chatMsgs = s.chat.slice().reverse().map((m) => {
+    // Like Discord: a run of messages from one person within a few minutes shares one name, picture and time, with no gap between them.
+    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
+    const chatMsgs = chatAnn.slice().reverse().map((m) => {
       const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null;
       return {
+        pt: m.pt, showHead: m.head, noHead: !m.head,
         id: m.id, isSys: m.from === 'sys', isMe: m.from === 'me', isOther: m.from !== 'sys' && m.from !== 'me',
         name: w ? w.name : '', bg: w ? w.bg : '', letter: w ? w.letter : '', text: m.text, time: m.t,
         hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => r && this.openSheet('detail', r.id),
@@ -2720,14 +2729,16 @@ class Component extends DCLogic {
   }
   // Pictures are shrunk to 1600 px and saved as JPEG before they go up; videos go as they are.
   prepFile(f) {
-    const t = (f.type || '').toLowerCase();
+    let t = (f.type || '').toLowerCase();
+    if (!t) { const x = ((f.name || '').split('.').pop() || '').toLowerCase(); t = { heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp', wmv: 'video/x-ms-wmv', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }[x] || ''; }
     if (t.indexOf('video/') === 0) {
-      if (!/^video\/(mp4|webm|quicktime)$/.test(t)) return Promise.reject(new Error('Use an MP4, WebM or MOV video.'));
-      if (f.size > 25 * 1048576) return Promise.reject(new Error('Videos can be up to 25 MB.'));
+      if (f.size > 50 * 1048576) return Promise.reject(new Error('Videos can be up to 50 MB.'));
       return Promise.resolve({ blob: f, type: t, kind: 'video' });
     }
-    if (t.indexOf('image/') !== 0) return Promise.reject(new Error('Pick a picture or a video.'));
-    if (t === 'image/gif') return f.size > 8 * 1048576 ? Promise.reject(new Error('Pictures can be up to 8 MB.')) : Promise.resolve({ blob: f, type: t, kind: 'image' });
+    if (t.indexOf('image/') !== 0 || t === 'image/svg+xml') return Promise.reject(new Error('Pick a picture or a video.'));
+    const asIs = () => (f.size > 20 * 1048576 ? Promise.reject(new Error('Pictures can be up to 20 MB.')) : Promise.resolve({ blob: f, type: t, kind: 'image' }));
+    if (t === 'image/gif') return asIs();
+    // Pictures the browser can read are shrunk to 1600 px JPEG; any other kind (HEIC, TIFF and so on) goes up unchanged.
     return new Promise((res, rej) => {
       const u = URL.createObjectURL(f); const im = new Image();
       im.onload = () => {
@@ -2735,9 +2746,9 @@ class Component extends DCLogic {
         const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
         const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image' }) : rej(new Error('Could not read that picture.'))), 'image/jpeg', 0.84);
+        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image' }) : asIs().then(res, rej)), 'image/jpeg', 0.84);
       };
-      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('That picture format is not supported.')); };
+      im.onerror = () => { URL.revokeObjectURL(u); asIs().then(res, rej); };
       im.src = u;
     });
   }
@@ -2747,7 +2758,7 @@ class Component extends DCLogic {
       x.open('POST', this.base() + '/api/media?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token) + '&type=' + encodeURIComponent(type));
       x.timeout = 240000;
       x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(Math.round(100 * e.loaded / e.total)); };
-      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else rej(new Error(j.error || 'Upload failed. Try again.')); };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else if (x.status === 404 || x.status === 405 || j.error === 'bad json' || j.error === 'POST only') rej(new Error('The team server is out of date and cannot take pictures or videos yet. Update it (Deploy Docket) and try again.')); else rej(new Error(j.error || 'Upload failed. Try again.')); };
       x.onerror = () => rej(new Error('Could not upload. Check your connection.'));
       x.ontimeout = () => rej(new Error('The upload took too long. Try a smaller file.'));
       x.send(blob);
@@ -3136,9 +3147,12 @@ class Component extends DCLogic {
     const dWho = d && d.claimedBy ? this.who(d.claimedBy) : null;
 
     // ---- chat ----
-    const chatMsgs = s.chat.slice().reverse().map((m) => {
+    // Like Discord: a run of messages from one person within a few minutes shares one name, picture and time, with no gap between them.
+    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
+    const chatMsgs = chatAnn.slice().reverse().map((m) => {
       const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null;
       return {
+        pt: m.pt, showHead: m.head, noHead: !m.head,
         id: m.id, isSys: m.from === 'sys', isMe: m.from === 'me', isOther: m.from !== 'sys' && m.from !== 'me',
         name: w ? w.name : '', bg: w ? w.bg : '', letter: w ? w.letter : '', text: m.text, time: m.t,
         hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => r && this.openSheet('detail', r.id),

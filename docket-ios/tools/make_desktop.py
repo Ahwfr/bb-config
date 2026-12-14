@@ -37,7 +37,7 @@ rep('<div class="card" style="height:416px;display:flex;','<div class="card" sty
 rep('<div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">',
     '<div style="position:absolute;left:264px;right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:40px 48px 24px;animation:fade .35s both">')
 rep('<div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">','<div style="display:flex;align-items:center;justify-content:space-between;height:48px">')
-rep('column-reverse;gap:12px;padding:12px 16px">','column-reverse;gap:12px;padding:12px 0">')
+rep('column-reverse;gap:0;padding:12px 16px">','column-reverse;gap:0;padding:12px 0">')
 rep('<div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:8px">','<div style="padding:8px 0 0;display:flex;flex-direction:column;gap:8px">')
 rep('max-width:262px;display:flex;flex-direction:column;gap:4px;align-items:flex-start','max-width:460px;display:flex;flex-direction:column;gap:4px;align-items:flex-start')
 rep('max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px','max-width:480px;padding:12px 16px;border-radius:20px 20px 6px 20px')

@@ -10,8 +10,9 @@ const rand = (n, alphabet) => {
 };
 const ID = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const CH = 1048576; // media is stored in exactly 1 MiB pieces (the last one may be shorter)
-const MEDIA_TYPES = { 'image/jpeg': 8, 'image/png': 8, 'image/webp': 8, 'image/gif': 8, 'video/mp4': 25, 'video/webm': 25, 'video/quicktime': 25 }; // max MB
-const TEAM_MEDIA_MB = 400;
+// Any picture or video type is kept as it came. SVG is refused because it can carry scripts.
+const mediaMax = (type) => (/^image\/[a-z0-9][a-z0-9.+-]{0,60}$/.test(type) && type !== 'image/svg+xml' ? 20 : /^video\/[a-z0-9][a-z0-9.+-]{0,60}$/.test(type) ? 50 : 0); // max MB
+const TEAM_MEDIA_MB = 1000;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 
 // One Durable Object per team. It owns the team's data and every connected device.
@@ -138,8 +139,8 @@ export class Team extends DurableObject {
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
     if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
     const type = (url.searchParams.get('type') || '').toLowerCase();
-    const maxMb = MEDIA_TYPES[type];
-    if (!maxMb) return json({ error: 'That file type is not supported. Use a picture (JPEG, PNG, WebP, GIF) or a video (MP4, WebM, MOV).' }, 415);
+    const maxMb = mediaMax(type);
+    if (!maxMb) return json({ error: 'That file type is not supported. Pick a picture or a video.' }, 415);
     const len = Number(request.headers.get('content-length') || 0);
     if (!len) return json({ error: 'Empty file.' }, 400);
     if (len > maxMb * 1048576) return json({ error: 'That file is too big (up to ' + maxMb + ' MB).' }, 413);
@@ -195,7 +196,7 @@ export class Team extends DurableObject {
     }
     const headers = {
       'content-type': type, 'accept-ranges': 'bytes', 'content-length': String(end - start + 1),
-      'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff',
+      'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'content-security-policy': "sandbox; default-src 'none'",
     };
     if (status === 206) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + size;
     if (request.method === 'HEAD') return new Response(null, { status, headers });
