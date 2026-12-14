@@ -30,3 +30,4 @@ when it reconnects. Teams are joined with an 8 character code (profile, Team cod
 
 The IPA is **unsigned**. Sign it with your own Apple ID using AltStore, Sideloadly, TrollStore or similar.
 The APK is signed with a throwaway debug key: to update, uninstall the old one first (nothing is lost, the team is on the server).
+
