@@ -56,6 +56,7 @@
       "synopsis": "Team to-do list",
       "maintainer": "Docket <docket@example.invalid>",
       "artifactName": "Docket-x86_64.AppImage"
-    }
+    },
+    "afterPack": "afterPack.js"
   }
 }
