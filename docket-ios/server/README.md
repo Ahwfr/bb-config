@@ -47,3 +47,10 @@ Uploads (any type, up to 50 MB each) are kept in an R2 bucket named `docket-medi
 A team may store `MEDIA_CAP_MB` (9000 in `wrangler.toml`). When it is full the oldest files are deleted first, except files a member
 marked important with the pin; the cards of deleted files say "Removed to free space". Pictures and videos open in the app; everything
 else downloads (the server always sends it as an attachment, never as a page).
+
+## Limits that keep it free
+
+R2's free plan gives 10 GB, 1 million uploads and 10 million downloads a month. A counter for the whole server (`src/quota.js`)
+stops the app at 9 GB, 900 000 uploads and 9 000 000 downloads a month, across all teams. At the limit the app says so
+and refuses more; nothing is billed. The numbers are in `wrangler.toml` (`GLOBAL_CAP_MB`, `CLASS_A_CAP`, `CLASS_B_CAP`).
+Deleting files is free and is never counted.

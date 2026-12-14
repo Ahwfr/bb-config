@@ -1,5 +1,6 @@
 import { Team } from './team.js';
-export { Team };
+import { Quota } from './quota.js';
+export { Team, Quota };
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

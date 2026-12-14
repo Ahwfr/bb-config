@@ -13,9 +13,18 @@ run_worker_first = ["/api/*"]
 name = "TEAM"
 class_name = "Team"
 
+# One counter for the whole server keeps the account inside R2's free limits (see quota.js).
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "Quota"
+
 [[migrations]]
 tag = "team-1"
 new_sqlite_classes = ["Team"]
+
+[[migrations]]
+tag = "quota-1"
+new_sqlite_classes = ["Quota"]
 
 # Uploaded pictures, videos and files are kept in this R2 bucket (10 GB are free).
 [[r2_buckets]]
@@ -25,3 +34,8 @@ bucket_name = "docket-media"
 [vars]
 # Most a team may store. When it is full the oldest files go first (not the ones marked important). Keep it under 10 GB.
 MEDIA_CAP_MB = "9000"
+# Server-wide limits, a little under what R2 gives for free (10 GB, 1 million uploads and 10 million downloads a month).
+# When one is reached the app refuses more instead of costing money.
+GLOBAL_CAP_MB = "9000"
+CLASS_A_CAP = "900000"
+CLASS_B_CAP = "9000000"

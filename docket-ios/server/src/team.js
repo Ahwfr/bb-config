@@ -139,6 +139,17 @@ export class Team extends DurableObject {
     return q;
   }
 
+  // The server-wide limits (see quota.js). If the counter cannot be reached the answer is "no".
+  async quota(path, body) {
+    try {
+      const stub = this.env.QUOTA.get(this.env.QUOTA.idFromName('all'));
+      const r = await stub.fetch('https://quota' + path, { method: 'POST', body: JSON.stringify({ team: this.ctx.id.toString(), ...body }) });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  }
+
+  syncQuota() { this.ctx.waitUntil(this.quota('/set', { bytes: this.usedBytes() })); }
+
   usedBytes() {
     const q = this.sql();
     return (Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM files').one().n) || 0) + (Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM media').one().n) || 0);
@@ -154,6 +165,7 @@ export class Team extends DurableObject {
       if (q.exec('DELETE FROM files WHERE id = ? RETURNING id', id).toArray().length) keys.push(id);
     }
     for (let i = 0; i < keys.length; i += 1000) this.ctx.waitUntil(this.env.MEDIA.delete(keys.slice(i, i + 1000)).catch(() => {}));
+    this.syncQuota();
   }
 
   // The uploaded file arrives as the raw request body.
@@ -167,14 +179,20 @@ export class Team extends DurableObject {
     const len = Number(request.headers.get('content-length') || 0);
     if (!len) return json({ error: 'Empty file.' }, 400);
     if (len > MAX_FILE_MB * 1048576) return json({ error: 'That file is too big (up to ' + MAX_FILE_MB + ' MB).' }, 413);
-    const cap = capBytes(this.env);
-    if (len > cap) return json({ error: 'That file is bigger than the team storage.' }, 413);
+    // Server-wide limits first (R2's free plan): stored bytes shared by every team, and uploads per month.
+    const peek = await this.quota('/peek', {});
+    if (!peek) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
+    const cap = Math.max(0, Math.min(capBytes(this.env), peek.cap - peek.others));
+    if (len > capBytes(this.env)) return json({ error: 'That file is bigger than the team storage.' }, 413);
+    const charge = await this.quota('/charge', { kind: 'a' });
+    if (!charge) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
+    if (!charge.ok) return json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429);
     const q = this.sql();
     // Storage full: the oldest files go first, except the ones marked important.
     let used = this.usedBytes(); const freed = [];
     while (used + len > cap) {
       const old = q.exec('SELECT id, size FROM files WHERE keep = 0 ORDER BY ts ASC, id ASC LIMIT 1').toArray()[0];
-      if (!old) return json({ error: 'The team storage is full of files marked important. Unmark some or delete a post to make room.' }, 507);
+      if (!old) return json({ error: cap < capBytes(this.env) ? 'The server storage is full of files marked important. Unmark some or delete a post to make room.' : 'The team storage is full of files marked important. Unmark some or delete a post to make room.' }, 507);
       this.dropMedia([old.id]); used -= old.size; freed.push(old.id);
     }
     const id = 'm' + rand(22, ID);
@@ -192,6 +210,7 @@ export class Team extends DurableObject {
     }
     const kind = kindOf(type);
     q.exec('INSERT INTO files(id, type, name, kind, size, by, ts, keep) VALUES(?, ?, ?, ?, ?, ?, ?, 0)', id, type, name, kind, size, uid, Date.now());
+    await this.quota('/set', { bytes: this.usedBytes() });
     if (freed.length) await this.afterFreed(freed);
     return json({ id, kind, name, size });
   }
@@ -229,6 +248,9 @@ export class Team extends DurableObject {
     if (status === 206) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + size;
     if (request.method === 'HEAD') return new Response(null, { status, headers });
     if (!legacy) {
+      const c = await this.quota('/charge', { kind: 'b' });
+      if (!c) return new Response('Try again in a moment', { status: 503 });
+      if (!c.ok) return new Response('The monthly download limit of the free storage plan is used up.', { status: 429 });
       const obj = await this.env.MEDIA.get(id, status === 206 ? { range: { offset: start, length: end - start + 1 } } : undefined);
       if (!obj) return new Response('Not found', { status: 404 });
       return new Response(obj.body, { status, headers });
