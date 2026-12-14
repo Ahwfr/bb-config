@@ -1,8 +1,9 @@
 # Docket for iOS
 
 A team to-do app: separate Fixes and Features lists, majority-vote on feature ideas, claim and finish work,
-a swipe-to-claim Find deck, crew chat, light and dark mode. This is the design prototype packaged as an iPhone app:
-the interface is real, the teammates and data are simulated and live on the device only.
+a swipe-to-claim Find deck, chat, light and dark mode. The app starts empty. Everything you add is saved on this
+device only; there is no server yet, so it is a one-person app for now (a feature you suggest needs one vote, yours).
+Sharing a list with real teammates needs a backend.
 
 ## How it is built
 

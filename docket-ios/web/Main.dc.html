@@ -256,10 +256,11 @@ body{margin:0}
 <sc-if value="{{tabChat}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">
-    <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Crew chat</h1><span style="width:8px;height:8px;border-radius:50%;background:#ee6a2c"></span></div>
+    <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Chat</h1></div>
     <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
   </div>
   <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:12px;padding:12px 16px">
+    <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:auto;text-align:center;font-size:14px;line-height:1.5;color:var(--mute);padding:0 24px">No messages yet.<br>What you add and finish shows up here.</div></sc-if>
     <sc-if value="{{typingOn}}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both">
         <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{typingBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{typingLetter}}</span></span>
@@ -301,7 +302,7 @@ body{margin:0}
     </sc-if>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)))">
       <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
-      <input id="msg" type="text" placeholder="Message the crew" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
+      <input id="msg" type="text" placeholder="Write a message" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
       <button class="press" aria-label="Send" onClick="{{sendMsg}}" style="width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:opacity .2s;{{sendStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
   </div>
@@ -399,14 +400,6 @@ body{margin:0}
         <sc-if value="{{noMine}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--mute);padding:8px 2px">Nothing claimed yet. Try the Find tab.</div></sc-if>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <span style="font-size:12px;font-weight:500;color:var(--mute)">The crew (sample teammates)</span>
-        <div style="display:flex;gap:12px">
-          <sc-for list="{{crewList}}" as="p" hint-placeholder-count="4">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1"><span style="width:48px;height:48px;border-radius:50%;background:{{p.bg}};display:grid;place-items:center"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{p.letter}}</span></span><span style="font-size:12px;color:var(--ink2)">{{p.name}}</span></div>
-          </sc-for>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:500;color:var(--mute)">Appearance</span>
         <div role="group" aria-label="Appearance" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{thDown}}" onPointerMove="{{thMove}}" onPointerUp="{{thUp}}" onPointerCancel="{{thUp}}">
 <span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:var(--ink);box-shadow:0 1px 3px rgb(var(--sh)/calc(.2*var(--shk)));transform:translateX(calc({{thPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
@@ -417,7 +410,7 @@ body{margin:0}
       </div>
       <div style="display:flex;gap:12px">
         <button class="press" onClick="{{switchProfile}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600">Change picture</button>
-        <button class="press" onClick="{{resetDemo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600;color:var(--ink2)">Reset sample data</button>
+        <button class="press" onClick="{{resetDemo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600;color:var(--ink2)">{{clearLabel}}</button>
       </div>
     </div>
     </sc-if>
@@ -439,14 +432,11 @@ class Component extends DCLogic {
     super(props);
     this.nid = 100; this.tk = 0; this.timers = [];
     this.C = { coral: '#ee6a2c', mint: '#ee6a2c', violet: '#ee6a2c' };
-    this.crew = ['mia', 'jonas', 'priya', 'kai'];
-    this.need = 3; // majority of a team of five
-    this.team = {
-      mia: { name: 'Mia', bg: '#ee6a2c' },
-      jonas: { name: 'Jonas', bg: 'linear-gradient(135deg,#f6f2ec,#bfb4a6)' },
-      priya: { name: 'Priya', bg: '#d9cfc3' },
-      kai: { name: 'Kai', bg: 'repeating-linear-gradient(45deg,#e8e1d8 0 5px,#d2c8bb 5px 10px)' },
-    };
+    // Nobody else is on the app yet: this build keeps everything on this device and has no teammates.
+    this.crew = [];
+    this.size = 1 + this.crew.length;
+    this.need = Math.floor(this.size / 2) + 1; // majority of everyone on the app
+    this.team = {};
     this.AV = [
       '#ee6a2c',
       '#f3a77f',
@@ -457,54 +447,57 @@ class Component extends DCLogic {
       'repeating-linear-gradient(45deg,#e8e1d8 0 5px,#d2c8bb 5px 10px)',
       'radial-gradient(#a8998a 1.4px,transparent 1.8px) 0 0/8px 8px,#ebe5dc',
     ];
-    this.replies = ['On it.', 'Nice, I will take a look.', 'Can you add a log line for that?', 'Works on my side.', 'Good catch.', 'Shipping that tonight.'];
     this.state = {
       screen: 'welcome', name: '', avatar: 0, photo: '',
       tab: 'fixes', fixFilter: 'open', featTab: 'vote',
       sheet: '', sheetId: 0, confirmDel: false,
       addType: 'fix', addTitle: '', addNote: '', addSize: 'M', addArea: 'Other',
-      items: this.seedItems(), chat: this.seedChat(), draft: '', chatRef: 0, typing: '', unread: 0,
+      items: [], chat: [], draft: '', chatRef: 0, typing: '', unread: 0,
       drag: { x: 0, y: 0, on: false }, fly: '', noAnim: false, passed: [],
       toast: '',
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
     };
+    this.loadSaved();
     this.S = this.state;
   }
 
+  // ---- saving: everything stays on this device ----
+  loadSaved() {
+    try {
+      const raw = localStorage.getItem('docket-data'); if (!raw) return;
+      const d = JSON.parse(raw); if (!d || d.v !== 1) return;
+      const st = this.state;
+      if (Array.isArray(d.items)) st.items = d.items;
+      if (Array.isArray(d.chat)) st.chat = d.chat;
+      if (Array.isArray(d.passed)) st.passed = d.passed;
+      if (typeof d.photo === 'string') st.photo = d.photo;
+      if (typeof d.avatar === 'number') st.avatar = d.avatar;
+      if (typeof d.name === 'string') st.name = d.name;
+      if (typeof d.nid === 'number') this.nid = Math.max(this.nid, d.nid);
+      if (st.name.trim()) st.screen = 'app';
+    } catch (x) {}
+  }
+  save() {
+    clearTimeout(this.saveT);
+    this.saveT = setTimeout(() => {
+      try {
+        const s = this.S;
+        localStorage.setItem('docket-data', JSON.stringify({ v: 1, name: s.name, avatar: s.avatar, photo: s.photo, items: s.items, chat: s.chat, passed: s.passed, nid: this.nid }));
+      } catch (x) {}
+    }, 250);
+  }
+
   seedItems() {
-    const it = (id, kind, title, note, size, area, by, claimedBy, done, stage, votes) =>
-      ({ id, kind, title, note, size, area, by, claimedBy, done, stage, votes });
-    return [
-      it(1, 'fix', 'Chains and lanterns missing in the viewer', 'Both blocks show as empty cells in the blueprint preview. Check the shape table.', 'M', 'Overlay', 'mia', '', false, '', {}),
-      it(2, 'fix', 'Skull and dragon head blocks missing in previews', 'The model loads but the head never reaches the preview atlas.', 'S', 'Overlay', 'jonas', 'kai', false, '', {}),
-      it(3, 'fix', 'Title screen ignores slim or thick arm skins', 'The studio model always uses one arm width. Read the skin type and swap the mesh.', 'M', 'Launcher', 'priya', '', false, '', {}),
-      it(4, 'fix', 'Grey boxes in the 3D seed map', 'Half received chunks read as stone. Needs a settle check before meshing.', 'L', 'Overlay', 'priya', '', false, '', {}),
-      it(5, 'fix', 'Cut down verbose debug logging', 'The overlay log grows too fast during a long session.', 'S', 'Overlay', 'mia', 'jonas', false, '', {}),
-      it(6, 'fix', 'Hover text on the menu points the wrong way', 'The tooltip arrow flips when the button sits near the right edge.', 'S', 'Launcher', 'jonas', '', false, '', {}),
-      it(7, 'fix', 'Window rename stutter', 'Renaming the window froze the game for a moment. Fixed by timing the call.', 'S', 'Launcher', 'priya', 'priya', true, '', {}),
-      it(8, 'feature', 'Material list with counts and missing items', 'Show what a blueprint needs, what is placed and what is still missing.', 'L', 'Overlay', 'jonas', '', false, 'approved', { mia: 'yes', jonas: 'yes', priya: 'yes', kai: 'yes' }),
-      it(9, 'feature', 'Undo the last placement', 'One key to take back the last block or group that was placed.', 'M', 'Overlay', 'kai', '', false, 'approved', { mia: 'yes', jonas: 'yes', kai: 'yes', priya: 'no' }),
-      it(10, 'feature', 'Layer view for blueprints', 'Step through a blueprint one layer at a time.', 'M', 'Overlay', 'mia', 'mia', false, 'approved', { mia: 'yes', kai: 'yes', priya: 'yes' }),
-      it(11, 'feature', 'Replay mod', 'Record a session and play it back from any camera.', 'L', 'Overlay', 'priya', '', false, 'voting', { mia: 'yes', kai: 'yes' }),
-      it(12, 'feature', 'Server list with pings', 'Saved servers on the launcher home screen with a live ping.', 'M', 'Launcher', 'kai', '', false, 'voting', { jonas: 'yes', priya: 'no' }),
-      it(13, 'feature', 'Screenshot gallery and world backups', 'Browse screenshots and keep a rolling backup of each world.', 'L', 'Launcher', 'mia', '', false, 'voting', { mia: 'yes', priya: 'no', kai: 'no' }),
-      it(14, 'feature', 'Discord rich presence', 'Show the world or server in the player\'s Discord status.', 'S', 'Bot', 'kai', '', false, 'declined', { kai: 'yes', mia: 'no', jonas: 'no', priya: 'no' }),
-    ];
+    return [];
   }
 
   seedChat() {
-    return [
-      { id: 1, from: 'mia', text: 'Pushed the sidebar fix. Can someone test it on Linux?', t: '9:12', ref: 0 },
-      { id: 2, from: 'kai', text: 'Taking the skull preview bug.', t: '9:20', ref: 2 },
-      { id: 3, from: 'sys', text: 'Kai claimed a fix', t: '9:20', ref: 2 },
-      { id: 4, from: 'priya', text: 'The grey boxes are back in the seed map. This one is nasty.', t: '9:41', ref: 4 },
-      { id: 5, from: 'jonas', text: 'Replay mod is up for a vote. Please look when you can.', t: '10:05', ref: 11 },
-    ];
+    return [];
   }
 
   // ---- state helpers: this.S always holds the newest state ----
-  upd(p) { this.S = Object.assign({}, this.S, p); this.setState(p); }
+  upd(p) { this.S = Object.assign({}, this.S, p); this.setState(p); if ('items' in p || 'chat' in p || 'name' in p || 'avatar' in p || 'photo' in p || 'passed' in p) this.save(); }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
   componentDidMount() {
     try {
@@ -548,7 +541,7 @@ class Component extends DCLogic {
       const ph = this.S.photo;
       return { name: nm, letter: ph ? '' : nm.charAt(0).toUpperCase(), bg: ph ? 'url(' + ph + ') center/cover no-repeat' : this.AV[Math.max(0, this.S.avatar)] };
     }
-    const t = this.team[id];
+    const t = this.team[id] || { name: 'Someone', bg: '#d9cfc3' };
     return { name: t.name, letter: t.name.charAt(0), bg: t.bg };
   }
   toast(msg) {
@@ -606,7 +599,7 @@ class Component extends DCLogic {
   tally(it) {
     let yes = 0, no = 0;
     Object.keys(it.votes).forEach((k) => { if (it.votes[k] === 'yes') yes++; else no++; });
-    return { yes, no, wait: 5 - yes - no };
+    return { yes, no, wait: this.size - yes - no };
   }
   resolve(id) {
     const it = this.item(id); if (!it || it.stage !== 'voting') return;
@@ -698,12 +691,6 @@ class Component extends DCLogic {
     const text = this.S.draft.trim(); if (!text) return;
     this.say({ from: 'me', text, ref: this.S.chatRef });
     this.upd({ draft: '', chatRef: 0 });
-    const who = this.crew[Math.floor(Math.random() * this.crew.length)];
-    this.later(() => this.upd({ typing: who }), 700);
-    this.later(() => {
-      this.upd({ typing: '' });
-      this.say({ from: who, text: this.replies[Math.floor(Math.random() * this.replies.length)] });
-    }, 2300);
   }
   submitAdd() {
     const s = this.S; const title = s.addTitle.trim(); if (!title) return;
@@ -716,8 +703,14 @@ class Component extends DCLogic {
     this.say({ from: 'sys', text: this.mine() + (isFix ? ' added a fix: ' : ' suggested: ') + title, ref: id });
   }
   resetDemo() {
-    this.upd({ items: this.seedItems(), chat: this.seedChat(), passed: [], sheet: '', tab: 'fixes', unread: 0, typing: '', draft: '', chatRef: 0 });
-    this.toast('Sample data restored');
+    if (!this.S.clearArm) {
+      this.upd({ clearArm: true });
+      this.later(() => this.upd({ clearArm: false }), 3000);
+      return;
+    }
+    this.upd({ items: [], chat: [], passed: [], clearArm: false, exp: {}, tab: 'fixes', unread: 0, typing: '', draft: '', chatRef: 0 });
+    this.closeSheet();
+    this.toast('Everything cleared');
   }
   setTab(t) { this.upd({ tab: t, unread: t === 'chat' ? 0 : this.S.unread }); }
   openAdd() { this.ck = (this.ck || 0) + 1; this.upd({ sheet: 'add', addType: this.S.tab === 'features' ? 'feature' : 'fix', confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
@@ -781,8 +774,9 @@ class Component extends DCLogic {
 
     const vvm = (it, i) => {
       const base = vm(it, i); const t = this.tally(it); const mv = it.votes.me || '';
-      const names = (val) => Object.keys(it.votes).filter((k) => it.votes[k] === val).map((k) => (k === 'me' ? 'You' : this.team[k].name)).join(', ') || 'nobody';
-      const cells = []; for (let k = 0; k < 5; k++) cells.push(k < t.yes ? '#ee6a2c' : k < t.yes + t.no ? 'var(--ink)' : 'rgb(var(--ln)/calc(.14*var(--lnk)))');
+      const names = (val) => Object.keys(it.votes).filter((k) => it.votes[k] === val).map((k) => (k === 'me' ? 'You' : (this.team[k] ? this.team[k].name : 'Someone'))).join(', ') || 'nobody';
+      const yc = Math.min(5, Math.round(5 * t.yes / this.size)), nc = Math.min(5 - yc, Math.round(5 * t.no / this.size));
+      const cells = []; for (let k = 0; k < 5; k++) cells.push(k < yc ? '#ee6a2c' : k < yc + nc ? 'var(--ink)' : 'rgb(var(--ln)/calc(.14*var(--lnk)))');
       const voting = it.stage === 'voting';
       return Object.assign(base, {
         voting, c1: cells[0], c2: cells[1], c3: cells[2], c4: cells[3], c5: cells[4],
@@ -903,7 +897,7 @@ class Component extends DCLogic {
       rewindStyle: 'opacity:' + (s.passed.length ? 1 : 0.35),
       bringBack: () => this.upd({ passed: [] }), hasPassed: s.passed.length > 0,
 
-      chatMsgs, typingOn: !!ty, typingBg: ty ? ty.bg : '', typingLetter: ty ? ty.letter : '', typingName: ty ? ty.name : '',
+      chatMsgs, chatEmpty: s.chat.length === 0, typingOn: !!ty, typingBg: ty ? ty.bg : '', typingLetter: ty ? ty.letter : '', typingName: ty ? ty.name : '',
       draft: s.draft, setDraft: (e) => this.upd({ draft: e.target.value }),
       draftKey: (e) => { if (e.key === 'Enter') this.send(); },
       sendMsg: () => this.send(), sendStyle: 'opacity:' + (s.draft.trim() ? 1 : 0.4),
@@ -961,8 +955,8 @@ class Component extends DCLogic {
         checkStyle: i.done ? 'background:' + kindCol(i) + ';border-color:' + kindCol(i) + ';color:var(--paper)' : 'background:transparent;border-color:rgb(var(--ln)/calc(.31*var(--lnk)));color:transparent',
         titleStyle: i.done ? 'color:var(--mute);text-decoration:line-through' : 'color:var(--ink)' })),
       hasMine: minePairs.length > 0, noMine: minePairs.length === 0,
-      crewList: this.crew.map((k) => ({ name: this.team[k].name, bg: this.team[k].bg, letter: this.team[k].name.charAt(0) })),
-      switchProfile: () => this.upd({ screen: 'welcome', sheet: '' }), resetDemo: () => this.resetDemo(),
+      
+      switchProfile: () => this.upd({ screen: 'welcome', sheet: '' }), resetDemo: () => this.resetDemo(), clearLabel: s.clearArm ? 'Tap again to clear' : 'Clear everything',
     };
   }
 }
