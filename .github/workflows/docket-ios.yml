@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Where the team server lives. Change it with a repository variable named DOCKET_SERVER.
+  DOCKET_SERVER: ${{ vars.DOCKET_SERVER || 'https://docket.blocxyalt.workers.dev' }}
+
 jobs:
   build:
     runs-on: macos-15
@@ -26,7 +30,7 @@ jobs:
           .venv/bin/python tools/make_icon.py
 
       - name: Rebuild the web bundle from the design source
-        run: python3 tools/build_web.py
+        run: python3 tools/build_web.py app "$DOCKET_SERVER"
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -79,6 +83,7 @@ jobs:
           plutil -extract MinimumOSVersion raw check/Payload/Docket.app/Info.plist
           if [ -d check/Payload/Docket.app/_CodeSignature ]; then echo "unexpected signature"; exit 1; fi
           grep -c 'DocketMount' check/Payload/Docket.app/Web/index.html
+          grep -q "window.DOCKET_SERVER = '$DOCKET_SERVER'" check/Payload/Docket.app/Web/index.html
           echo "IPA looks right"
 
       - uses: actions/upload-artifact@v4

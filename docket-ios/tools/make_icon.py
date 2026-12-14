@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the 1024x1024 app icon (needs Pillow)."""
+"""Draws the app icons (needs Pillow): 1024 for the iPhone app, 180/192/512 for the web app."""
 import pathlib
 from PIL import Image, ImageDraw
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -14,8 +14,16 @@ cream = (255, 250, 244)
 d.line(pts, fill=cream, width=w, joint='curve')
 for x, y in (pts[0], pts[-1]):
     d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=cream)
-im = im.resize((1024, 1024), Image.LANCZOS)
+big = im.resize((1024, 1024), Image.LANCZOS)
 out = root / 'Docket' / 'Assets.xcassets' / 'AppIcon.appiconset' / 'icon-1024.png'
 out.parent.mkdir(parents=True, exist_ok=True)
-im.save(out)
-print('wrote', out)
+big.save(out)
+pub = root / 'server' / 'public'
+pub.mkdir(parents=True, exist_ok=True)
+for n in (180, 192, 512):
+    im.resize((n, n), Image.LANCZOS).save(pub / ('icon-%d.png' % n))
+res = root / 'android' / 'app' / 'src' / 'main' / 'res'
+for d, n in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
+    o = res / ('mipmap-' + d); o.mkdir(parents=True, exist_ok=True)
+    im.resize((n, n), Image.LANCZOS).save(o / 'ic_launcher.png')
+print('wrote icons')

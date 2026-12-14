@@ -1,9 +1,21 @@
 #!/usr/bin/env python3
-"""Builds Docket/Web/index.html from web/Main.dc.html (the design source) + web/runtime.js."""
-import re, sys, pathlib
+"""Builds the Docket page from web/Main.dc.html (the design source) + web/runtime.js + server/src/ops.js.
+
+  build_web.py web            -> server/public/ (index.html, manifest, service worker): the site and the PC/phone web app
+  build_web.py app [SERVER]   -> Docket/Web/index.html for the phone apps, with the server address set
+"""
+import re, sys, pathlib, hashlib
+
 root = pathlib.Path(__file__).resolve().parent.parent
+mode = sys.argv[1] if len(sys.argv) > 1 else 'app'
+assert mode in ('web', 'app'), 'mode must be web or app'
+server = sys.argv[2] if len(sys.argv) > 2 else ''
+
 src = (root / 'web' / 'Main.dc.html').read_text(encoding='utf-8')
 rt = (root / 'web' / 'runtime.js').read_text(encoding='utf-8')
+ops = (root / 'server' / 'src' / 'ops.js').read_text(encoding='utf-8')
+ops = re.sub(r'^export ', '', ops, flags=re.M)
+assert '</script' not in ops.lower()
 
 m = re.search(r'<x-dc>(.*?)</x-dc>', src, re.S)
 assert m, 'no <x-dc> block'
@@ -13,8 +25,19 @@ styles = ''.join(re.findall(r'<style[^>]*>.*?</style>', h.group(1), re.S)) if h 
 markup = re.sub(r'<helmet>.*?</helmet>', '', body, flags=re.S).strip()
 sm = re.search(r'<script type="text/x-dc" data-dc-script[^>]*>(.*?)</script>', src, re.S)
 assert sm, 'no component script'
-script = sm.group(1)
+script = ops + '\n' + sm.group(1)
 assert '</script' not in script.lower()
+if server:
+    script = 'window.DOCKET_SERVER = ' + repr(server.rstrip('/')) + ';\n' + script
+
+if mode == 'web':
+    head_extra = ('<link rel="manifest" href="/manifest.webmanifest">\n'
+                  '<link rel="apple-touch-icon" href="/icon-180.png">\n<link rel="icon" href="/icon-192.png">')
+    sw_reg = ("if ('serviceWorker' in navigator) window.addEventListener('load', function () "
+              "{ navigator.serviceWorker.register('/sw.js').catch(function () {}); });")
+else:
+    head_extra = ''
+    sw_reg = ''
 
 page = f"""<!doctype html>
 <html lang="en">
@@ -23,6 +46,10 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Docket">
+<meta name="theme-color" content="#1b1816">
+{head_extra}
 <title>Docket</title>
 {styles}
 <style>
@@ -63,18 +90,46 @@ input,textarea{{-webkit-user-select:text;user-select:text}}
     if (sch !== lastScheme) {{
       lastScheme = sch;
       try {{ window.webkit.messageHandlers.theme.postMessage(sch); }} catch (x) {{}}
+      try {{ window.DocketAndroid.theme(sch); }} catch (x) {{}}
     }}
   }};
   document.addEventListener('focusout', function () {{
     setTimeout(function () {{ if (!document.activeElement || document.activeElement === document.body) window.scrollTo(0, 0); }}, 60);
   }});
   DocketMount(Component, document.getElementById('tpl'), root);
+  {sw_reg}
 }})();
 </script>
 </body>
 </html>
 """
-out = root / 'Docket' / 'Web' / 'index.html'
+
+if mode == 'app':
+    out = root / 'Docket' / 'Web' / 'index.html'
+else:
+    out = root / 'server' / 'public' / 'index.html'
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(page, encoding='utf-8')
 print('wrote', out, len(page), 'bytes')
+
+if mode == 'web':
+    pub = out.parent
+    (pub / 'manifest.webmanifest').write_text(
+        '{\n  "name": "Docket", "short_name": "Docket", "start_url": "/", "scope": "/", "display": "standalone",\n'
+        '  "orientation": "portrait", "background_color": "#1b1816", "theme_color": "#1b1816",\n'
+        '  "icons": [\n'
+        '    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},\n'
+        '    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}\n  ]\n}\n', encoding='utf-8')
+    ver = hashlib.sha1(page.encode()).hexdigest()[:10]
+    sw = """// Keeps the app opening when there is no network. Never touches /api.
+const V = 'docket-VER';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(V).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon-192.png']).catch(() => {}))); });
+self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf('/api/') === 0) return;
+  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const c = r.clone(); caches.open(V).then((x) => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request).then((m) => m || caches.match('/'))));
+});
+""".replace('VER', ver)
+    (pub / 'sw.js').write_text(sw, encoding='utf-8')
+    print('wrote manifest and service worker', ver)

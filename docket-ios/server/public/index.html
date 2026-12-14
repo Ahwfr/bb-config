@@ -1,0 +1,1570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Docket">
+<meta name="theme-color" content="#1b1816">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<title>Docket</title>
+<style>
+body{margin:0}
+.dk,.dk *{box-sizing:border-box}
+.dk button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dk button:disabled{cursor:default}
+.dk input,.dk textarea{font:inherit;color:inherit;background:none;border:0;outline:0;padding:0;margin:0;width:100%}
+.dk ::placeholder{color:var(--mute2);opacity:1}
+.dk button:focus-visible{outline:2px solid #ee6a2c;outline-offset:2px}
+.dk input:focus-visible,.dk textarea:focus-visible{outline:none}
+.dk div:has(> input:focus-visible),.dk div:has(> textarea:focus-visible){outline:2px solid #ee6a2c;outline-offset:2px}
+.sgm>button{position:relative;z-index:1}
+.scroll{overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.dot{font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;font-weight:400;letter-spacing:-.04em}
+.press{transition:transform .12s cubic-bezier(.2,.8,.2,1),background .25s,opacity .25s,border-color .25s,color .25s}
+.press:active{transform:scale(.97)}
+.card{position:relative;border-radius:26px;background:linear-gradient(180deg,rgb(255 255 255/calc(.7*var(--hik))),rgb(255 255 255/calc(.38*var(--hik))));border:1px solid rgb(255 255 255/calc(.75*var(--hlk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 12px 32px rgb(var(--sh)/calc(.14*var(--shk)))}
+.pill{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border-radius:999px;border:1px solid rgb(var(--ln)/calc(.14*var(--lnk)));background:rgb(255 255 255/calc(.5*var(--hik)));color:var(--ink2);font:500 12px ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes toast{from{opacity:0;transform:translate(-50%,-16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes bob{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+@media (prefers-reduced-transparency:reduce){.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--glass)!important}}
+@media (prefers-contrast:more){.card,.pill{border-color:rgb(var(--ink-rgb)/.55)!important}}
+@media (prefers-reduced-motion:reduce){.dk *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;width:100%;background:#1b1816;
+ -webkit-text-size-adjust:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+#stage{position:fixed;inset:0;overflow:hidden}
+#root{position:absolute;left:50%;top:50%;width:390px;height:844px;transform-origin:50% 50%}
+</style>
+</head>
+<body>
+<div id="stage"><div id="root"></div></div>
+<template id="tpl">
+<div class="dk" style="{{themeVars}}position:relative;width:390px;height:844px;overflow:hidden;background:linear-gradient(118deg,var(--paper) 0%,var(--bg2) 34%,var(--bg3) 52%,var(--bg4) 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.35">
+
+<sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .5s both">
+  <div style="text-align:center;font-size:18px;font-weight:600">Docket</div>
+  <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center">
+    <pre aria-hidden="true" style="margin:0;font:9px/9px ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;color:var(--ink);white-space:pre;-webkit-mask-image:radial-gradient(closest-side,var(--paper) 62%,transparent);mask-image:radial-gradient(closest-side,var(--paper) 62%,transparent)">{{welcomeArt}}</pre>
+  </div>
+  <h1 style="margin:0;text-align:center;font-size:56px;line-height:1.05;font-weight:600;letter-spacing:-.02em">Welcome</h1>
+  <p style="margin:8px 0 20px;text-align:center;color:var(--mute);font-size:16px">Pick a name and a picture. No account needed.</p>
+  <div style="display:flex;align-items:center;height:60px;padding:0 24px;border-radius:30px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)))">
+    <label for="nm" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your name</label>
+    <input id="nm" type="text" maxlength="18" placeholder="Your name" value="{{name}}" onInput="{{setName}}" onChange="{{setName}}" onKeyDown="{{nameKey}}" style="height:44px;font-size:18px;font-weight:600;text-align:center" autocomplete="off">
+  </div>
+  <div class="scroll" style="display:flex;gap:12px;padding:12px 6px;margin:4px -6px 0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity">
+    <sc-for list="{{tiles}}" as="a" hint-placeholder-count="8">
+      <button class="press" aria-label="Choose this picture" onClick="{{a.pick}}" style="width:48px;height:48px;flex:none;border-radius:50%;background:{{a.bg}};display:grid;place-items:center;transition:box-shadow .2s;scroll-snap-align:center;{{a.ring}}">
+        <span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{a.letter}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <button class="press" onClick="{{startGo}}" disabled="{{startDisabled}}" style="margin-top:12px;height:60px;border-radius:30px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600;transition:opacity .25s;{{startStyle}}">Continue</button>
+  <label class="press" style="position:relative;margin-top:12px;height:60px;border-radius:30px;background:var(--bg4);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;cursor:pointer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5"/><path d="M5 19h14"/></svg>Upload a photo
+    <input type="file" accept="image/*" onChange="{{pickPhoto}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+  </label>
+  <p style="margin:16px 0 0;text-align:center;color:var(--mute);font-size:12px;line-height:1.5">Your name and picture are shown to your team.<br>You can change them any time from your profile.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isTeam}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .4s both">
+  <div style="display:flex;align-items:center;height:44px">
+    <button class="press" aria-label="Back" onClick="{{teamBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
+  </div>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <h1 style="margin:0;text-align:center;font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.02em">Your team</h1>
+    <p style="margin:0 12px 10px;text-align:center;color:var(--mute);font-size:16px;line-height:1.4">Start a team and share its code, or join one with a code from a teammate.</p>
+    <button class="press" onClick="{{createTeam}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600;transition:opacity .25s;{{teamStyle}}">Create a team</button>
+    <div style="text-align:center;color:var(--mute);font-size:14px;margin:6px 0">or join one</div>
+    <div style="display:flex;align-items:center;height:60px;padding:0 24px;border-radius:30px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)))">
+      <label for="tc" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Team code</label>
+      <input id="tc" type="text" maxlength="12" placeholder="Team code" value="{{teamCode}}" onInput="{{setTeamCode}}" onChange="{{setTeamCode}}" onKeyDown="{{teamKey}}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="height:44px;font-size:20px;font-weight:600;text-align:center;letter-spacing:.14em;font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace">
+    </div>
+    <button class="press" onClick="{{joinTeam}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--bg4);font-size:17px;font-weight:600;transition:opacity .25s;{{teamStyle}}">Join</button>
+    <sc-if value="{{hasTeamErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;text-align:center;color:var(--acc);font-size:14px;line-height:1.4">{{teamErr}}</p></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isWho}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .4s both">
+  <div style="display:flex;align-items:center;height:44px">
+    <button class="press" aria-label="Back" onClick="{{whoBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
+  </div>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <h1 style="margin:0;text-align:center;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.02em">Who are you?</h1>
+    <p style="margin:0 12px 6px;text-align:center;color:var(--mute);font-size:16px;line-height:1.4">Already on this team from another device? Tap your name. Otherwise join as new.</p>
+    <div class="scroll" style="max-height:330px;display:flex;flex-direction:column;gap:8px;padding:2px">
+      <sc-for list="{{whoList}}" as="w" hint-placeholder-count="3">
+        <button class="press" onClick="{{w.pick}}" disabled="{{teamBusy}}" style="display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 20px 8px 10px;border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)));text-align:left;{{teamStyle}}">
+          <span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{w.bg}};display:grid;place-items:center"><span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{w.letter}}</span></span>
+          <span style="font-size:17px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{w.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <button class="press" onClick="{{whoNew}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600;{{teamStyle}}">I am new here</button>
+    <sc-if value="{{hasTeamErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;text-align:center;color:var(--acc);font-size:14px;line-height:1.4">{{teamErr}}</p></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
+
+<sc-if value="{{tabFixes}}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="position:absolute;inset:0;padding:56px 16px 140px;animation:fade .35s both">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
+    <h1 style="margin:0;font-size:26px;font-weight:600">Fixes</h1>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+  </div>
+  <div class="card" style="height:184px;overflow:hidden;animation:up .55s both">
+    <div style="position:absolute;left:-12%;right:-12%;bottom:-46%;height:84%;background:radial-gradient(ellipse at 50% 100%,rgb(255 255 255/calc(.85*var(--hik))),rgb(255 255 255/calc(.10*var(--hik))) 68%);filter:blur(16px);pointer-events:none"></div>
+    <div style="position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+      <span style="font-size:14px;color:var(--ink2)">Open fixes</span>
+      <span class="dot" style="font-size:88px;line-height:.9">{{fixOpenN}}</span>
+      <span style="font-size:14px;color:var(--ink3)">{{fixSummary}}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:4px;padding:4px;margin:16px 0;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{fxDown}}" onPointerMove="{{fxMove}}" onPointerUp="{{fxUp}}" onPointerCancel="{{fxUp}}">
+<span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{fxPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+    <button class="press" onClick="{{setFxOpen}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{fxOpenS}}">{{fxOpenL}}</button>
+    <button class="press" onClick="{{setFxMine}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{fxMineS}}">{{fxMineL}}</button>
+    <button class="press" onClick="{{setFxDone}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{fxDoneS}}">{{fxDoneL}}</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{fixCards}}" as="c" hint-placeholder-count="3">
+      <div class="card" style="border-radius:{{c.radius}};transition:border-radius .38s cubic-bezier(.32,.72,0,1);animation:up .5s both;{{c.delay}}">
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;min-height:64px">
+          <button class="press" aria-label="Mark finished or reopen" onClick="{{c.toggle}}" style="width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid;display:grid;place-items:center;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{c.checkStyle}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="animation:{{c.popAnim}}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </button>
+          <button aria-expanded="{{c.expStr}}" onClick="{{c.toggleExp}}" style="flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left"><span style="font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .25s;{{c.titleStyle}}">{{c.title}}</span></button>
+          <sc-if value="{{c.canClaim}}" hint-placeholder-val="{{ true }}">
+        <button class="press" onClick="{{c.claim}}" style="height:44px;padding:0 14px;flex:none;border-radius:22px;border:1px solid rgba(238,106,44,.5);background:rgba(238,106,44,.12);color:var(--acc);font-size:14px;font-weight:600">Claim</button>
+      </sc-if>
+      <sc-if value="{{c.hasClaimer}}" hint-placeholder-val="{{ false }}">
+        <span role="img" aria-label="Claimed by {{c.claimerName}}" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{c.claimerBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{c.claimerLetter}}</span></span>
+      </sc-if>
+          <button class="press" aria-label="Show or hide details" aria-expanded="{{c.expStr}}" onClick="{{c.toggleExp}}" style="width:36px;height:44px;flex:none;display:grid;place-items:center;color:var(--mute)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .38s cubic-bezier(.32,.72,0,1);{{c.chevStyle}}"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div style="display:grid;grid-template-rows:{{c.rows}};transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)">
+        <div style="overflow:hidden;min-height:0">
+          <div style="padding:0 20px 18px 20px;display:flex;flex-direction:column;gap:12px;opacity:{{c.bodyOp}};transition:opacity .3s">
+            <p style="margin:0;font-size:14px;line-height:1.45;color:var(--ink3)">{{c.note}}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">{{c.area}}</span><span class="pill"><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd1}}"></span><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd2}}"></span><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd3}}"></span>{{c.sizeLabel}}</span></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12px;color:var(--mute)">{{c.metaText}}</span><button class="press" tabindex="{{c.tabI}}" onClick="{{c.open}}" style="height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)">Details</button></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{fixEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:40px 20px;text-align:center;color:var(--mute);font-size:14px;animation:fade .4s both">{{fixEmptyText}}</div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabFeatures}}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position:absolute;inset:0;padding:56px 16px 140px;animation:fade .35s both">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
+    <h1 style="margin:0;font-size:26px;font-weight:600">Features</h1>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+  </div>
+  <div class="card" style="height:184px;overflow:hidden;animation:up .55s both">
+    <div style="position:absolute;left:-12%;right:-12%;bottom:-46%;height:84%;background:radial-gradient(ellipse at 50% 100%,rgb(255 255 255/calc(.85*var(--hik))),rgb(255 255 255/calc(.10*var(--hik))) 68%);filter:blur(16px);pointer-events:none"></div>
+    <div style="position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+      <span style="font-size:14px;color:var(--ink2)">Features to add</span>
+      <span class="dot" style="font-size:88px;line-height:.9">{{buildN}}</span>
+      <span style="font-size:14px;color:var(--ink3)">{{featSummary}}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:4px;padding:4px;margin:16px 0;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{ftDown}}" onPointerMove="{{ftMove}}" onPointerUp="{{ftUp}}" onPointerCancel="{{ftUp}}">
+<span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{ftPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+    <button class="press" onClick="{{setFtVote}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{ftVoteS}}">{{ftVoteL}}</button>
+    <button class="press" onClick="{{setFtBuild}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{ftBuildS}}">{{ftBuildL}}</button>
+    <button class="press" onClick="{{setFtDecl}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{ftDeclS}}">{{ftDeclL}}</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <sc-for list="{{featCards}}" as="f" hint-placeholder-count="3">
+      <div class="card" style="border-radius:{{f.radius}};transition:border-radius .38s cubic-bezier(.32,.72,0,1);animation:up .5s both;{{f.delay}}">
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;min-height:64px">
+          <sc-if value="{{f.voting}}" hint-placeholder-val="{{ true }}">
+          <button aria-expanded="{{f.expStr}}" onClick="{{f.toggleExp}}" style="flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left"><span style="font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .25s;{{f.titleStyle}}">{{f.title}}</span><span style="display:flex;gap:3px;height:4px"><span style="flex:1;border-radius:2px;background:{{f.c1}};transition:background .4s"></span><span style="flex:1;border-radius:2px;background:{{f.c2}};transition:background .4s"></span><span style="flex:1;border-radius:2px;background:{{f.c3}};transition:background .4s"></span><span style="flex:1;border-radius:2px;background:{{f.c4}};transition:background .4s"></span><span style="flex:1;border-radius:2px;background:{{f.c5}};transition:background .4s"></span></span></button>
+          <button class="press" aria-label="Vote no" onClick="{{f.voteNo}}" style="width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid;transition:background-color .25s,border-color .25s,color .25s;{{f.noStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button class="press" aria-label="Vote yes" onClick="{{f.voteYes}}" style="width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid;transition:background-color .25s,border-color .25s,color .25s;{{f.yesStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          </sc-if>
+          <sc-if value="{{f.approved}}" hint-placeholder-val="{{ false }}">
+          <button aria-expanded="{{f.expStr}}" onClick="{{f.toggleExp}}" style="flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left"><span style="font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .25s;{{f.titleStyle}}">{{f.title}}</span></button>
+          <sc-if value="{{f.canClaim}}" hint-placeholder-val="{{ true }}">
+        <button class="press" onClick="{{f.claim}}" style="height:44px;padding:0 14px;flex:none;border-radius:22px;border:1px solid rgba(238,106,44,.5);background:rgba(238,106,44,.12);color:var(--acc);font-size:14px;font-weight:600">Claim</button>
+      </sc-if>
+      <sc-if value="{{f.hasClaimer}}" hint-placeholder-val="{{ false }}">
+        <span role="img" aria-label="Claimed by {{f.claimerName}}" style="width:32px;height:32px;flex:none;border-radius:50%;background:{{f.claimerBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{f.claimerLetter}}</span></span>
+      </sc-if>
+          </sc-if>
+          <sc-if value="{{f.declined}}" hint-placeholder-val="{{ false }}">
+          <button aria-expanded="{{f.expStr}}" onClick="{{f.toggleExp}}" style="flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:left"><span style="font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .25s;{{f.titleStyle}}">{{f.title}}</span></button>
+          <button class="press" aria-label="Vote again" onClick="{{f.reopen}}" style="width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));color:var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></button>
+          </sc-if>
+          <button class="press" aria-label="Show or hide details" aria-expanded="{{f.expStr}}" onClick="{{f.toggleExp}}" style="width:36px;height:44px;flex:none;display:grid;place-items:center;color:var(--mute)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .38s cubic-bezier(.32,.72,0,1);{{f.chevStyle}}"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div style="display:grid;grid-template-rows:{{f.rows}};transition:grid-template-rows .4s cubic-bezier(.32,.72,0,1)">
+        <div style="overflow:hidden;min-height:0">
+          <div style="padding:0 20px 18px 20px;display:flex;flex-direction:column;gap:12px;opacity:{{f.bodyOp}};transition:opacity .3s">
+            <p style="margin:0;font-size:14px;line-height:1.45;color:var(--ink3)">{{f.note}}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">{{f.area}}</span></div>
+        <div style="font-size:12px;color:var(--mute)">{{f.tallyText}} &#183; Yes: {{f.yesNames}} &#183; No: {{f.noNames}}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12px;color:var(--mute)">{{f.metaText}}</span><button class="press" tabindex="{{f.tabI}}" onClick="{{f.open}}" style="height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)">Details</button></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{featEmpty}}" hint-placeholder-val="{{ false }}">
+      <div style="padding:40px 20px;text-align:center;color:var(--mute);font-size:14px;animation:fade .4s both">{{featEmptyText}}</div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{tabFind}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:56px 16px 0;animation:fade .35s both">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
+    <h1 style="margin:0;font-size:26px;font-weight:600">Find</h1>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{meLetter}}</span></button>
+  </div>
+  <div style="display:flex;gap:4px;padding:4px;margin:4px 0 8px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{fndDown}}" onPointerMove="{{fndMove}}" onPointerUp="{{fndUp}}" onPointerCancel="{{fndUp}}">
+<span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{fndPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+    <button class="press" onClick="{{setFndAll}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,color .25s;{{fndAllS}}">{{fndAllL}}</button>
+    <button class="press" onClick="{{setFndFix}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,color .25s;{{fndFixS}}">{{fndFixL}}</button>
+    <button class="press" onClick="{{setFndFeat}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,color .25s;{{fndFeatS}}">{{fndFeatL}}</button>
+  </div>
+  <div style="display:flex;justify-content:space-around;margin:8px 0 14px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="dot" style="font-size:30px;line-height:1">{{statOpen}}</span><span style="font-size:12px;color:var(--mute)">Waiting</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="dot" style="font-size:30px;line-height:1">{{statMine}}</span><span style="font-size:12px;color:var(--mute)">Yours</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="dot" style="font-size:30px;line-height:1">{{statPassed}}</span><span style="font-size:12px;color:var(--mute)">Passed</span></div>
+  </div>
+
+  <sc-if value="{{hasTop}}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative;height:396px">
+    <sc-if value="{{hasThird}}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:32px;right:32px;top:0;bottom:0;border-radius:36px;background:var(--c4);transform:translateY(28px)"></div>
+    </sc-if>
+    <sc-if value="{{hasSecond}}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:16px;right:16px;top:0;bottom:0;border-radius:36px;background:var(--c3);border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));transform:translateY(14px)"></div>
+    </sc-if>
+    <div style="position:absolute;inset:0;border-radius:36px;background:linear-gradient(180deg,var(--c1),var(--c2));border:1px solid rgb(var(--ln)/calc(.18*var(--lnk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 24px 50px rgb(var(--sh)/calc(.27*var(--shk)));overflow:hidden;display:flex;flex-direction:column;transform:{{top.transform}};transition:{{top.transition}}">
+      <div onPointerDown="{{pdown}}" onPointerMove="{{pmove}}" onPointerUp="{{pup}}" onPointerCancel="{{pup}}" style="position:relative;flex:1;min-height:0;padding:20px 20px 0;display:flex;flex-direction:column;gap:12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none">
+        <pre aria-hidden="true" style="position:absolute;left:0;right:0;top:56px;margin:0;text-align:center;font:10px/11px ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;color:#ee6a2c;opacity:.7;white-space:pre;overflow:hidden;-webkit-mask-image:linear-gradient(var(--paper) 0,transparent 68%);mask-image:linear-gradient(var(--paper) 0,transparent 68%);pointer-events:none">{{top.ascii}}</pre>
+        <div style="position:relative;display:flex;align-items:center;justify-content:space-between">
+          <span class="pill" style="height:32px;padding:0 16px;font-size:14px;{{top.kindStyle}}">{{top.kindLabel}}</span>
+          <span class="pill" style="background:rgb(255 255 255/calc(.55*var(--hik)));height:32px;padding:0 16px;font-size:14px">{{top.area}}</span>
+        </div>
+        <div style="flex:1"></div>
+        <div style="position:relative;display:flex;flex-direction:column;gap:12px">
+          <h2 style="margin:0;font-size:26px;line-height:1.15;font-weight:600;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">{{top.title}}</h2>
+          <p style="margin:0;padding-left:12px;border-left:2px solid rgb(var(--ln)/calc(.36*var(--lnk)));font-size:14px;line-height:1.45;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{top.note}}</p>
+          <span style="font-size:12px;color:var(--mute)">{{top.sizeLabel}} effort &#183; suggested by {{top.by}}</span>
+        </div>
+        <div style="position:absolute;top:20px;left:20px;padding:8px 16px;border-radius:12px;border:2px solid #ee6a2c;color:var(--acc);font-size:18px;font-weight:600;transform:rotate(-10deg);opacity:{{top.claimOp}};background:rgb(255 255 255/calc(.82*var(--hik)))">Claim</div>
+        <div style="position:absolute;top:20px;right:20px;padding:8px 16px;border-radius:12px;border:2px dashed var(--ink2);color:var(--ink2);font-size:18px;font-weight:600;transform:rotate(10deg);opacity:{{top.passOp}};background:rgb(255 255 255/calc(.82*var(--hik)))">Pass</div>
+      </div>
+      <div style="display:flex;gap:12px;padding:16px 20px 20px">
+        <button class="press" aria-label="Pass on this task" onClick="{{passBtn}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));background:rgb(255 255 255/calc(.59*var(--hik)));color:var(--ink)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="press" aria-label="Bring back the last pass" onClick="{{rewindBtn}}" style="width:68px;flex:none;display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));background:rgb(255 255 255/calc(.59*var(--hik)));color:var(--ink);transition:opacity .2s;{{rewindStyle}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+        <button class="press" aria-label="Claim this task" onClick="{{claimBtn}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));background:rgb(255 255 255/calc(.59*var(--hik)));color:var(--ink)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <p style="margin:36px 24px 0;text-align:center;font-size:14px;line-height:1.5;color:var(--mute)">Swipe left to pass, right to claim,<br>tap the card for details</p>
+  </sc-if>
+
+  <sc-if value="{{noTop}}" hint-placeholder-val="{{ false }}">
+  <div class="card" style="height:416px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center;animation:up .5s both">
+    <span class="dot" style="font-size:72px;line-height:.9">00</span>
+    <div style="font-size:18px;font-weight:600">You are all caught up</div>
+    <div style="font-size:14px;color:var(--mute);max-width:230px">{{emptyKind}}</div>
+    <sc-if value="{{hasPassed}}" hint-placeholder-val="{{ false }}">
+      <button class="press" onClick="{{bringBack}}" style="margin-top:8px;height:48px;padding:0 24px;border-radius:24px;background:var(--ink);color:var(--paper);font-weight:600">Bring passed tasks back</button>
+    </sc-if>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{tabChat}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">
+    <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Chat</h1></div>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+  </div>
+  <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:12px;padding:12px 16px">
+    <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:auto;text-align:center;font-size:14px;line-height:1.5;color:var(--mute);padding:0 24px">No messages yet.<br>What you add and finish shows up here.</div></sc-if>
+    <sc-if value="{{typingOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:flex-end;gap:8px;animation:up .3s both">
+        <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{typingBg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{typingLetter}}</span></span>
+        <span style="display:flex;gap:4px;padding:16px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)))"><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .15s infinite"></i><i style="width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:bob 1.1s .3s infinite"></i></span>
+      </div>
+    </sc-if>
+    <sc-for list="{{chatMsgs}}" as="m" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;animation:up .35s both">
+        <sc-if value="{{m.isSys}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{m.refOpen}}" style="align-self:center;max-width:300px;padding:8px 16px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)));font-size:12px;color:var(--mute);text-align:center;min-height:32px">{{m.text}}</button>
+        </sc-if>
+        <sc-if value="{{m.isOther}}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <span style="width:30px;height:30px;flex:none;border-radius:50%;background:{{m.bg}};display:grid;place-items:center"><span style="font-size:16px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{m.letter}}</span></span>
+            <div style="max-width:262px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+              <span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span>
+              <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+                <span>{{m.text}}</span>
+                <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span>
+            <div style="max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <span>{{m.text}}</span>
+              <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(var(--sh)/calc(.08*var(--shk)));color:var(--paper);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{chatRefOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">About: {{chatRefTitle}}</span><button class="press" aria-label="Remove the task link" onClick="{{clearRef}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </sc-if>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)))">
+      <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
+      <input id="msg" type="text" placeholder="Write a message" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
+      <button class="press" aria-label="Send" onClick="{{sendMsg}}" style="width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:opacity .2s;{{sendStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgb(var(--fade-rgb)/.96) 72%);pointer-events:none;z-index:30"></div>
+<div style="position:absolute;left:16px;right:16px;bottom:28px;display:flex;gap:12px;z-index:40">
+  <nav aria-label="Main" style="flex:1;height:64px;display:flex;gap:4px;padding:8px;border-radius:32px;background:rgb(var(--glass-rgb)/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 12px 30px rgb(var(--sh)/calc(.23*var(--shk)));position:relative;touch-action:pan-y" class="sgm glass" onPointerDown="{{navDown}}" onPointerMove="{{navMove}}" onPointerUp="{{navUp}}" onPointerCancel="{{navUp}}">
+<span aria-hidden="true" style="position:absolute;left:8px;top:8px;bottom:8px;width:calc((100% - 28px)/4);border-radius:24px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{navPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+    <button class="press" onClick="{{goFixes}}" style="flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFixes}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"/><path d="M12 9v9M5 11h4M15 11h4M6 6l3 2M18 6l-3 2M6 18l3-2M18 18l-3-2"/></svg>Fixes</button>
+    <button class="press" onClick="{{goFeatures}}" style="flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFeatures}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg>Features</button>
+    <button class="press" onClick="{{goFind}}" style="flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFind}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="3"/><path d="M8 4h9a3 3 0 0 1 3 3v9"/></svg>Find</button>
+    <button class="press" onClick="{{goChat}}" style="position:relative;flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navChat}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>Chat
+      <sc-if value="{{hasUnread}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:14px;min-width:20px;height:20px;padding:0 8px;border-radius:10px;background:#ee6a2c;color:#2a2522;font-size:12px;font-weight:600;display:grid;place-items:center;animation:pop .35s both">{{unreadN}}</span></sc-if>
+    </button>
+  </nav>
+  <button class="press" aria-label="Add a fix or suggest a feature" onClick="{{openAdd}}" style="width:64px;height:64px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;box-shadow:0 12px 30px rgb(var(--sh)/calc(.23*var(--shk)))"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+
+<sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:60">
+  <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;width:100%;height:100%;background:rgb(var(--scrim-rgb)/.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:{{scrimOp}};transition:{{scrimTr}};animation:fade .25s backwards"></button>
+  <div class="scroll" style="position:absolute;left:0;right:0;bottom:0;max-height:90%;transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards">
+    <div style="position:relative;height:36px;margin-bottom:4px"><div data-grab="1" onPointerDown="{{sdown}}" onPointerMove="{{smove}}" onPointerUp="{{sup}}" onPointerCancel="{{sup}}" style="position:absolute;left:-20px;right:52px;top:-12px;height:56px;touch-action:none;cursor:grab"><div style="position:absolute;left:50%;top:10px;margin-left:-22px;width:44px;height:5px;border-radius:3px;background:rgb(var(--ln)/calc(.28*var(--lnk)))"></div></div><button class="press" aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;right:-8px;top:-6px;width:44px;height:44px;border-radius:22px;background:rgb(var(--ln)/calc(.08*var(--lnk)));display:grid;place-items:center;color:var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+    <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <h2 style="margin:0;font-size:24px;font-weight:600">Add to the list</h2>
+      <div style="display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{addDown}}" onPointerMove="{{addMove}}" onPointerUp="{{addUp}}" onPointerCancel="{{addUp}}">
+<span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 12px)/2);border-radius:999px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{addPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+        <button class="press" onClick="{{setAddFix}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{addFixS}}">Fix</button>
+        <button class="press" onClick="{{setAddFeat}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{addFeatS}}">Feature idea</button>
+      </div>
+      <div class="card" style="padding:12px 16px;border-radius:20px"><label for="at" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Title</label><input id="at" type="text" maxlength="80" placeholder="{{addTitlePh}}" value="{{addTitle}}" onInput="{{setAddTitle}}" onChange="{{setAddTitle}}" style="height:44px;font-size:16px;font-weight:600" autocomplete="off"></div>
+      <div class="card" style="padding:12px 16px;border-radius:20px"><label for="an" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Details</label><textarea id="an" rows="3" maxlength="200" placeholder="{{addNotePh}}" value="{{addNote}}" onInput="{{setAddNote}}" onChange="{{setAddNote}}" style="font-size:14px;line-height:1.45;resize:none;min-height:66px"></textarea></div>
+      <button class="press" onClick="{{submitAdd}}" disabled="{{submitDisabled}}" style="height:58px;border-radius:18px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;transition:opacity .25s;{{submitStyle}}">{{submitLabel}}</button>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{sheetDetail}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:8px"><span class="pill" style="{{dKindStyle}}">{{dv.kindLabel}}</span><span class="pill">{{dv.area}}</span><span class="pill">{{dv.sizeLabel}}</span></div>
+      <h2 style="margin:0;font-size:24px;line-height:1.2;font-weight:600;text-wrap:balance">{{dv.title}}</h2>
+      <sc-if value="{{dHasNote}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:16px;line-height:1.5;color:var(--mute)">{{dNote}}</p></sc-if>
+      <div class="card" style="padding:4px 16px;border-radius:22px">
+        <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))"><span style="color:var(--mute);font-size:14px">Status</span><span style="font-weight:600;font-size:14px">{{dStatus}}</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))"><span style="color:var(--mute);font-size:14px">Suggested by</span><span style="font-weight:600;font-size:14px">{{dv.by}}</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px"><span style="color:var(--mute);font-size:14px">Claimed by</span><span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="width:26px;height:26px;border-radius:50%;background:{{dWhoBg}};display:grid;place-items:center"><span style="font-size:14px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{dWhoLetter}}</span></span>{{dWho}}</span></div>
+      </div>
+      <sc-if value="{{dv.voting}}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:4px;height:8px"><span style="flex:1;border-radius:4px;background:{{dv.c1}}"></span><span style="flex:1;border-radius:4px;background:{{dv.c2}}"></span><span style="flex:1;border-radius:4px;background:{{dv.c3}}"></span><span style="flex:1;border-radius:4px;background:{{dv.c4}}"></span><span style="flex:1;border-radius:4px;background:{{dv.c5}}"></span></div>
+          <div style="font-size:12px;color:var(--mute)">{{dv.tallyText}}</div>
+          <div style="display:flex;gap:12px">
+<button class="press" aria-label="Vote no" onClick="{{dv.voteNo}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;border:1px solid;transition:background-color .25s,border-color .25s,color .25s;{{dv.noStyle}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button class="press" aria-label="Vote yes" onClick="{{dv.voteYes}}" style="flex:1;display:flex;align-items:center;justify-content:center;height:56px;border-radius:28px;border:1px solid;transition:background-color .25s,border-color .25s,color .25s;{{dv.yesStyle}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{dv.declined}}" hint-placeholder-val="{{ false }}">
+        <button class="press" onClick="{{dReopenGo}}" style="height:52px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.23*var(--lnk)));font-size:16px;font-weight:600">Put it up for a vote again</button>
+      </sc-if>
+      <sc-if value="{{dClaimable}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:12px">
+          <button class="press" onClick="{{dClaimGo}}" style="flex:1;height:52px;border-radius:16px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;transition:opacity .2s;{{dClaimStyle}}">{{dClaimLabel}}</button>
+          <button class="press" onClick="{{dFinishGo}}" style="flex:1;height:52px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));background:rgb(255 255 255/calc(.52*var(--hik)));color:var(--ink);font-size:16px;font-weight:600">{{dFinishLabel}}</button>
+        </div>
+      </sc-if>
+      <div style="display:flex;gap:12px">
+        <button class="press" onClick="{{dDiscuss}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));background:rgb(255 255 255/calc(.59*var(--hik)));color:var(--ink3);font-size:14px;font-weight:600">Discuss in chat</button>
+        <button class="press" onClick="{{dDelGo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid;font-size:14px;font-weight:600;transition:background-color .2s,border-color .2s,color .2s,opacity .2s;{{dDelStyle}}">{{dDelLabel}}</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{sheetProfile}}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div style="width:72px;height:72px;flex:none;border-radius:50%;background:{{pfBg}};display:grid;place-items:center;box-shadow:inset 0 2px 0 rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:40px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{pfLetter}}</span></div>
+        <div class="card" style="flex:1;padding:8px 16px;border-radius:20px"><label for="pn" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Your name</label><input id="pn" type="text" maxlength="18" value="{{pfName}}" onInput="{{pfSetName}}" onChange="{{pfSetName}}" style="height:44px;font-size:16px;font-weight:600" autocomplete="off"></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div class="card" style="flex:1;padding:16px 16px;border-radius:22px;display:flex;flex-direction:column;gap:2px"><span class="dot" style="font-size:44px;line-height:.95;color:var(--ink)">{{pfClaimed}}</span><span style="font-size:12px;color:var(--mute)">Claimed</span></div>
+        <div class="card" style="flex:1;padding:16px 16px;border-radius:22px;display:flex;flex-direction:column;gap:2px"><span class="dot" style="font-size:44px;line-height:.95;color:var(--ink)">{{pfDone}}</span><span style="font-size:12px;color:var(--mute)">Finished</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">Your work</span>
+        <sc-for list="{{mineList}}" as="w" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:26px;background:rgb(255 255 255/calc(.24*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))">
+            <button class="press" aria-label="Mark finished or reopen" onClick="{{w.toggle}}" style="width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid;display:grid;place-items:center;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{w.checkStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+            <button onClick="{{w.open}}" style="flex:1;min-width:0;text-align:left;font-size:14px;font-weight:600;min-height:44px;transition:color .25s;{{w.titleStyle}}">{{w.title}}</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{noMine}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--mute);padding:8px 2px">Nothing claimed yet. Try the Find tab.</div></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">Team code</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="card" style="flex:1;padding:0 16px;height:48px;border-radius:16px;display:flex;align-items:center;font:600 18px ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;user-select:text;-webkit-user-select:text">{{pfCode}}</div>
+          <button class="press" onClick="{{copyCode}}" style="height:48px;padding:0 20px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600">Copy</button>
+        </div>
+        <span style="font-size:12px;color:var(--mute)">{{pfPeople}}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">Appearance</span>
+        <div role="group" aria-label="Appearance" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{thDown}}" onPointerMove="{{thMove}}" onPointerUp="{{thUp}}" onPointerCancel="{{thUp}}">
+<span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:var(--ink);box-shadow:0 1px 3px rgb(var(--sh)/calc(.2*var(--shk)));transform:translateX(calc({{thPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
+          <button class="press" onClick="{{thSys}}" style="flex:1;height:44px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s;{{thSysS}}">System</button>
+          <button class="press" onClick="{{thLight}}" style="flex:1;height:44px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s;{{thLightS}}">Light</button>
+          <button class="press" onClick="{{thDark}}" style="flex:1;height:44px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s;{{thDarkS}}">Dark</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="press" onClick="{{switchProfile}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600">Change picture</button>
+        <button class="press" onClick="{{leaveGo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600;color:var(--ink2)">{{clearLabel}}</button>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{netOff}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:70;max-width:340px;padding:10px 18px;border-radius:999px;background:rgb(var(--ink-rgb)/.92);color:var(--paper);font-size:13px;font-weight:600;text-align:center;pointer-events:none">{{netMsg}}</div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;top:58px;left:50%;z-index:80;max-width:340px;padding:12px 20px;border-radius:999px;background:rgb(var(--ink-rgb)/.96);color:var(--paper);font-size:14px;font-weight:600;text-align:center;box-shadow:0 14px 40px rgb(var(--sh)/calc(.23*var(--shk)));animation:toast .35s cubic-bezier(.2,.8,.2,1) both;pointer-events:none">{{toastMsg}}</div>
+</sc-if>
+
+</sc-if>
+</div>
+</template>
+<script>
+/* Tiny runtime for Docket's template format.
+   Understands: {{dotted.lookups}}, <sc-if value>, <sc-for list as>, on* handlers.
+   Re-renders by patching the existing DOM so inputs, focus, pointer capture and
+   CSS transitions survive every state change. */
+(function () {
+  'use strict';
+
+  class DCLogic {
+    constructor(props) { this.props = props || {}; this.state = {}; this.__r = null; }
+    setState(p) {
+      const next = typeof p === 'function' ? p(this.state) : p;
+      this.state = Object.assign({}, this.state, next);
+      if (this.__r) this.__r();
+    }
+    forceUpdate() { if (this.__r) this.__r(); }
+  }
+  window.DCLogic = DCLogic;
+
+  /* ---------- template -> AST ---------- */
+  const HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  let loopSeq = 0;
+
+  function parts(str) {
+    const out = []; let last = 0, m;
+    HOLE.lastIndex = 0;
+    while ((m = HOLE.exec(str))) {
+      if (m.index > last) out.push(str.slice(last, m.index));
+      out.push({ path: m[1] });
+      last = m.index + m[0].length;
+    }
+    if (last < str.length) out.push(str.slice(last));
+    return out;
+  }
+
+  function compile(nodes) {
+    const out = [];
+    nodes.forEach((n) => {
+      if (n.nodeType === 3) { out.push({ k: 'text', parts: parts(n.nodeValue) }); return; }
+      if (n.nodeType !== 1) return;
+      const tag = n.localName;
+      const kids = compile(Array.from(n.childNodes));
+      if (tag === 'sc-if') {
+        out.push({ k: 'if', val: parts(n.getAttribute('value') || ''), kids });
+      } else if (tag === 'sc-for') {
+        out.push({ k: 'for', id: ++loopSeq, list: parts(n.getAttribute('list') || ''), as: n.getAttribute('as') || 'item', kids });
+      } else {
+        const attrs = [];
+        Array.from(n.attributes).forEach((a) => {
+          if (a.name.indexOf('hint-') === 0) return;
+          attrs.push({ name: a.name, parts: parts(a.value) });
+        });
+        out.push({ k: 'el', tag, ns: n.namespaceURI, attrs, kids });
+      }
+    });
+    return out;
+  }
+
+  /* ---------- AST + values -> virtual nodes ---------- */
+  function look(path, scope, vals) {
+    const seg = path.split('.');
+    let cur;
+    if (Object.prototype.hasOwnProperty.call(scope, seg[0])) cur = scope[seg[0]];
+    else cur = vals[seg[0]];
+    for (let i = 1; i < seg.length; i++) {
+      if (cur == null) return undefined;
+      cur = cur[seg[i]];
+    }
+    return cur;
+  }
+  function value(ps, scope, vals) {
+    if (ps.length === 1 && typeof ps[0] === 'object') return look(ps[0].path, scope, vals);
+    let s = '';
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i];
+      if (typeof p === 'string') s += p;
+      else { const v = look(p.path, scope, vals); if (v != null && v !== false) s += v; }
+    }
+    return s;
+  }
+
+  function build(ast, scope, vals, out, loopKey) {
+    for (let i = 0; i < ast.length; i++) {
+      const n = ast[i];
+      if (n.k === 'text') {
+        const tv = value(n.parts, scope, vals);
+        out.push({ text: tv == null || tv === false ? '' : String(tv) });
+      } else if (n.k === 'if') {
+        if (value(n.val, scope, vals)) build(n.kids, scope, vals, out, loopKey);
+      } else if (n.k === 'for') {
+        const list = value(n.list, scope, vals) || [];
+        for (let j = 0; j < list.length; j++) {
+          const sc = Object.assign({}, scope); sc[n.as] = list[j];
+          const item = list[j];
+          const id = item && typeof item === 'object' && item.id !== undefined ? item.id : undefined;
+          build(n.kids, sc, vals, out, id === undefined ? undefined : n.id + ':' + id);
+        }
+      } else {
+        const attrs = {};
+        for (let a = 0; a < n.attrs.length; a++) attrs[n.attrs[a].name] = value(n.attrs[a].parts, scope, vals);
+        const v = { tag: n.tag, ns: n.ns, attrs, kids: [] };
+        if (loopKey !== undefined) v.key = loopKey;
+        build(n.kids, scope, vals, v.kids, undefined);
+        out.push(v);
+      }
+    }
+  }
+
+  /* ---------- patching the real DOM ---------- */
+  function dispatcher(e) {
+    const h = this._h && this._h[e.type];
+    if (h) h.call(this, e);
+  }
+
+  function setAttr(el, name, val) {
+    const lower = name.toLowerCase();
+    if (lower.length > 2 && lower.indexOf('on') === 0) {
+      const type = lower.slice(2);
+      if (!el._h) { el._h = {}; el._on = {}; }
+      if (typeof val === 'function') {
+        el._h[type] = val;
+        if (!el._on[type]) { el._on[type] = true; el.addEventListener(type, dispatcher); }
+      } else delete el._h[type];
+      return;
+    }
+    if (!el._a) el._a = {};
+    if (el._a[name] === val) {
+      if (name === 'value' && el.value !== String(val == null ? '' : val)) el.value = val == null ? '' : val;
+      return;
+    }
+    el._a[name] = val;
+    if (name === 'value') { const s = val == null ? '' : String(val); if (el.value !== s) el.value = s; return; }
+    if (name === 'disabled' || name === 'checked') { el[name] = !!val; return; }
+    if (val === false || val == null) { el.removeAttribute(name); return; }
+    el.setAttribute(name, val === true ? '' : String(val));
+  }
+
+  function create(v) {
+    if (v.text !== undefined) return document.createTextNode(v.text);
+    const el = v.ns && v.ns !== 'http://www.w3.org/1999/xhtml'
+      ? document.createElementNS(v.ns, v.tag) : document.createElement(v.tag);
+    return el;
+  }
+  function same(dom, v) {
+    if (v.text !== undefined) return dom.nodeType === 3;
+    return dom.nodeType === 1 && dom.localName === v.tag;
+  }
+
+  function patchEl(el, v) {
+    if (!el._a) el._a = {};
+    for (const name in el._a) {
+      if (!(name in v.attrs) && name.toLowerCase().indexOf('on') !== 0) { el.removeAttribute(name); delete el._a[name]; }
+    }
+    for (const name in v.attrs) setAttr(el, name, v.attrs[name]);
+    if (el._h) {
+      for (const t in el._h) {
+        let present = false;
+        for (const name in v.attrs) if (name.toLowerCase() === 'on' + t && typeof v.attrs[name] === 'function') present = true;
+        if (!present) delete el._h[t];
+      }
+    }
+    patchKids(el, v.kids);
+  }
+
+  function patchKids(parent, vkids) {
+    const old = Array.prototype.slice.call(parent.childNodes);
+    const keyed = new Map(); const plain = [];
+    old.forEach((d) => { if (d._key !== undefined) keyed.set(d._key, d); else plain.push(d); });
+    let pi = 0; const claimed = new Set(); const placed = [];
+    for (let i = 0; i < vkids.length; i++) {
+      const v = vkids[i];
+      let dom = null;
+      if (v.key !== undefined) { dom = keyed.get(v.key) || null; if (dom) keyed.delete(v.key); }
+      else if (pi < plain.length) { dom = plain[pi++]; }
+      if (dom && !same(dom, v)) dom = null;
+      if (!dom) { dom = create(v); }
+      else claimed.add(dom);
+      dom._key = v.key;
+      placed.push(dom);
+      if (v.text !== undefined) { if (dom.nodeValue !== v.text) dom.nodeValue = v.text; }
+      else patchEl(dom, v);
+    }
+    old.forEach((d) => { if (!claimed.has(d) && d.parentNode === parent) parent.removeChild(d); });
+    let ref = parent.firstChild;
+    for (let i = 0; i < placed.length; i++) {
+      const d = placed[i];
+      if (d === ref) ref = ref.nextSibling;
+      else parent.insertBefore(d, ref);
+    }
+  }
+
+  /* ---------- mount ---------- */
+  window.DocketMount = function (Component, tpl, root) {
+    const ast = compile(Array.from(tpl.content.childNodes));
+    const comp = new Component({});
+    let busy = false, again = false;
+    function render() {
+      if (busy) { again = true; return; }
+      busy = true;
+      try {
+        do {
+          again = false;
+          const vals = comp.renderVals ? comp.renderVals() : {};
+          const out = []; build(ast, {}, vals, out, undefined);
+          patchKids(root, out);
+          if (window.__afterRender) window.__afterRender(root);
+        } while (again);
+      } finally { busy = false; }
+    }
+    comp.__r = render;
+    render();
+    if (comp.componentDidMount) comp.componentDidMount();
+    window.addEventListener('pagehide', function () { if (comp.componentWillUnmount) comp.componentWillUnmount(); });
+    return comp;
+  };
+})();
+
+</script>
+<script>
+// The rules of a Docket team, shared by the server and by every app.
+// One state object per team: { v, members, items, chat }. Every change is an "op" applied by applyOp.
+// Plain JS, no imports, so the apps can inline this file.
+
+const MAX_CHAT = 400;
+const MAX_ITEMS = 2000;
+const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+const SIZES = ['S', 'M', 'L'];
+
+function emptyState() {
+  return { v: 1, members: {}, items: [], chat: [] };
+}
+
+function teamSize(st) {
+  return Math.max(1, Object.values(st.members).filter((m) => !m.bot).length);
+}
+
+function cleanPhoto(p) {
+  return typeof p === 'string' && p.indexOf('data:image/') === 0 && p.length <= 30000 ? p : '';
+}
+
+function addMember(st, id, info, now) {
+  st.members[id] = {
+    id,
+    name: clip(info.name, 18).trim() || 'Someone',
+    avatar: Math.max(-1, Math.min(7, (info.avatar | 0))),
+    photo: cleanPhoto(info.photo),
+    bot: !!info.bot,
+    joined: now,
+  };
+}
+
+function find(st, id) {
+  for (let i = 0; i < st.items.length; i++) if (st.items[i].id === id) return st.items[i];
+  return null;
+}
+
+// Applies one op made by member `uid`. Returns true if the state changed.
+function applyOp(st, uid, op, now) {
+  if (!op || typeof op !== 'object') return false;
+  switch (op.op) {
+    case 'add': {
+      const s = op.item || {};
+      if ((typeof s.id !== 'number' && typeof s.id !== 'string') || find(st, s.id)) return false;
+      const title = clip(s.title, 200).trim();
+      if (!title || st.items.length >= MAX_ITEMS) return false;
+      const kind = s.kind === 'feature' ? 'feature' : 'fix';
+      const item = {
+        id: s.id, kind, title, note: clip(s.note, 1000).trim(),
+        size: SIZES.indexOf(s.size) >= 0 ? s.size : 'M', area: clip(s.area, 40) || 'Other',
+        by: uid, claimedBy: '', done: false, stage: kind === 'feature' ? 'voting' : '', votes: {}, created: now,
+      };
+      if (typeof s.g === 'number' && s.g >= 0 && s.g < 20) item.g = s.g | 0;
+      st.items.push(item);
+      return true;
+    }
+    case 'set': {
+      const it = find(st, op.id); if (!it || !op.set || typeof op.set !== 'object') return false;
+      let ch = false; const f = op.set;
+      if ('title' in f) { const t = clip(f.title, 200).trim(); if (t && t !== it.title) { it.title = t; ch = true; } }
+      if ('note' in f) { const t = clip(f.note, 1000).trim(); if (t !== it.note) { it.note = t; ch = true; } }
+      if ('size' in f && SIZES.indexOf(f.size) >= 0 && f.size !== it.size) { it.size = f.size; ch = true; }
+      if ('area' in f) { const t = clip(f.area, 40); if (t && t !== it.area) { it.area = t; ch = true; } }
+      if ('done' in f && !!f.done !== it.done) { it.done = !!f.done; ch = true; }
+      if ('stage' in f && it.kind === 'feature' && ['voting', 'approved', 'declined'].indexOf(f.stage) >= 0 && f.stage !== it.stage) { it.stage = f.stage; ch = true; }
+      if ('claimedBy' in f) {
+        const c = f.claimedBy || '';
+        const ok = c === '' || c === uid || (uid === 'bot' && st.members[c]);
+        // The first claim wins: a second person cannot take it, but anyone can release it.
+        if (ok && c !== it.claimedBy && (c === '' || !it.claimedBy)) { it.claimedBy = c; ch = true; }
+      }
+      return ch;
+    }
+    case 'vote': {
+      const it = find(st, op.id); if (!it || it.kind !== 'feature' || it.stage !== 'voting') return false;
+      if (op.vote !== 'yes' && op.vote !== 'no') return false;
+      if (it.votes[uid] === op.vote) return false;
+      it.votes[uid] = op.vote; return true;
+    }
+    case 'reopen': {
+      const it = find(st, op.id); if (!it || it.kind !== 'feature') return false;
+      it.stage = 'voting'; it.votes = {}; it.claimedBy = ''; return true;
+    }
+    case 'remove': {
+      const n = st.items.length; st.items = st.items.filter((x) => x.id !== op.id); return st.items.length !== n;
+    }
+    case 'chat': {
+      const m = op.msg || {}; const text = clip(m.text, 1000).trim();
+      if (!text || (typeof m.id !== 'number' && typeof m.id !== 'string')) return false;
+      if (st.chat.some((x) => x.id === m.id)) return false;
+      st.chat.push({ id: m.id, from: m.sys ? 'sys' : uid, text, ts: now, ref: m.ref || 0 });
+      if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
+      return true;
+    }
+    case 'clear': {
+      if (!st.items.length && !st.chat.length) return false;
+      st.items = []; st.chat = []; return true;
+    }
+    case 'profile': {
+      const m = st.members[uid]; if (!m) return false;
+      const name = clip(op.name, 18).trim() || m.name;
+      const avatar = Math.max(-1, Math.min(7, op.avatar | 0));
+      const photo = 'photo' in op ? cleanPhoto(op.photo) : m.photo;
+      if (name === m.name && avatar === m.avatar && photo === m.photo) return false;
+      m.name = name; m.avatar = avatar; m.photo = photo; return true;
+    }
+  }
+  return false;
+}
+
+// What leaves the server: members without secrets (tokens are kept in a separate map).
+function publicState(st) {
+  return { v: st.v, members: st.members, items: st.items, chat: st.chat };
+}
+
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.nid = 100; this.tk = 0; this.timers = [];
+    this.C = { coral: '#ee6a2c', mint: '#ee6a2c', violet: '#ee6a2c' };
+    // The team comes from the sync server: other people are filled in from its member list.
+    this.crew = []; this.team = {}; this.size = 1; this.need = 1;
+    this.canon = { v: 1, members: {}, items: [], chat: [] }; // what the server last told us
+    this.pending = []; // changes made here that the server has not confirmed yet
+    this.code = ''; this.uid = ''; this.token = ''; this.opn = 0; this.sent = new Set(); this.fails = 0;
+    this.AV = [
+      '#ee6a2c',
+      '#f3a77f',
+      '#d9cfc3',
+      '#c4b9ac',
+      'linear-gradient(135deg,#f6f2ec,#bfb4a6)',
+      'radial-gradient(circle at 30% 25%,#ffffff,#c9bfb2 70%)',
+      'repeating-linear-gradient(45deg,#e8e1d8 0 5px,#d2c8bb 5px 10px)',
+      'radial-gradient(#a8998a 1.4px,transparent 1.8px) 0 0/8px 8px,#ebe5dc',
+    ];
+    this.state = {
+      screen: 'welcome', name: '', avatar: 0, photo: '',
+      tab: 'fixes', fixFilter: 'open', featTab: 'vote',
+      sheet: '', sheetId: 0, confirmDel: false,
+      addType: 'fix', addTitle: '', addNote: '', addSize: 'M', addArea: 'Other',
+      items: [], chat: [], draft: '', chatRef: 0, typing: '', unread: 0,
+      drag: { x: 0, y: 0, on: false }, fly: '', noAnim: false, passed: [],
+      toast: '',
+      sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
+      themePref: 'system', sysDark: false,
+      online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
+    };
+    this.loadSession();
+    this.S = this.state;
+    if (this.uid) Object.assign(this.state, this.derive(true), { screen: 'app' });
+    this.S = this.state;
+  }
+
+  // ---- team sync ----
+  base() { return window.DOCKET_SERVER || location.origin; }
+  async api(path, body) {
+    const r = await fetch(this.base() + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let j = {}; try { j = await r.json(); } catch (x) {}
+    if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+    return j;
+  }
+  newId() { return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+  fmtCode() { return this.code ? this.code.slice(0, 4) + '-' + this.code.slice(4) : ''; }
+  loadSession() {
+    try {
+      const x = JSON.parse(localStorage.getItem('docket-session') || 'null');
+      if (x && x.code && x.uid && x.token) {
+        this.code = x.code; this.uid = x.uid; this.token = x.token;
+        const c = JSON.parse(localStorage.getItem('docket-canon') || 'null'); if (c && c.members) this.canon = c;
+        const p = JSON.parse(localStorage.getItem('docket-pending') || 'null'); if (Array.isArray(p)) this.pending = p;
+        const n = JSON.parse(localStorage.getItem('docket-opn') || '0'); if (n > 0) this.opn = n;
+      }
+    } catch (e) {}
+  }
+  persist() {
+    try {
+      localStorage.setItem('docket-canon', JSON.stringify(this.canon));
+      localStorage.setItem('docket-pending', JSON.stringify(this.pending));
+      localStorage.setItem('docket-opn', String(this.opn));
+    } catch (e) {}
+  }
+  // The screen's data: what the server says, plus our own unconfirmed changes on top.
+  derive(first) {
+    const c = this.canon; const me = this.uid;
+    const st = { members: {}, items: c.items.map((i) => Object.assign({}, i, { votes: Object.assign({}, i.votes) })), chat: c.chat.slice() };
+    Object.keys(c.members).forEach((k) => { st.members[k] = Object.assign({}, c.members[k]); });
+    const now = Date.now();
+    this.pending.forEach((p) => { try { applyOp(st, me, p.op, p.ts || now); } catch (e) {} });
+    const mp = (u) => (u === me ? 'me' : u);
+    const items = st.items.map((i) => { const v = {}; Object.keys(i.votes).forEach((k) => { v[mp(k)] = i.votes[k]; }); return Object.assign({}, i, { by: mp(i.by), claimedBy: mp(i.claimedBy), votes: v }); });
+    const chat = st.chat.map((m) => Object.assign({}, m, { from: mp(m.from), t: this.hm(m.ts) }));
+    const team = {}; const crew = [];
+    Object.keys(st.members).forEach((k) => {
+      if (k === me) return;
+      const m = st.members[k];
+      team[k] = { name: m.name, bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)] };
+      if (!m.bot) crew.push(k);
+    });
+    this.team = team; this.crew = crew;
+    this.size = Math.max(1, Object.keys(st.members).filter((k) => !st.members[k].bot).length);
+    this.need = Math.floor(this.size / 2) + 1;
+    const out = { items, chat, members: st.members };
+    const mm = st.members[me];
+    if (mm && (first || !this.profT)) { out.name = mm.name; out.avatar = mm.avatar; out.photo = mm.photo; }
+    return out;
+  }
+  refresh(online) {
+    const d = this.derive(false);
+    if (this.synced && this.S) {
+      const known = new Set(this.S.chat.map((m) => m.id));
+      const fresh = d.chat.filter((m) => !known.has(m.id) && m.from !== 'me' && m.from !== 'sys').length;
+      if (fresh && this.S.tab !== 'chat') d.unread = this.S.unread + fresh;
+    }
+    if (online) d.online = true;
+    this.adopting = true; this.upd(d); this.adopting = false;
+  }
+  op(o) {
+    if (!this.uid) return;
+    const p = { id: this.uid + ':' + (++this.opn) + ':' + Date.now(), op: o, ts: Date.now() };
+    this.pending.push(p); this.persist(); this.refresh(false); this.flush();
+  }
+  flush() {
+    const ws = this.ws; if (!ws || ws.readyState !== 1) return;
+    this.pending.forEach((p) => {
+      if (this.sent.has(p.id)) return;
+      this.sent.add(p.id);
+      try { ws.send(JSON.stringify({ t: 'op', id: p.id, op: p.op })); } catch (e) { this.sent.delete(p.id); }
+    });
+  }
+  connect() {
+    if (!this.uid || this.ws) return;
+    let ws;
+    try { ws = new WebSocket(this.base().replace(/^http/, 'ws') + '/api/ws?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token)); } catch (e) { this.retry(); return; }
+    this.ws = ws; this.sent = new Set(); this.lastRx = Date.now();
+    ws.onopen = () => { this.lastRx = Date.now(); this.flush(); };
+    ws.onmessage = (e) => {
+      this.lastRx = Date.now();
+      if (e.data === 'pong') return;
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m && m.t === 'state') this.onState(m);
+    };
+    ws.onclose = () => { if (this.ws === ws) this.drop(); };
+    ws.onerror = () => {};
+  }
+  drop() {
+    const ws = this.ws; this.ws = null;
+    if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+    if (!this.uid) return;
+    this.fails = (this.fails || 0) + 1;
+    if (this.S.online) this.upd({ online: false });
+    if (this.fails === 3) this.probe();
+    this.retry();
+  }
+  retry() { clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), Math.min(15000, 800 * Math.pow(2, Math.min(this.fails || 0, 5)))); }
+  onState(m) {
+    this.fails = 0;
+    this.canon = m.state;
+    if (m.acked && m.acked.length) { const a = new Set(m.acked); this.pending = this.pending.filter((p) => !a.has(p.id)); }
+    this.persist();
+    this.refresh(true);
+    this.synced = true;
+    this.flush();
+  }
+  // Is the connection alive? Called when the app comes back to the front or the network returns.
+  check() {
+    if (!this.uid) return;
+    const ws = this.ws;
+    if (!ws) { this.fails = 0; clearTimeout(this.rt); this.connect(); return; }
+    if (ws.readyState !== 1) return;
+    const t = Date.now();
+    try { ws.send('ping'); } catch (e) {}
+    setTimeout(() => { if (this.ws === ws && this.lastRx < t) this.drop(); }, 4000);
+  }
+  // If the team is gone or this device lost its place, go back to the team screen.
+  probe() {
+    this.api('/api/state', { code: this.code, uid: this.uid, token: this.token }).catch((e) => {
+      if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
+    });
+  }
+  setSession(r) {
+    this.code = r.code; this.uid = r.uid; this.token = r.token;
+    this.canon = { v: 1, members: {}, items: [], chat: [] }; this.pending = []; this.sent = new Set(); this.fails = 0; this.synced = false;
+    try { localStorage.setItem('docket-session', JSON.stringify({ code: this.code, uid: this.uid, token: this.token })); } catch (e) {}
+    this.persist();
+    this.connect();
+  }
+  leaveTeam(msg) {
+    clearTimeout(this.rt); clearTimeout(this.profT); this.profT = 0;
+    const ws = this.ws; this.ws = null; if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+    this.code = ''; this.uid = ''; this.token = ''; this.pending = []; this.canon = { v: 1, members: {}, items: [], chat: [] }; this.synced = false;
+    this.team = {}; this.crew = []; this.size = 1; this.need = 1;
+    try { ['docket-session', 'docket-canon', 'docket-pending', 'docket-opn'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    this.upd({ screen: 'team', sheet: '', sheetClosing: false, items: [], chat: [], members: {}, passed: [], exp: {}, tab: 'fixes', unread: 0, draft: '', chatRef: 0, clearArm: false, online: true, teamCode: '', teamErr: msg || '', teamBusy: false });
+  }
+  async createTeam() {
+    const s = this.S; if (s.teamBusy) return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/team', { name: s.name.trim(), avatar: s.avatar, photo: s.photo });
+      this.setSession(r);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes', sheet: '' });
+      this.toast('Team created');
+      this.later(() => this.openSheet('profile'), 500);
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not create the team.' }); }
+  }
+  async joinTeam() {
+    const s = this.S; if (s.teamBusy) return;
+    const code = s.teamCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 8) { this.upd({ teamErr: 'Team codes have 8 letters and numbers.' }); return; }
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code });
+      this.joinCode = code;
+      this.upd({ teamBusy: false, whoList: r.members || [], screen: (r.members || []).length ? 'who' : 'team' });
+      if (!(r.members || []).length) await this.joinNew();
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  async joinAs(id) {
+    if (this.S.teamBusy) return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code: this.joinCode, as: id });
+      this.setSession(r);
+      const m = (this.S.whoList || []).find((x) => x.id === id);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes', name: m ? m.name : this.S.name, avatar: m ? m.avatar : this.S.avatar, photo: m ? m.photo : this.S.photo });
+      this.toast('Welcome back, ' + (m ? m.name : ''));
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  async joinNew() {
+    const s = this.S; if (s.teamBusy && s.screen === 'who') return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code: this.joinCode, name: s.name.trim(), avatar: s.avatar, photo: s.photo });
+      this.setSession(r);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes' });
+      this.toast('Joined the team');
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  syncProfile() {
+    if (!this.uid) return;
+    clearTimeout(this.profT);
+    this.profT = setTimeout(() => {
+      this.profT = 0; const s = this.S;
+      this.op({ op: 'profile', name: s.name.trim() || undefined, avatar: s.avatar, photo: s.photo });
+    }, 600);
+  }
+  copyCode() {
+    const t = this.code;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(() => this.toast('Code copied'), () => this.toast('Code: ' + this.fmtCode())); return; } } catch (e) {}
+    this.toast('Code: ' + this.fmtCode());
+  }
+  leaveGo() {
+    if (!this.S.clearArm) { this.upd({ clearArm: true }); this.later(() => this.upd({ clearArm: false }), 3000); return; }
+    this.leaveTeam('');
+  }
+
+
+
+  // ---- state helpers: this.S always holds the newest state ----
+  upd(p) { this.S = Object.assign({}, this.S, p); this.setState(p); if (!this.adopting && this.uid && this.S.screen === 'app' && ('name' in p || 'avatar' in p || 'photo' in p)) this.syncProfile(); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  componentDidMount() {
+    try {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      this.mq = mq; this.mqf = (e) => this.upd({ sysDark: !!e.matches });
+      if (mq.addEventListener) mq.addEventListener('change', this.mqf); else if (mq.addListener) mq.addListener(this.mqf);
+      this.upd({ sysDark: !!mq.matches });
+    } catch (x) {}
+    try { const t = localStorage.getItem('docket-theme'); if (t === 'light' || t === 'dark' || t === 'system') this.upd({ themePref: t }); } catch (x) {}
+    this.vis = () => { if (!document.hidden) this.check(); };
+    this.onl = () => this.check();
+    document.addEventListener('visibilitychange', this.vis); window.addEventListener('online', this.onl);
+    this.wd = setInterval(() => { if (this.ws && this.ws.readyState === 1) { try { this.ws.send('ping'); } catch (e) {} if (Date.now() - this.lastRx > 70000) this.drop(); } else if (!this.ws) this.connect(); }, 20000);
+    this.connect();
+  }
+  componentWillUnmount() {
+    this.timers.forEach(clearTimeout);
+    clearInterval(this.wd); clearTimeout(this.rt);
+    try { document.removeEventListener('visibilitychange', this.vis); window.removeEventListener('online', this.onl); } catch (x) {}
+    try { if (this.mq) { if (this.mq.removeEventListener) this.mq.removeEventListener('change', this.mqf); else if (this.mq.removeListener) this.mq.removeListener(this.mqf); } } catch (x) {}
+  }
+  themeVarsFor(dark) {
+    const L = { 'color-scheme': 'light', '--ink': '#2a2522', '--ink-rgb': '42 37 34', '--paper': '#f1ece6', '--mute': '#5f5852', '--mute2': '#66605a', '--ink2': '#4a443f', '--ink3': '#34302c', '--acc': '#9a3406', '--surf': '#f4f0ea', '--glass': '#f6f2ec', '--glass-rgb': '246 242 236', '--fade-rgb': '224 218 210', '--bg2': '#e6e0d8', '--bg3': '#efeae3', '--bg4': '#ddd7cf', '--c1': '#f8f5f0', '--c2': '#e4ded6', '--c3': '#ebe6df', '--c4': '#e2dcd4', '--ln': '70 50 35', '--lnk': '1', '--sh': '90 70 50', '--shk': '1', '--hik': '1', '--hlk': '1', '--scrim-rgb': '42 34 28' };
+    const D = { 'color-scheme': 'dark', '--ink': '#f1ece6', '--ink-rgb': '241 236 230', '--paper': '#1b1816', '--mute': '#b9b0a7', '--mute2': '#a0968c', '--ink2': '#d8cfc6', '--ink3': '#e9e1d9', '--acc': '#ff9b6b', '--surf': '#262220', '--glass': '#2a2623', '--glass-rgb': '38 34 31', '--fade-rgb': '20 18 16', '--bg2': '#1f1b19', '--bg3': '#221e1b', '--bg4': '#171412', '--c1': '#2e2925', '--c2': '#24201d', '--c3': '#211d1b', '--c4': '#1c1815', '--ln': '255 240 225', '--lnk': '.5', '--sh': '0 0 0', '--shk': '1.8', '--hik': '.14', '--hlk': '0', '--scrim-rgb': '0 0 0' };
+    const T = dark ? D : L; return Object.keys(T).map((k) => k + ':' + T[k]).join(';') + ';';
+  }
+  tseg(on) { return on ? 'color:var(--paper)' : 'color:var(--ink)'; }
+  // Sliding-selector swipe: drag across a segmented control to select the segment under the finger.
+  swipeH(name, n, setIdx) {
+    const idxAt = (e) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / Math.max(1, r.width)) * n))); };
+    return {
+      down: (e) => { this.sw = { name, sx: e.clientX, drag: false, id: e.pointerId, last: -1 }; },
+      move: (e) => {
+        const w = this.sw; if (!w || w.name !== name || w.id !== e.pointerId) return;
+        if (!w.drag) { if (Math.abs(e.clientX - w.sx) < 8) return; w.drag = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} }
+        const i = idxAt(e); if (i !== w.last) { w.last = i; setIdx(i); }
+      },
+      up: () => { this.sw = null; },
+    };
+  }
+  setTheme(t) { this.upd({ themePref: t }); try { localStorage.setItem('docket-theme', t); } catch (x) {} }
+  hm(ts) { const d = ts ? new Date(ts) : new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  item(id) { return this.S.items.find((x) => x.id === id); }
+  patch(id, p) {
+    const f = {};
+    if ('claimedBy' in p) f.claimedBy = p.claimedBy === 'me' ? this.uid : p.claimedBy;
+    if ('done' in p) f.done = p.done;
+    if ('stage' in p) f.stage = p.stage;
+    if (Object.keys(f).length) this.op({ op: 'set', id, set: f });
+  }
+  who(id) {
+    if (id === 'me') {
+      const nm = this.S.name || 'You';
+      const ph = this.S.photo;
+      return { name: nm, letter: ph ? '' : nm.charAt(0).toUpperCase(), bg: ph ? 'url(' + ph + ') center/cover no-repeat' : this.AV[Math.max(0, this.S.avatar)] };
+    }
+    const t = this.team[id] || { name: 'Someone', bg: '#d9cfc3' };
+    return { name: t.name, letter: t.name.charAt(0), bg: t.bg };
+  }
+  toast(msg) {
+    const k = ++this.tk;
+    this.upd({ toast: msg });
+    this.later(() => { if (this.tk === k) this.upd({ toast: '' }); }, 2600);
+  }
+  say(m) {
+    this.op({ op: 'chat', msg: { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' } });
+  }
+  mine() { return this.S.name || 'You'; }
+
+  // ---- actions ----
+  toggleExp(id) { const e = Object.assign({}, this.S.exp); e[id] = !e[id]; this.upd({ exp: e }); }
+  openSheet(kind, id) { this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
+  // Slides the sheet (and its scrim) out, then removes it. `then` is applied once it is gone.
+  closeSheet(then) {
+    if (!this.S.sheet || this.S.sheetClosing) return;
+    const k = this.ck = (this.ck || 0) + 1;
+    this.upd({ sheetClosing: true, sheetDrag: false, confirmDel: false });
+    this.later(() => { if (this.ck === k) this.upd(Object.assign({ sheet: '', sheetClosing: false, sheetY: 0, sheetDrag: false, confirmDel: false }, then || {})); }, 320);
+  }
+  track(x, y) { const t = Date.now(); const h = this.hist || (this.hist = []); h.push({ x, y, t }); while (h.length > 6 || (h.length > 2 && t - h[0].t > 120)) h.shift(); }
+  velocity() { const h = this.hist || []; if (h.length < 2) return { x: 0, y: 0 }; const a = h[0], b = h[h.length - 1]; const dt = Math.max(1, b.t - a.t); return { x: ((b.x - a.x) / dt) * 1000, y: ((b.y - a.y) / dt) * 1000 }; }
+  project(v, rate) { const d = rate || 0.99; return (v / 1000) * d / (1 - d); }
+  rubber(over, dim) { const c = 0.55; return (over * dim * c) / (dim + c * Math.abs(over)); }
+  claim(id) {
+    const it = this.item(id); if (!it || it.claimedBy) return;
+    this.patch(id, { claimedBy: 'me' });
+    this.toast('Claimed: ' + it.title);
+    this.say({ from: 'sys', text: this.mine() + ' claimed ' + it.title, ref: id });
+  }
+  unclaim(id) {
+    const it = this.item(id); if (!it) return;
+    this.patch(id, { claimedBy: '' });
+    this.toast('Back in the pool');
+  }
+  finish(id) {
+    const it = this.item(id); if (!it) return;
+    const done = !it.done;
+    this.patch(id, { done });
+    if (done) {
+      this.toast('Finished: ' + it.title);
+      this.say({ from: 'sys', text: this.mine() + ' finished ' + it.title, ref: id });
+    } else {
+      this.toast('Reopened');
+    }
+  }
+  remove(id) {
+    const it = this.item(id); if (!it) return;
+    this.closeSheet();
+    this.later(() => this.op({ op: 'remove', id }), 340);
+    this.toast('Removed: ' + it.title);
+  }
+  tally(it) {
+    let yes = 0, no = 0;
+    Object.keys(it.votes).forEach((k) => { if (it.votes[k] === 'yes') yes++; else no++; });
+    return { yes, no, wait: this.size - yes - no };
+  }
+  resolve(id) {
+    const it = this.item(id); if (!it || it.stage !== 'voting') return;
+    const t = this.tally(it);
+    if (t.yes >= this.need) {
+      this.patch(id, { stage: 'approved' });
+      this.toast('Approved ' + t.yes + ' to ' + t.no + '. It is now a feature to add.');
+      this.say({ from: 'sys', text: it.title + ' was approved ' + t.yes + ' to ' + t.no, ref: id });
+    } else if (t.no >= this.need) {
+      this.patch(id, { stage: 'declined' });
+      this.toast('Declined ' + t.no + ' to ' + t.yes);
+      this.say({ from: 'sys', text: it.title + ' was declined ' + t.no + ' to ' + t.yes, ref: id });
+    }
+  }
+  vote(id, v) {
+    const it = this.item(id); if (!it || it.stage !== 'voting') return;
+    this.op({ op: 'vote', id, vote: v });
+    this.resolve(id);
+  }
+  reopenVote(id) {
+    this.op({ op: 'reopen', id });
+    this.toast('Back up for a vote');
+  }
+  hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  glyphs(seed, cols, rows, mode) {
+    let a = seed >>> 0;
+    const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gw = 9, gh = 7; const g = []; for (let i = 0; i < gw * gh; i++) g.push(rnd());
+    const noise = (x, y) => { const fx = Math.min(gw - 1.001, Math.max(0, x)), fy = Math.min(gh - 1.001, Math.max(0, y)); const x0 = Math.floor(fx), y0 = Math.floor(fy); const tx = fx - x0, ty = fy - y0; const sm = (t) => t * t * (3 - 2 * t);
+      const v = (i, j) => g[j * gw + i]; const top = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * sm(tx); const bot = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sm(tx); return top + (bot - top) * sm(ty); };
+    const lobes = []; for (let i = 0; i < 5; i++) lobes.push({ x: 0.15 + rnd() * 0.7, y: 0.1 + rnd() * 0.55, r: 0.14 + rnd() * 0.16 });
+    const ramp = ' .:-=+*#%'; const marks = ['/', '\\', '|', '-', "'", '`', ',', '.'];
+    let out = '';
+    for (let y = 0; y < rows; y++) {
+      let line = '';
+      for (let x = 0; x < cols; x++) {
+        const nx = (x / (cols - 1)) * 2 - 1, ny = (y / (rows - 1)) * 2 - 1; const n = noise((x / cols) * (gw - 1), (y / rows) * (gh - 1));
+        if (mode === 'blob') {
+          const d = Math.pow(Math.pow(Math.abs(nx), 4) + Math.pow(Math.abs(ny), 4), 0.25) + (n - 0.5) * 0.5;
+          if (d < 0.86 && rnd() < 0.9 - d * 0.55) line += marks[Math.floor(n * 7.99 + rnd() * 2) % marks.length]; else line += ' ';
+        } else {
+          let I = 0; for (const l of lobes) { const dx = x / cols - l.x, dy = (y / rows - l.y) * 1.6; I += Math.exp(-(dx * dx + dy * dy) / (l.r * l.r)); }
+          I = Math.min(1, I * (0.55 + n * 0.7)); const idx = Math.floor(I * (ramp.length - 0.01));
+          line += rnd() < 0.12 ? ' ' : ramp.charAt(idx);
+        }
+      }
+      out += line + (y < rows - 1 ? '\n' : '');
+    }
+    return out;
+  }
+  // Open work for the Find tab: unclaimed fixes and approved features, mixed so both kinds come up.
+  deckBase() {
+    const s = this.S;
+    const open = s.items.filter((i) => !i.claimedBy && !i.done && (i.kind === 'fix' || i.stage === 'approved'));
+    return { fixes: open.filter((i) => i.kind === 'fix'), feats: open.filter((i) => i.kind !== 'fix') };
+  }
+  deck() {
+    const b = this.deckBase(); const s = this.S; const f = s.findFilter; let list;
+    if (f === 'fix') list = b.fixes;
+    else if (f === 'feature') list = b.feats;
+    else { list = []; for (let k = 0; k < Math.max(b.fixes.length, b.feats.length); k++) { if (b.fixes[k]) list.push(b.fixes[k]); if (b.feats[k]) list.push(b.feats[k]); } }
+    return list.filter((i) => s.passed.indexOf(i.id) < 0);
+  }
+  decide(dir, vx) {
+    if (this.S.fly) return;
+    const top = this.deck()[0]; if (!top) return;
+    this.flyMs = Math.abs(vx || 0) > 900 ? 180 : 280; this.upd({ fly: dir, drag: { x: dir === 'right' ? 560 : -560, y: 0, on: false } });
+    this.later(() => {
+      if (dir === 'right') this.claim(top.id); else this.upd({ passed: this.S.passed.concat([top.id]) });
+      this.upd({ fly: '', noAnim: true, drag: { x: 0, y: 0, on: false } });
+      this.later(() => this.upd({ noAnim: false }), 50);
+    }, this.flyMs || 280);
+  }
+  rewind() {
+    const p = this.S.passed; if (!p.length || this.S.fly) return;
+    this.upd({ passed: p.slice(0, p.length - 1), noAnim: true, drag: { x: 0, y: 0, on: false } });
+    this.later(() => this.upd({ noAnim: false }), 50);
+  }
+  send() {
+    const text = this.S.draft.trim(); if (!text) return;
+    this.say({ from: 'me', text, ref: this.S.chatRef });
+    this.upd({ draft: '', chatRef: 0 });
+  }
+  submitAdd() {
+    const s = this.S; const title = s.addTitle.trim(); if (!title) return;
+    const id = this.newId();
+    const isFix = s.addType === 'fix';
+    const item = { id, kind: isFix ? 'fix' : 'feature', title, note: s.addNote.trim(), size: s.addSize, area: s.addArea };
+    this.op({ op: 'add', item });
+    this.upd({ tab: isFix ? 'fixes' : 'features', fixFilter: 'open', featTab: 'vote' });
+    this.closeSheet({ addTitle: '', addNote: '', addSize: 'M' });
+    this.toast(isFix ? 'Fix added' : 'Posted for a vote');
+    this.say({ from: 'sys', text: this.mine() + (isFix ? ' added a fix: ' : ' suggested: ') + title, ref: id });
+  }
+  setTab(t) { this.upd({ tab: t, unread: t === 'chat' ? 0 : this.S.unread }); }
+  openAdd() { this.ck = (this.ck || 0) + 1; this.upd({ sheet: 'add', addType: this.S.tab === 'features' ? 'feature' : 'fix', confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
+
+  renderVals() {
+    const s = this.S; const C = this.C; const me = this.who('me');
+    const wd = { S: 'Small', M: 'Medium', L: 'Large' }; const sz = { S: 1, M: 2, L: 3 };
+    const on = 'var(--ink)', off = 'rgb(var(--ln)/calc(.22*var(--lnk)))';
+    const pad = (n) => String(n).padStart(2, '0');
+    const sw = {
+      fx: this.swipeH('fx', 3, (i) => this.upd({ fixFilter: ['open', 'mine', 'done'][i] })),
+      ft: this.swipeH('ft', 3, (i) => this.upd({ featTab: ['vote', 'build', 'declined'][i] })),
+      fnd: this.swipeH('fnd', 3, (i) => this.upd({ findFilter: ['all', 'fix', 'feature'][i] })),
+      add: this.swipeH('add', 2, (i) => this.upd({ addType: i ? 'feature' : 'fix' })),
+      th: this.swipeH('th', 3, (i) => this.setTheme(['system', 'light', 'dark'][i])),
+      nav: this.swipeH('nav', 4, (i) => this.setTab(['fixes', 'features', 'find', 'chat'][i])),
+    };
+    const seg = (a, col) => 'color:' + (a ? (col ? 'var(--acc)' : 'var(--ink)') : 'var(--mute)');
+    const kindCol = (it) => (it.kind === 'fix' ? C.coral : C.mint);
+
+    const vm = (it, i) => {
+      const col = kindCol(it); const n = sz[it.size]; const w = it.claimedBy ? this.who(it.claimedBy) : null;
+      return {
+        id: it.id, title: it.title, area: it.area, sizeLabel: wd[it.size],
+        sd1: on, sd2: n >= 2 ? on : off, sd3: n >= 3 ? on : off,
+        by: this.who(it.by).name, done: it.done,
+        kindLabel: it.kind === 'fix' ? 'Fix' : 'Feature',
+        kindStyle: it.kind === 'fix' ? 'color:var(--acc);border-color:rgba(238,106,44,.45);background:rgba(238,106,44,.12)' : 'color:var(--paper);border-color:var(--ink);background:var(--ink)',
+        open: () => this.openSheet('detail', it.id),
+        toggle: () => this.finish(it.id),
+        claim: () => this.claim(it.id),
+        hasClaimer: !!it.claimedBy,
+        canClaim: !it.claimedBy && !it.done,
+        claimerName: w ? (it.claimedBy === 'me' ? 'You' : w.name) : '',
+        claimerBg: w ? w.bg : '', claimerLetter: w ? w.letter : '',
+        checkStyle: it.done ? 'background:' + col + ';border-color:' + col + ';color:var(--paper)' : 'background:transparent;border-color:rgb(var(--ln)/calc(.31*var(--lnk)));color:transparent',
+        popAnim: it.done ? 'pop .38s ease both' : 'none',
+        titleStyle: it.done ? 'color:var(--mute);text-decoration:line-through' : 'color:var(--ink)',
+        delay: 'animation-delay:' + Math.min(i, 8) * 50 + 'ms',
+        note: it.note || '',
+        toggleExp: () => this.toggleExp(it.id),
+        expStr: s.exp[it.id] ? 'true' : 'false', rows: s.exp[it.id] ? '1fr' : '0fr', bodyOp: s.exp[it.id] ? 1 : 0,
+        chevStyle: s.exp[it.id] ? 'transform:rotate(180deg)' : 'transform:none', radius: s.exp[it.id] ? '28px' : '32px', tabI: s.exp[it.id] ? '0' : '-1',
+        metaText: 'Suggested by ' + this.who(it.by).name + (w ? ' \u00b7 ' + (it.claimedBy === 'me' ? 'Claimed by you' : 'Claimed by ' + w.name) : ''),
+      };
+    };
+
+    const fixes = s.items.filter((i) => i.kind === 'fix');
+    const fixOpen = fixes.filter((i) => !i.done);
+    const fixMine = fixOpen.filter((i) => i.claimedBy === 'me');
+    const fixDone = fixes.filter((i) => i.done);
+    const fxList = s.fixFilter === 'done' ? fixDone : s.fixFilter === 'mine' ? fixMine : fixOpen;
+    const claimedFix = fixOpen.filter((i) => i.claimedBy).length;
+
+    const feats = s.items.filter((i) => i.kind === 'feature');
+    const fVote = feats.filter((i) => i.stage === 'voting');
+    const fBuild = feats.filter((i) => i.stage === 'approved');
+    const fDecl = feats.filter((i) => i.stage === 'declined');
+    const fList = s.featTab === 'vote' ? fVote : s.featTab === 'build' ? fBuild : fDecl;
+    const buildOpen = fBuild.filter((i) => !i.done).length;
+
+    const vvm = (it, i) => {
+      const base = vm(it, i); const t = this.tally(it); const mv = it.votes.me || '';
+      const names = (val) => Object.keys(it.votes).filter((k) => it.votes[k] === val).map((k) => (k === 'me' ? 'You' : (this.team[k] ? this.team[k].name : 'Someone'))).join(', ') || 'nobody';
+      const yc = Math.min(5, Math.round(5 * t.yes / this.size)), nc = Math.min(5 - yc, Math.round(5 * t.no / this.size));
+      const cells = []; for (let k = 0; k < 5; k++) cells.push(k < yc ? '#ee6a2c' : k < yc + nc ? 'var(--ink)' : 'rgb(var(--ln)/calc(.14*var(--lnk)))');
+      const voting = it.stage === 'voting';
+      return Object.assign(base, {
+        voting, c1: cells[0], c2: cells[1], c3: cells[2], c4: cells[3], c5: cells[4],
+        tallyText: voting ? (this.need - Math.max(t.yes, t.no)) + ' more ' + (t.yes >= t.no ? 'yes' : 'no') + ' to decide' : (it.stage === 'approved' ? 'Approved ' + t.yes + ' to ' + t.no : 'Declined ' + t.no + ' to ' + t.yes),
+        yesNames: names('yes'), noNames: names('no'),
+        yesStyle: mv === 'yes' ? 'background:#ee6a2c;color:#ffffff;border-color:#ee6a2c' : 'background:rgb(255 255 255/calc(.52*var(--hik)));color:var(--ink);border-color:rgb(var(--ln)/calc(.13*var(--lnk)))',
+        noStyle: mv === 'no' ? 'background:var(--ink);color:var(--paper);border-color:var(--ink)' : 'background:rgb(255 255 255/calc(.52*var(--hik)));color:var(--ink);border-color:rgb(var(--ln)/calc(.13*var(--lnk)))',
+        voteYes: () => this.vote(it.id, 'yes'), voteNo: () => this.vote(it.id, 'no'),
+        approved: it.stage === 'approved', declined: it.stage === 'declined',
+        reopen: () => this.reopenVote(it.id),
+      });
+    };
+
+    // ---- find deck ----
+    const deck = this.deck(); const top = deck[0]; const db = this.deckBase();
+    const nf = db.fixes.filter((i) => s.passed.indexOf(i.id) < 0).length; const nt = db.feats.filter((i) => s.passed.indexOf(i.id) < 0).length;
+    const dx = s.drag.x; const clamp = (v) => Math.max(0, Math.min(1, v));
+    const blank = { id: 0, title: '', note: '', area: '', sizeLabel: '', sd1: '', sd2: '', sd3: '', by: '', done: false, kindLabel: '', kindStyle: '', hasClaimer: false, canClaim: false, claimerName: '', claimerBg: '', claimerLetter: '', checkStyle: '', popAnim: 'none', titleStyle: '', delay: '', voting: false, c1: '', c2: '', c3: '', c4: '', c5: '', tallyText: '', yesNames: '', noNames: '', yesStyle: '', noStyle: '', voteYes: () => {}, voteNo: () => {}, approved: false, declined: false, reopen: () => {}, open: () => {}, toggle: () => {}, claim: () => {}, transform: 'none', transition: 'none', claimOp: 0, passOp: 0, glow: 'transparent' };
+    const topVm = top ? Object.assign(vm(top, 0), {
+      note: top.note,
+      transform: 'translate(' + dx + 'px,' + (s.drag.y * 0.25) + 'px) rotate(' + (dx / 20) + 'deg) scale(' + (s.drag.on ? 1.02 : 1) + ')',
+      transition: s.drag.on || s.noAnim ? 'none' : 'transform ' + ((this.flyMs || 280) / 1000) + 's cubic-bezier(.2,.8,.2,1)',
+      claimOp: clamp(dx / 110), passOp: clamp(-dx / 110),
+      ascii: this.glyphs(top.id * 7919 + 13, 56, 17, 'art'),
+    }) : blank;
+
+    // ---- detail sheet ----
+    const d = s.sheet === 'detail' ? this.item(s.sheetId) : null;
+    const dv = d ? vvm(d, 0) : blank;
+    const dCol = d ? kindCol(d) : C.violet;
+    const dWho = d && d.claimedBy ? this.who(d.claimedBy) : null;
+
+    // ---- chat ----
+    const chatMsgs = s.chat.slice().reverse().map((m) => {
+      const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null;
+      return {
+        id: m.id, isSys: m.from === 'sys', isMe: m.from === 'me', isOther: m.from !== 'sys' && m.from !== 'me',
+        name: w ? w.name : '', bg: w ? w.bg : '', letter: w ? w.letter : '', text: m.text, time: m.t,
+        hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => r && this.openSheet('detail', r.id),
+      };
+    });
+    const ty = s.typing ? this.who(s.typing) : null;
+    const chatRefItem = s.chatRef ? this.item(s.chatRef) : null;
+
+    const canAdd = s.addTitle.trim().length > 0;
+    const chip = (a, col) => 'border-color:' + (a ? (col || 'var(--ink)') : 'rgb(var(--ln)/calc(.16*var(--lnk)))') + ';background:' + (a ? 'rgb(255 255 255/calc(.52*var(--hik)))' : 'transparent') + ';color:' + (a ? 'var(--ink)' : 'var(--mute)');
+    const nameOk = s.name.trim().length > 0;
+    const photoTile = s.photo ? [{ bg: 'url(' + s.photo + ') center/cover no-repeat', letter: '', ring: s.avatar === -1 ? 'box-shadow:0 0 0 3px var(--paper),0 0 0 5px #ee6a2c' : '', pick: () => this.upd({ avatar: -1 }) }] : [];
+    const letterOf = (s.name.trim().charAt(0) || '').toUpperCase();
+    const tiles = photoTile.concat(this.AV.map((bg, i) => ({ bg, letter: letterOf, ring: s.avatar === i ? 'box-shadow:0 0 0 3px var(--paper),0 0 0 5px #ee6a2c' : '', pick: () => this.upd({ avatar: i }) })));
+    const minePairs = s.items.filter((i) => i.claimedBy === 'me');
+
+    return {
+      isWelcome: s.screen === 'welcome', isApp: s.screen === 'app', isTeam: s.screen === 'team', isWho: s.screen === 'who',
+      teamCode: s.teamCode, setTeamCode: (e) => this.upd({ teamCode: String(e.target.value).toUpperCase().slice(0, 12), teamErr: '' }),
+      teamKey: (e) => { if (e.key === 'Enter') this.joinTeam(); },
+      teamErr: s.teamErr, hasTeamErr: !!s.teamErr, teamBusy: s.teamBusy, teamStyle: 'opacity:' + (s.teamBusy ? 0.5 : 1),
+      createTeam: () => this.createTeam(), joinTeam: () => this.joinTeam(),
+      teamBack: () => this.upd({ screen: 'welcome', teamErr: '' }), whoBack: () => this.upd({ screen: 'team', teamErr: '' }), whoNew: () => this.joinNew(),
+      whoList: (s.whoList || []).map((m) => ({ name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)], pick: () => this.joinAs(m.id) })),
+      netOff: s.screen === 'app' && !s.online, netMsg: 'Offline. Changes will sync when you are back.',
+      pfCode: this.fmtCode(), copyCode: () => this.copyCode(), pfPeople: this.size === 1 ? 'Just you so far. Share the code to invite people.' : this.size + ' people on this team',
+      name: s.name, setName: (e) => this.upd({ name: e.target.value }),
+      nameKey: (e) => { if (e.key === 'Enter' && nameOk) { if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); } },
+      tiles, orbBg: s.avatar === -1 && s.photo ? 'url(' + s.photo + ') center/cover no-repeat' : this.AV[Math.max(0, s.avatar)], orbLetter: s.avatar === -1 && s.photo ? '' : letterOf,
+      pickPhoto: (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { const im = new Image(); im.onload = () => {
+          const c = document.createElement('canvas'); const z = 96; c.width = z; c.height = z;
+          const m = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z);
+          this.upd({ photo: c.toDataURL('image/jpeg', 0.8), avatar: -1 });
+        }; im.src = String(r.result); };
+        r.readAsDataURL(f);
+      },
+      startDisabled: !nameOk, startStyle: 'opacity:' + (nameOk ? 1 : 0.4),
+      startGo: () => { if (!nameOk) return; if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); },
+
+      meBg: me.bg, meLetter: me.letter, openProfile: () => this.openSheet('profile'),
+      tabFixes: s.tab === 'fixes', tabFeatures: s.tab === 'features', tabFind: s.tab === 'find', tabChat: s.tab === 'chat',
+      fxPos: ['open', 'mine', 'done'].indexOf(s.fixFilter), ftPos: ['vote', 'build', 'declined'].indexOf(s.featTab),
+      fndPos: ['all', 'fix', 'feature'].indexOf(s.findFilter), addPos: s.addType === 'feature' ? 1 : 0,
+      thPos: ['system', 'light', 'dark'].indexOf(s.themePref), navPos: ['fixes', 'features', 'find', 'chat'].indexOf(s.tab),
+      fxDown: sw.fx.down, fxMove: sw.fx.move, fxUp: sw.fx.up, ftDown: sw.ft.down, ftMove: sw.ft.move, ftUp: sw.ft.up,
+      fndDown: sw.fnd.down, fndMove: sw.fnd.move, fndUp: sw.fnd.up, addDown: sw.add.down, addMove: sw.add.move, addUp: sw.add.up,
+      thDown: sw.th.down, thMove: sw.th.move, thUp: sw.th.up, navDown: sw.nav.down, navMove: sw.nav.move, navUp: sw.nav.up,
+      goFixes: () => this.setTab('fixes'), goFeatures: () => this.setTab('features'), goFind: () => this.setTab('find'), goChat: () => this.setTab('chat'),
+      navFixes: seg(s.tab === 'fixes', C.coral), navFeatures: seg(s.tab === 'features', C.mint), navFind: seg(s.tab === 'find', C.violet), navChat: seg(s.tab === 'chat', 'var(--ink)'),
+      openAdd: () => this.openAdd(),
+      hasUnread: s.unread > 0 && s.tab !== 'chat', unreadN: s.unread,
+
+      fixOpenN: pad(fixOpen.length),
+      fixSummary: claimedFix + ' claimed, ' + (fixOpen.length - claimedFix) + ' waiting for someone',
+      fxOpenL: 'Open ' + fixOpen.length, fxMineL: 'Mine ' + fixMine.length, fxDoneL: 'Done ' + fixDone.length,
+      fxOpenS: seg(s.fixFilter === 'open'), fxMineS: seg(s.fixFilter === 'mine'), fxDoneS: seg(s.fixFilter === 'done'),
+      setFxOpen: () => this.upd({ fixFilter: 'open' }), setFxMine: () => this.upd({ fixFilter: 'mine' }), setFxDone: () => this.upd({ fixFilter: 'done' }),
+      fixCards: fxList.map(vm), fixEmpty: fxList.length === 0,
+      fixEmptyText: s.fixFilter === 'mine' ? 'Nothing claimed yet. Find something in Find.' : s.fixFilter === 'done' ? 'Nothing finished yet.' : 'No open fixes. Nice.',
+
+      buildN: pad(buildOpen),
+      featSummary: fVote.length + ' waiting for votes, ' + fDecl.length + ' declined',
+      ftVoteL: 'Voting ' + fVote.length, ftBuildL: 'To add ' + fBuild.length, ftDeclL: 'Declined ' + fDecl.length,
+      ftVoteS: seg(s.featTab === 'vote'), ftBuildS: seg(s.featTab === 'build'), ftDeclS: seg(s.featTab === 'declined'),
+      setFtVote: () => this.upd({ featTab: 'vote' }), setFtBuild: () => this.upd({ featTab: 'build' }), setFtDecl: () => this.upd({ featTab: 'declined' }),
+      featCards: fList.map(vvm), featEmpty: fList.length === 0,
+      featEmptyText: s.featTab === 'vote' ? 'No suggestions yet. Tap + to suggest a feature.' : s.featTab === 'build' ? 'Approved features land here.' : 'Nothing declined.',
+      isVoteTab: s.featTab === 'vote', isBuildTab: s.featTab === 'build', isDeclTab: s.featTab === 'declined',
+
+      fndAllL: 'All ' + (nf + nt), fndFixL: 'Fixes ' + nf, fndFeatL: 'Features ' + nt,
+      fndAllS: seg(s.findFilter === 'all'), fndFixS: seg(s.findFilter === 'fix'), fndFeatS: seg(s.findFilter === 'feature'),
+      setFndAll: () => this.upd({ findFilter: 'all' }), setFndFix: () => this.upd({ findFilter: 'fix' }), setFndFeat: () => this.upd({ findFilter: 'feature' }),
+      emptyKind: s.findFilter === 'fix' ? 'No open fixes left.' : s.findFilter === 'feature' ? 'No approved features waiting.' : 'Every open task is claimed or passed on.',
+      hasTop: !!top, noTop: !top, hasSecond: deck.length > 1, hasThird: deck.length > 2,
+      statOpen: String(deck.length).padStart(2, '0'), statMine: String(minePairs.length).padStart(2, '0'), statPassed: String(s.passed.length).padStart(2, '0'),
+      welcomeArt: this.glyphs(this.hash(s.name.trim().toLowerCase() || 'docket'), 40, 24, 'blob'),
+      top: topVm, deckN: deck.length + (deck.length === 1 ? ' task' : ' tasks') + ' waiting',
+      pdown: (e) => { if (this.S.fly) return; if (e.currentTarget.setPointerCapture) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} } this.sx = e.clientX; this.sy = e.clientY; this.hist = []; this.track(e.clientX, e.clientY); this.upd({ drag: { x: 0, y: 0, on: true } }); },
+      pmove: (e) => { if (!this.S.drag.on) return; this.track(e.clientX, e.clientY); this.upd({ drag: { x: e.clientX - this.sx, y: e.clientY - this.sy, on: true } }); },
+      pup: () => {
+        if (!this.S.drag.on) return; const x = this.S.drag.x; const y = this.S.drag.y;
+        if (Math.abs(x) < 10 && Math.abs(y) < 10) { this.upd({ drag: { x: 0, y: 0, on: false } }); const t0 = this.deck()[0]; if (t0) this.openSheet('detail', t0.id); return; }
+        const v = this.velocity(); const end = x + this.project(v.x);
+        if (end > 130) this.decide('right', v.x); else if (end < -130) this.decide('left', v.x); else this.upd({ drag: { x: 0, y: 0, on: false } });
+      },
+      passBtn: () => this.decide('left'), claimBtn: () => this.decide('right'), rewindBtn: () => this.rewind(),
+      rewindStyle: 'opacity:' + (s.passed.length ? 1 : 0.35),
+      bringBack: () => this.upd({ passed: [] }), hasPassed: s.passed.length > 0,
+
+      chatMsgs, chatEmpty: s.chat.length === 0, typingOn: !!ty, typingBg: ty ? ty.bg : '', typingLetter: ty ? ty.letter : '', typingName: ty ? ty.name : '',
+      draft: s.draft, setDraft: (e) => this.upd({ draft: e.target.value }),
+      draftKey: (e) => { if (e.key === 'Enter') this.send(); },
+      sendMsg: () => this.send(), sendStyle: 'opacity:' + (s.draft.trim() ? 1 : 0.4),
+      chatRefOn: !!chatRefItem, chatRefTitle: chatRefItem ? chatRefItem.title : '', clearRef: () => this.upd({ chatRef: 0 }),
+
+      hasSheet: !!s.sheet, sheetAdd: s.sheet === 'add', sheetDetail: !!d, sheetProfile: s.sheet === 'profile', closeSheet: () => this.closeSheet(),
+      sheetTf: s.sheetClosing ? 'translateY(105%)' : 'translateY(' + s.sheetY + 'px)',
+      sheetTr: s.sheetDrag ? 'none' : 'transform .32s cubic-bezier(.32,.72,0,1)',
+      scrimOp: s.sheetClosing ? 0 : Math.max(0, 1 - Math.max(0, s.sheetY) / 520),
+      scrimTr: s.sheetDrag ? 'none' : 'opacity .3s ease',
+      sdown: (e) => { if (e.currentTarget.setPointerCapture) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} } this.sy1 = e.clientY; this.hist = []; this.track(e.clientX, e.clientY); this.upd({ sheetDrag: true }); },
+      smove: (e) => { if (!this.S.sheetDrag) return; this.track(e.clientX, e.clientY); const dy = e.clientY - this.sy1; this.upd({ sheetY: dy >= 0 ? dy : -this.rubber(-dy, 300) }); },
+      sup: () => {
+        if (!this.S.sheetDrag) return; const y = this.S.sheetY; const v = this.velocity();
+        if (y + this.project(v.y) > 150) { this.upd({ sheetDrag: false }); this.closeSheet(); }
+        else this.upd({ sheetDrag: false, sheetY: 0 });
+      },
+      themeVars: this.themeVarsFor(s.themePref === 'dark' || (s.themePref === 'system' && s.sysDark)),
+      thSys: () => this.setTheme('system'), thLight: () => this.setTheme('light'), thDark: () => this.setTheme('dark'),
+      thSysS: this.tseg(s.themePref === 'system'), thLightS: this.tseg(s.themePref === 'light'), thDarkS: this.tseg(s.themePref === 'dark'),
+      hasToast: !!s.toast, toastMsg: s.toast,
+
+      addIsFix: s.addType === 'fix', addIsFeat: s.addType === 'feature',
+      addFixS: seg(s.addType === 'fix', C.coral), addFeatS: seg(s.addType === 'feature', C.mint),
+      setAddFix: () => this.upd({ addType: 'fix' }), setAddFeat: () => this.upd({ addType: 'feature' }),
+      addTitle: s.addTitle, setAddTitle: (e) => this.upd({ addTitle: e.target.value }),
+      addNote: s.addNote, setAddNote: (e) => this.upd({ addNote: e.target.value }),
+      addTitlePh: s.addType === 'fix' ? 'What needs fixing?' : 'What should we build?',
+      addNotePh: s.addType === 'fix' ? 'How to see it, what you expected' : 'Why it would help the team',
+      szS: chip(s.addSize === 'S'), szM: chip(s.addSize === 'M'), szL: chip(s.addSize === 'L'),
+      setSzS: () => this.upd({ addSize: 'S' }), setSzM: () => this.upd({ addSize: 'M' }), setSzL: () => this.upd({ addSize: 'L' }),
+      arLauncher: chip(s.addArea === 'Launcher'), arOverlay: chip(s.addArea === 'Overlay'), arBot: chip(s.addArea === 'Bot'), arOther: chip(s.addArea === 'Other'),
+      setArLauncher: () => this.upd({ addArea: 'Launcher' }), setArOverlay: () => this.upd({ addArea: 'Overlay' }), setArBot: () => this.upd({ addArea: 'Bot' }), setArOther: () => this.upd({ addArea: 'Other' }),
+      submitAdd: () => this.submitAdd(), submitDisabled: !canAdd, submitStyle: 'opacity:' + (canAdd ? 1 : 0.4),
+      submitLabel: s.addType === 'fix' ? 'Add fix' : 'Suggest for a vote',
+
+      dv, dKindStyle: dv ? dv.kindStyle : '', dNote: d ? d.note : '', dHasNote: !!(d && d.note),
+      dStatus: d ? (d.kind === 'feature' && d.stage !== 'approved' ? (d.stage === 'voting' ? 'Up for a vote' : 'Declined') : d.done ? 'Finished' : d.claimedBy ? 'In progress' : 'Waiting for someone') : '',
+      dWho: dWho ? (d.claimedBy === 'me' ? 'You' : dWho.name) : 'Nobody yet',
+      dWhoBg: dWho ? dWho.bg : 'rgb(var(--ln)/calc(.12*var(--lnk)))', dWhoLetter: dWho ? dWho.letter : '',
+      dClaimable: !!d && !d.done && (d.kind === 'fix' || d.stage === 'approved'),
+      dClaimLabel: d && d.claimedBy === 'me' ? 'Give it back' : d && d.claimedBy ? 'Taken by ' + this.who(d.claimedBy).name : 'Claim this',
+      dClaimGo: () => { if (d.claimedBy === 'me') this.unclaim(d.id); else if (!d.claimedBy) this.claim(d.id); },
+      dClaimStyle: d && d.claimedBy && d.claimedBy !== 'me' ? 'opacity:.4' : 'opacity:1',
+      dFinishLabel: d && d.done ? 'Reopen' : 'Mark finished', dFinishGo: () => this.finish(d.id),
+      dDiscuss: () => { this.upd({ chatRef: d.id, tab: 'chat', unread: 0 }); this.closeSheet(); },
+      dDelLabel: s.confirmDel ? 'Tap again to remove' : 'Remove',
+      dDelGo: () => { if (this.S.confirmDel) this.remove(d.id); else this.upd({ confirmDel: true }); },
+      dDelStyle: s.confirmDel ? 'background:var(--ink);color:var(--paper);border-color:var(--ink)' : 'background:transparent;color:var(--ink2);border-color:rgb(var(--ln)/calc(.31*var(--lnk)))',
+      dReopenGo: () => this.reopenVote(d.id),
+
+      pfBg: me.bg, pfLetter: me.letter, pfName: s.name, pfSetName: (e) => this.upd({ name: e.target.value }),
+      pfClaimed: pad(s.items.filter((i) => i.claimedBy === 'me').length), pfDone: pad(s.items.filter((i) => i.claimedBy === 'me' && i.done).length),
+      mineList: minePairs.map((i) => ({ id: i.id, title: i.title, done: i.done, open: () => this.openSheet('detail', i.id), toggle: () => this.finish(i.id),
+        checkStyle: i.done ? 'background:' + kindCol(i) + ';border-color:' + kindCol(i) + ';color:var(--paper)' : 'background:transparent;border-color:rgb(var(--ln)/calc(.31*var(--lnk)));color:transparent',
+        titleStyle: i.done ? 'color:var(--mute);text-decoration:line-through' : 'color:var(--ink)' })),
+      hasMine: minePairs.length > 0, noMine: minePairs.length === 0,
+      
+      switchProfile: () => this.upd({ screen: 'welcome', sheet: '' }), leaveGo: () => this.leaveGo(), clearLabel: s.clearArm ? 'Tap again to leave' : 'Leave team',
+    };
+  }
+}
+
+
+</script>
+<script>
+(function () {
+  var root = document.getElementById('root'), lastBg = '', lastScheme = '';
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var s = Math.min(w / 390, h / 844);
+    root.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+  window.__afterRender = function () {
+    var dk = root.firstElementChild; if (!dk) return;
+    var cs = getComputedStyle(dk);
+    var bg = cs.getPropertyValue('--paper').trim();
+    if (bg && bg !== lastBg) { lastBg = bg; document.body.style.background = bg; }
+    var sch = cs.colorScheme || '';
+    sch = sch.indexOf('dark') === 0 ? 'dark' : 'light';
+    if (sch !== lastScheme) {
+      lastScheme = sch;
+      try { window.webkit.messageHandlers.theme.postMessage(sch); } catch (x) {}
+    }
+  };
+  document.addEventListener('focusout', function () {
+    setTimeout(function () { if (!document.activeElement || document.activeElement === document.body) window.scrollTo(0, 0); }, 60);
+  });
+  DocketMount(Component, document.getElementById('tpl'), root);
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+})();
+</script>
+</body>
+</html>

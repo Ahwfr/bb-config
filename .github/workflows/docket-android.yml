@@ -1,0 +1,123 @@
+name: Docket Android APK
+
+on:
+  push:
+    branches: [docket-ios]
+    paths: ['docket-ios/**', '.github/workflows/docket-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Where the team server lives. Change it with a repository variable named DOCKET_SERVER.
+  DOCKET_SERVER: ${{ vars.DOCKET_SERVER || 'https://docket.blocxyalt.workers.dev' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: docket-ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Draw the icons
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet pillow
+          .venv/bin/python tools/make_icon.py
+
+      - name: Build the page and put it in the app
+        run: |
+          python3 tools/build_web.py app "$DOCKET_SERVER"
+          cp Docket/Web/index.html android/app/src/main/assets/index.html
+
+      - name: Build the APK
+        working-directory: docket-ios/android
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Name and check the APK
+        run: |
+          set -e
+          cp android/app/build/outputs/apk/debug/app-debug.apk Docket.apk
+          ls -lh Docket.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging Docket.apk | head -8
+          "$BT/aapt2" dump badging Docket.apk | grep -q "package: name='com.docketapp.android'"
+          "$BT/aapt2" dump badging Docket.apk | grep -q "uses-permission: name='android.permission.INTERNET'"
+          "$BT/apksigner" verify --verbose Docket.apk | head -3
+          unzip -l Docket.apk | grep -q 'assets/index.html'
+          unzip -p Docket.apk assets/index.html | grep -q "window.DOCKET_SERVER = '$DOCKET_SERVER'"
+          unzip -p Docket.apk assets/index.html | grep -q DocketMount
+          echo "APK looks right"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Docket-apk
+          path: docket-ios/Docket.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="docket-android-build-${{ github.run_number }}"
+          gh release create "$TAG" Docket.apk \
+            --title "Docket Android APK ($TAG)" \
+            --notes "Build of commit ${GITHUB_SHA::7}. Signed with a throwaway debug key: allow installs from unknown sources, then open the file. To update, uninstall the old one first (your team and data stay on the server)." \
+            --target "$GITHUB_SHA"
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Docket-apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run it in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r Docket.apk
+            adb shell am start -W -n com.docketapp.android/.MainActivity
+            sleep 12
+            adb exec-out screencap -p > smoke-android-light.png
+            adb shell pidof com.docketapp.android
+            adb shell cmd uimode night yes
+            sleep 4
+            adb exec-out screencap -p > smoke-android-dark.png
+            adb shell pidof com.docketapp.android
+            adb logcat -d -s chromium:E AndroidRuntime:E > android-errors.txt
+
+      - name: Upload the screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="docket-android-build-${{ github.run_number }}"
+          cat android-errors.txt | head -20 || true
+          gh release upload "$TAG" smoke-android-light.png smoke-android-dark.png --clobber

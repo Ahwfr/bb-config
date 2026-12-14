@@ -65,7 +65,51 @@ body{margin:0}
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5"/><path d="M5 19h14"/></svg>Upload a photo
     <input type="file" accept="image/*" onChange="{{pickPhoto}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
   </label>
-  <p style="margin:16px 0 0;text-align:center;color:var(--mute);font-size:12px;line-height:1.5">Your name and picture stay on this device.<br>You can change them any time from your profile.</p>
+  <p style="margin:16px 0 0;text-align:center;color:var(--mute);font-size:12px;line-height:1.5">Your name and picture are shown to your team.<br>You can change them any time from your profile.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isTeam}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .4s both">
+  <div style="display:flex;align-items:center;height:44px">
+    <button class="press" aria-label="Back" onClick="{{teamBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
+  </div>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <h1 style="margin:0;text-align:center;font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.02em">Your team</h1>
+    <p style="margin:0 12px 10px;text-align:center;color:var(--mute);font-size:16px;line-height:1.4">Start a team and share its code, or join one with a code from a teammate.</p>
+    <button class="press" onClick="{{createTeam}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600;transition:opacity .25s;{{teamStyle}}">Create a team</button>
+    <div style="text-align:center;color:var(--mute);font-size:14px;margin:6px 0">or join one</div>
+    <div style="display:flex;align-items:center;height:60px;padding:0 24px;border-radius:30px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)))">
+      <label for="tc" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Team code</label>
+      <input id="tc" type="text" maxlength="12" placeholder="Team code" value="{{teamCode}}" onInput="{{setTeamCode}}" onChange="{{setTeamCode}}" onKeyDown="{{teamKey}}" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" style="height:44px;font-size:20px;font-weight:600;text-align:center;letter-spacing:.14em;font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace">
+    </div>
+    <button class="press" onClick="{{joinTeam}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--bg4);font-size:17px;font-weight:600;transition:opacity .25s;{{teamStyle}}">Join</button>
+    <sc-if value="{{hasTeamErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;text-align:center;color:var(--acc);font-size:14px;line-height:1.4">{{teamErr}}</p></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isWho}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .4s both">
+  <div style="display:flex;align-items:center;height:44px">
+    <button class="press" aria-label="Back" onClick="{{whoBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
+  </div>
+  <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <h1 style="margin:0;text-align:center;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:-.02em">Who are you?</h1>
+    <p style="margin:0 12px 6px;text-align:center;color:var(--mute);font-size:16px;line-height:1.4">Already on this team from another device? Tap your name. Otherwise join as new.</p>
+    <div class="scroll" style="max-height:330px;display:flex;flex-direction:column;gap:8px;padding:2px">
+      <sc-for list="{{whoList}}" as="w" hint-placeholder-count="3">
+        <button class="press" onClick="{{w.pick}}" disabled="{{teamBusy}}" style="display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 20px 8px 10px;border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.10*var(--lnk)));text-align:left;{{teamStyle}}">
+          <span style="width:44px;height:44px;flex:none;border-radius:50%;background:{{w.bg}};display:grid;place-items:center"><span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{w.letter}}</span></span>
+          <span style="font-size:17px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{w.name}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <button class="press" onClick="{{whoNew}}" disabled="{{teamBusy}}" style="height:60px;border-radius:30px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:600;{{teamStyle}}">I am new here</button>
+    <sc-if value="{{hasTeamErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:0;text-align:center;color:var(--acc);font-size:14px;line-height:1.4">{{teamErr}}</p></sc-if>
+  </div>
 </div>
 </sc-if>
 
@@ -400,6 +444,14 @@ body{margin:0}
         <sc-if value="{{noMine}}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;color:var(--mute);padding:8px 2px">Nothing claimed yet. Try the Find tab.</div></sc-if>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">Team code</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="card" style="flex:1;padding:0 16px;height:48px;border-radius:16px;display:flex;align-items:center;font:600 18px ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;user-select:text;-webkit-user-select:text">{{pfCode}}</div>
+          <button class="press" onClick="{{copyCode}}" style="height:48px;padding:0 20px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600">Copy</button>
+        </div>
+        <span style="font-size:12px;color:var(--mute)">{{pfPeople}}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:500;color:var(--mute)">Appearance</span>
         <div role="group" aria-label="Appearance" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{thDown}}" onPointerMove="{{thMove}}" onPointerUp="{{thUp}}" onPointerCancel="{{thUp}}">
 <span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:var(--ink);box-shadow:0 1px 3px rgb(var(--sh)/calc(.2*var(--shk)));transform:translateX(calc({{thPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
@@ -410,7 +462,7 @@ body{margin:0}
       </div>
       <div style="display:flex;gap:12px">
         <button class="press" onClick="{{switchProfile}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600">Change picture</button>
-        <button class="press" onClick="{{resetDemo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600;color:var(--ink2)">{{clearLabel}}</button>
+        <button class="press" onClick="{{leaveGo}}" style="flex:1;height:48px;border-radius:16px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:14px;font-weight:600;color:var(--ink2)">{{clearLabel}}</button>
       </div>
     </div>
     </sc-if>
@@ -418,6 +470,7 @@ body{margin:0}
 </div>
 </sc-if>
 
+<sc-if value="{{netOff}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:70;max-width:340px;padding:10px 18px;border-radius:999px;background:rgb(var(--ink-rgb)/.92);color:var(--paper);font-size:13px;font-weight:600;text-align:center;pointer-events:none">{{netMsg}}</div></sc-if>
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
 <div role="status" style="position:absolute;top:58px;left:50%;z-index:80;max-width:340px;padding:12px 20px;border-radius:999px;background:rgb(var(--ink-rgb)/.96);color:var(--paper);font-size:14px;font-weight:600;text-align:center;box-shadow:0 14px 40px rgb(var(--sh)/calc(.23*var(--shk)));animation:toast .35s cubic-bezier(.2,.8,.2,1) both;pointer-events:none">{{toastMsg}}</div>
 </sc-if>
@@ -432,11 +485,11 @@ class Component extends DCLogic {
     super(props);
     this.nid = 100; this.tk = 0; this.timers = [];
     this.C = { coral: '#ee6a2c', mint: '#ee6a2c', violet: '#ee6a2c' };
-    // Nobody else is on the app yet: this build keeps everything on this device and has no teammates.
-    this.crew = [];
-    this.size = 1 + this.crew.length;
-    this.need = Math.floor(this.size / 2) + 1; // majority of everyone on the app
-    this.team = {};
+    // The team comes from the sync server: other people are filled in from its member list.
+    this.crew = []; this.team = {}; this.size = 1; this.need = 1;
+    this.canon = { v: 1, members: {}, items: [], chat: [] }; // what the server last told us
+    this.pending = []; // changes made here that the server has not confirmed yet
+    this.code = ''; this.uid = ''; this.token = ''; this.opn = 0; this.sent = new Set(); this.fails = 0;
     this.AV = [
       '#ee6a2c',
       '#f3a77f',
@@ -457,47 +510,221 @@ class Component extends DCLogic {
       toast: '',
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
+      online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
     };
-    this.loadSaved();
+    this.loadSession();
+    this.S = this.state;
+    if (this.uid) Object.assign(this.state, this.derive(true), { screen: 'app' });
     this.S = this.state;
   }
 
-  // ---- saving: everything stays on this device ----
-  loadSaved() {
+  // ---- team sync ----
+  base() { return window.DOCKET_SERVER || location.origin; }
+  async api(path, body) {
+    const r = await fetch(this.base() + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let j = {}; try { j = await r.json(); } catch (x) {}
+    if (!r.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+    return j;
+  }
+  newId() { return Date.now() * 1000 + Math.floor(Math.random() * 1000); }
+  fmtCode() { return this.code ? this.code.slice(0, 4) + '-' + this.code.slice(4) : ''; }
+  loadSession() {
     try {
-      const raw = localStorage.getItem('docket-data'); if (!raw) return;
-      const d = JSON.parse(raw); if (!d || d.v !== 1) return;
-      const st = this.state;
-      if (Array.isArray(d.items)) st.items = d.items;
-      if (Array.isArray(d.chat)) st.chat = d.chat;
-      if (Array.isArray(d.passed)) st.passed = d.passed;
-      if (typeof d.photo === 'string') st.photo = d.photo;
-      if (typeof d.avatar === 'number') st.avatar = d.avatar;
-      if (typeof d.name === 'string') st.name = d.name;
-      if (typeof d.nid === 'number') this.nid = Math.max(this.nid, d.nid);
-      if (st.name.trim()) st.screen = 'app';
-    } catch (x) {}
+      const x = JSON.parse(localStorage.getItem('docket-session') || 'null');
+      if (x && x.code && x.uid && x.token) {
+        this.code = x.code; this.uid = x.uid; this.token = x.token;
+        const c = JSON.parse(localStorage.getItem('docket-canon') || 'null'); if (c && c.members) this.canon = c;
+        const p = JSON.parse(localStorage.getItem('docket-pending') || 'null'); if (Array.isArray(p)) this.pending = p;
+        const n = JSON.parse(localStorage.getItem('docket-opn') || '0'); if (n > 0) this.opn = n;
+      }
+    } catch (e) {}
   }
-  save() {
-    clearTimeout(this.saveT);
-    this.saveT = setTimeout(() => {
-      try {
-        const s = this.S;
-        localStorage.setItem('docket-data', JSON.stringify({ v: 1, name: s.name, avatar: s.avatar, photo: s.photo, items: s.items, chat: s.chat, passed: s.passed, nid: this.nid }));
-      } catch (x) {}
-    }, 250);
+  persist() {
+    try {
+      localStorage.setItem('docket-canon', JSON.stringify(this.canon));
+      localStorage.setItem('docket-pending', JSON.stringify(this.pending));
+      localStorage.setItem('docket-opn', String(this.opn));
+    } catch (e) {}
+  }
+  // The screen's data: what the server says, plus our own unconfirmed changes on top.
+  derive(first) {
+    const c = this.canon; const me = this.uid;
+    const st = { members: {}, items: c.items.map((i) => Object.assign({}, i, { votes: Object.assign({}, i.votes) })), chat: c.chat.slice() };
+    Object.keys(c.members).forEach((k) => { st.members[k] = Object.assign({}, c.members[k]); });
+    const now = Date.now();
+    this.pending.forEach((p) => { try { applyOp(st, me, p.op, p.ts || now); } catch (e) {} });
+    const mp = (u) => (u === me ? 'me' : u);
+    const items = st.items.map((i) => { const v = {}; Object.keys(i.votes).forEach((k) => { v[mp(k)] = i.votes[k]; }); return Object.assign({}, i, { by: mp(i.by), claimedBy: mp(i.claimedBy), votes: v }); });
+    const chat = st.chat.map((m) => Object.assign({}, m, { from: mp(m.from), t: this.hm(m.ts) }));
+    const team = {}; const crew = [];
+    Object.keys(st.members).forEach((k) => {
+      if (k === me) return;
+      const m = st.members[k];
+      team[k] = { name: m.name, bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)] };
+      if (!m.bot) crew.push(k);
+    });
+    this.team = team; this.crew = crew;
+    this.size = Math.max(1, Object.keys(st.members).filter((k) => !st.members[k].bot).length);
+    this.need = Math.floor(this.size / 2) + 1;
+    const out = { items, chat, members: st.members };
+    const mm = st.members[me];
+    if (mm && (first || !this.profT)) { out.name = mm.name; out.avatar = mm.avatar; out.photo = mm.photo; }
+    return out;
+  }
+  refresh(online) {
+    const d = this.derive(false);
+    if (this.synced && this.S) {
+      const known = new Set(this.S.chat.map((m) => m.id));
+      const fresh = d.chat.filter((m) => !known.has(m.id) && m.from !== 'me' && m.from !== 'sys').length;
+      if (fresh && this.S.tab !== 'chat') d.unread = this.S.unread + fresh;
+    }
+    if (online) d.online = true;
+    this.adopting = true; this.upd(d); this.adopting = false;
+  }
+  op(o) {
+    if (!this.uid) return;
+    const p = { id: this.uid + ':' + (++this.opn) + ':' + Date.now(), op: o, ts: Date.now() };
+    this.pending.push(p); this.persist(); this.refresh(false); this.flush();
+  }
+  flush() {
+    const ws = this.ws; if (!ws || ws.readyState !== 1) return;
+    this.pending.forEach((p) => {
+      if (this.sent.has(p.id)) return;
+      this.sent.add(p.id);
+      try { ws.send(JSON.stringify({ t: 'op', id: p.id, op: p.op })); } catch (e) { this.sent.delete(p.id); }
+    });
+  }
+  connect() {
+    if (!this.uid || this.ws) return;
+    let ws;
+    try { ws = new WebSocket(this.base().replace(/^http/, 'ws') + '/api/ws?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token)); } catch (e) { this.retry(); return; }
+    this.ws = ws; this.sent = new Set(); this.lastRx = Date.now();
+    ws.onopen = () => { this.lastRx = Date.now(); this.flush(); };
+    ws.onmessage = (e) => {
+      this.lastRx = Date.now();
+      if (e.data === 'pong') return;
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m && m.t === 'state') this.onState(m);
+    };
+    ws.onclose = () => { if (this.ws === ws) this.drop(); };
+    ws.onerror = () => {};
+  }
+  drop() {
+    const ws = this.ws; this.ws = null;
+    if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+    if (!this.uid) return;
+    this.fails = (this.fails || 0) + 1;
+    if (this.S.online) this.upd({ online: false });
+    if (this.fails === 3) this.probe();
+    this.retry();
+  }
+  retry() { clearTimeout(this.rt); this.rt = setTimeout(() => this.connect(), Math.min(15000, 800 * Math.pow(2, Math.min(this.fails || 0, 5)))); }
+  onState(m) {
+    this.fails = 0;
+    this.canon = m.state;
+    if (m.acked && m.acked.length) { const a = new Set(m.acked); this.pending = this.pending.filter((p) => !a.has(p.id)); }
+    this.persist();
+    this.refresh(true);
+    this.synced = true;
+    this.flush();
+  }
+  // Is the connection alive? Called when the app comes back to the front or the network returns.
+  check() {
+    if (!this.uid) return;
+    const ws = this.ws;
+    if (!ws) { this.fails = 0; clearTimeout(this.rt); this.connect(); return; }
+    if (ws.readyState !== 1) return;
+    const t = Date.now();
+    try { ws.send('ping'); } catch (e) {}
+    setTimeout(() => { if (this.ws === ws && this.lastRx < t) this.drop(); }, 4000);
+  }
+  // If the team is gone or this device lost its place, go back to the team screen.
+  probe() {
+    this.api('/api/state', { code: this.code, uid: this.uid, token: this.token }).catch((e) => {
+      if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
+    });
+  }
+  setSession(r) {
+    this.code = r.code; this.uid = r.uid; this.token = r.token;
+    this.canon = { v: 1, members: {}, items: [], chat: [] }; this.pending = []; this.sent = new Set(); this.fails = 0; this.synced = false;
+    try { localStorage.setItem('docket-session', JSON.stringify({ code: this.code, uid: this.uid, token: this.token })); } catch (e) {}
+    this.persist();
+    this.connect();
+  }
+  leaveTeam(msg) {
+    clearTimeout(this.rt); clearTimeout(this.profT); this.profT = 0;
+    const ws = this.ws; this.ws = null; if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+    this.code = ''; this.uid = ''; this.token = ''; this.pending = []; this.canon = { v: 1, members: {}, items: [], chat: [] }; this.synced = false;
+    this.team = {}; this.crew = []; this.size = 1; this.need = 1;
+    try { ['docket-session', 'docket-canon', 'docket-pending', 'docket-opn'].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    this.upd({ screen: 'team', sheet: '', sheetClosing: false, items: [], chat: [], members: {}, passed: [], exp: {}, tab: 'fixes', unread: 0, draft: '', chatRef: 0, clearArm: false, online: true, teamCode: '', teamErr: msg || '', teamBusy: false });
+  }
+  async createTeam() {
+    const s = this.S; if (s.teamBusy) return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/team', { name: s.name.trim(), avatar: s.avatar, photo: s.photo });
+      this.setSession(r);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes', sheet: '' });
+      this.toast('Team created');
+      this.later(() => this.openSheet('profile'), 500);
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not create the team.' }); }
+  }
+  async joinTeam() {
+    const s = this.S; if (s.teamBusy) return;
+    const code = s.teamCode.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 8) { this.upd({ teamErr: 'Team codes have 8 letters and numbers.' }); return; }
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code });
+      this.joinCode = code;
+      this.upd({ teamBusy: false, whoList: r.members || [], screen: (r.members || []).length ? 'who' : 'team' });
+      if (!(r.members || []).length) await this.joinNew();
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  async joinAs(id) {
+    if (this.S.teamBusy) return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code: this.joinCode, as: id });
+      this.setSession(r);
+      const m = (this.S.whoList || []).find((x) => x.id === id);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes', name: m ? m.name : this.S.name, avatar: m ? m.avatar : this.S.avatar, photo: m ? m.photo : this.S.photo });
+      this.toast('Welcome back, ' + (m ? m.name : ''));
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  async joinNew() {
+    const s = this.S; if (s.teamBusy && s.screen === 'who') return;
+    this.upd({ teamBusy: true, teamErr: '' });
+    try {
+      const r = await this.api('/api/join', { code: this.joinCode, name: s.name.trim(), avatar: s.avatar, photo: s.photo });
+      this.setSession(r);
+      this.upd({ screen: 'app', teamBusy: false, tab: 'fixes' });
+      this.toast('Joined the team');
+    } catch (e) { this.upd({ teamBusy: false, teamErr: e.message || 'Could not join.' }); }
+  }
+  syncProfile() {
+    if (!this.uid) return;
+    clearTimeout(this.profT);
+    this.profT = setTimeout(() => {
+      this.profT = 0; const s = this.S;
+      this.op({ op: 'profile', name: s.name.trim() || undefined, avatar: s.avatar, photo: s.photo });
+    }, 600);
+  }
+  copyCode() {
+    const t = this.code;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(() => this.toast('Code copied'), () => this.toast('Code: ' + this.fmtCode())); return; } } catch (e) {}
+    this.toast('Code: ' + this.fmtCode());
+  }
+  leaveGo() {
+    if (!this.S.clearArm) { this.upd({ clearArm: true }); this.later(() => this.upd({ clearArm: false }), 3000); return; }
+    this.leaveTeam('');
   }
 
-  seedItems() {
-    return [];
-  }
 
-  seedChat() {
-    return [];
-  }
 
   // ---- state helpers: this.S always holds the newest state ----
-  upd(p) { this.S = Object.assign({}, this.S, p); this.setState(p); if ('items' in p || 'chat' in p || 'name' in p || 'avatar' in p || 'photo' in p || 'passed' in p) this.save(); }
+  upd(p) { this.S = Object.assign({}, this.S, p); this.setState(p); if (!this.adopting && this.uid && this.S.screen === 'app' && ('name' in p || 'avatar' in p || 'photo' in p)) this.syncProfile(); }
   later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
   componentDidMount() {
     try {
@@ -507,9 +734,16 @@ class Component extends DCLogic {
       this.upd({ sysDark: !!mq.matches });
     } catch (x) {}
     try { const t = localStorage.getItem('docket-theme'); if (t === 'light' || t === 'dark' || t === 'system') this.upd({ themePref: t }); } catch (x) {}
+    this.vis = () => { if (!document.hidden) this.check(); };
+    this.onl = () => this.check();
+    document.addEventListener('visibilitychange', this.vis); window.addEventListener('online', this.onl);
+    this.wd = setInterval(() => { if (this.ws && this.ws.readyState === 1) { try { this.ws.send('ping'); } catch (e) {} if (Date.now() - this.lastRx > 70000) this.drop(); } else if (!this.ws) this.connect(); }, 20000);
+    this.connect();
   }
   componentWillUnmount() {
     this.timers.forEach(clearTimeout);
+    clearInterval(this.wd); clearTimeout(this.rt);
+    try { document.removeEventListener('visibilitychange', this.vis); window.removeEventListener('online', this.onl); } catch (x) {}
     try { if (this.mq) { if (this.mq.removeEventListener) this.mq.removeEventListener('change', this.mqf); else if (this.mq.removeListener) this.mq.removeListener(this.mqf); } } catch (x) {}
   }
   themeVarsFor(dark) {
@@ -532,9 +766,15 @@ class Component extends DCLogic {
     };
   }
   setTheme(t) { this.upd({ themePref: t }); try { localStorage.setItem('docket-theme', t); } catch (x) {} }
-  hm() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  hm(ts) { const d = ts ? new Date(ts) : new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
   item(id) { return this.S.items.find((x) => x.id === id); }
-  patch(id, p) { this.upd({ items: this.S.items.map((x) => (x.id === id ? Object.assign({}, x, p) : x)) }); }
+  patch(id, p) {
+    const f = {};
+    if ('claimedBy' in p) f.claimedBy = p.claimedBy === 'me' ? this.uid : p.claimedBy;
+    if ('done' in p) f.done = p.done;
+    if ('stage' in p) f.stage = p.stage;
+    if (Object.keys(f).length) this.op({ op: 'set', id, set: f });
+  }
   who(id) {
     if (id === 'me') {
       const nm = this.S.name || 'You';
@@ -550,8 +790,7 @@ class Component extends DCLogic {
     this.later(() => { if (this.tk === k) this.upd({ toast: '' }); }, 2600);
   }
   say(m) {
-    const msg = Object.assign({ id: ++this.nid, t: this.hm(), ref: 0 }, m);
-    this.upd({ chat: this.S.chat.concat([msg]), unread: this.S.tab === 'chat' && m.from !== 'me' && m.from !== 'sys' ? 0 : this.S.unread + (m.from !== 'me' && m.from !== 'sys' ? 1 : 0) });
+    this.op({ op: 'chat', msg: { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' } });
   }
   mine() { return this.S.name || 'You'; }
 
@@ -593,7 +832,8 @@ class Component extends DCLogic {
   }
   remove(id) {
     const it = this.item(id); if (!it) return;
-    this.closeSheet({ items: this.S.items.filter((x) => x.id !== id) });
+    this.closeSheet();
+    this.later(() => this.op({ op: 'remove', id }), 340);
     this.toast('Removed: ' + it.title);
   }
   tally(it) {
@@ -616,20 +856,11 @@ class Component extends DCLogic {
   }
   vote(id, v) {
     const it = this.item(id); if (!it || it.stage !== 'voting') return;
-    this.patch(id, { votes: Object.assign({}, it.votes, { me: v }) });
-    this.resolve(id);
-    this.later(() => this.simVote(id), 1100 + Math.random() * 900);
-  }
-  simVote(id) {
-    const it = this.item(id); if (!it || it.stage !== 'voting') return;
-    const pending = this.crew.filter((m) => !(m in it.votes));
-    if (!pending.length) return;
-    const who = pending[Math.floor(Math.random() * pending.length)];
-    this.patch(id, { votes: Object.assign({}, it.votes, { [who]: Math.random() < 0.65 ? 'yes' : 'no' }) });
+    this.op({ op: 'vote', id, vote: v });
     this.resolve(id);
   }
   reopenVote(id) {
-    this.patch(id, { stage: 'voting', votes: {}, claimedBy: '' });
+    this.op({ op: 'reopen', id });
     this.toast('Back up for a vote');
   }
   hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -694,23 +925,14 @@ class Component extends DCLogic {
   }
   submitAdd() {
     const s = this.S; const title = s.addTitle.trim(); if (!title) return;
-    const id = ++this.nid;
+    const id = this.newId();
     const isFix = s.addType === 'fix';
-    const item = { id, kind: isFix ? 'fix' : 'feature', title, note: s.addNote.trim(), size: s.addSize, area: s.addArea, by: 'me', claimedBy: '', done: false, stage: isFix ? '' : 'voting', votes: {} };
-    this.upd({ items: s.items.concat([item]), tab: isFix ? 'fixes' : 'features', fixFilter: 'open', featTab: 'vote' });
+    const item = { id, kind: isFix ? 'fix' : 'feature', title, note: s.addNote.trim(), size: s.addSize, area: s.addArea };
+    this.op({ op: 'add', item });
+    this.upd({ tab: isFix ? 'fixes' : 'features', fixFilter: 'open', featTab: 'vote' });
     this.closeSheet({ addTitle: '', addNote: '', addSize: 'M' });
     this.toast(isFix ? 'Fix added' : 'Posted for a vote');
     this.say({ from: 'sys', text: this.mine() + (isFix ? ' added a fix: ' : ' suggested: ') + title, ref: id });
-  }
-  resetDemo() {
-    if (!this.S.clearArm) {
-      this.upd({ clearArm: true });
-      this.later(() => this.upd({ clearArm: false }), 3000);
-      return;
-    }
-    this.upd({ items: [], chat: [], passed: [], clearArm: false, exp: {}, tab: 'fixes', unread: 0, typing: '', draft: '', chatRef: 0 });
-    this.closeSheet();
-    this.toast('Everything cleared');
   }
   setTab(t) { this.upd({ tab: t, unread: t === 'chat' ? 0 : this.S.unread }); }
   openAdd() { this.ck = (this.ck || 0) + 1; this.upd({ sheet: 'add', addType: this.S.tab === 'features' ? 'feature' : 'fix', confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
@@ -830,22 +1052,30 @@ class Component extends DCLogic {
     const minePairs = s.items.filter((i) => i.claimedBy === 'me');
 
     return {
-      isWelcome: s.screen === 'welcome', isApp: s.screen === 'app',
+      isWelcome: s.screen === 'welcome', isApp: s.screen === 'app', isTeam: s.screen === 'team', isWho: s.screen === 'who',
+      teamCode: s.teamCode, setTeamCode: (e) => this.upd({ teamCode: String(e.target.value).toUpperCase().slice(0, 12), teamErr: '' }),
+      teamKey: (e) => { if (e.key === 'Enter') this.joinTeam(); },
+      teamErr: s.teamErr, hasTeamErr: !!s.teamErr, teamBusy: s.teamBusy, teamStyle: 'opacity:' + (s.teamBusy ? 0.5 : 1),
+      createTeam: () => this.createTeam(), joinTeam: () => this.joinTeam(),
+      teamBack: () => this.upd({ screen: 'welcome', teamErr: '' }), whoBack: () => this.upd({ screen: 'team', teamErr: '' }), whoNew: () => this.joinNew(),
+      whoList: (s.whoList || []).map((m) => ({ name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)], pick: () => this.joinAs(m.id) })),
+      netOff: s.screen === 'app' && !s.online, netMsg: 'Offline. Changes will sync when you are back.',
+      pfCode: this.fmtCode(), copyCode: () => this.copyCode(), pfPeople: this.size === 1 ? 'Just you so far. Share the code to invite people.' : this.size + ' people on this team',
       name: s.name, setName: (e) => this.upd({ name: e.target.value }),
-      nameKey: (e) => { if (e.key === 'Enter' && nameOk) this.upd({ screen: 'app', name: s.name.trim() }); },
+      nameKey: (e) => { if (e.key === 'Enter' && nameOk) { if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); } },
       tiles, orbBg: s.avatar === -1 && s.photo ? 'url(' + s.photo + ') center/cover no-repeat' : this.AV[Math.max(0, s.avatar)], orbLetter: s.avatar === -1 && s.photo ? '' : letterOf,
       pickPhoto: (e) => {
         const f = e.target.files && e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => { const im = new Image(); im.onload = () => {
-          const c = document.createElement('canvas'); const z = 160; c.width = z; c.height = z;
+          const c = document.createElement('canvas'); const z = 96; c.width = z; c.height = z;
           const m = Math.min(im.width, im.height); c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, z, z);
-          this.upd({ photo: c.toDataURL('image/jpeg', 0.85), avatar: -1 });
+          this.upd({ photo: c.toDataURL('image/jpeg', 0.8), avatar: -1 });
         }; im.src = String(r.result); };
         r.readAsDataURL(f);
       },
       startDisabled: !nameOk, startStyle: 'opacity:' + (nameOk ? 1 : 0.4),
-      startGo: () => { if (nameOk) { this.upd({ screen: 'app', name: s.name.trim() }); this.toast('Welcome, ' + s.name.trim()); } },
+      startGo: () => { if (!nameOk) return; if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); },
 
       meBg: me.bg, meLetter: me.letter, openProfile: () => this.openSheet('profile'),
       tabFixes: s.tab === 'fixes', tabFeatures: s.tab === 'features', tabFind: s.tab === 'find', tabChat: s.tab === 'chat',
@@ -956,7 +1186,7 @@ class Component extends DCLogic {
         titleStyle: i.done ? 'color:var(--mute);text-decoration:line-through' : 'color:var(--ink)' })),
       hasMine: minePairs.length > 0, noMine: minePairs.length === 0,
       
-      switchProfile: () => this.upd({ screen: 'welcome', sheet: '' }), resetDemo: () => this.resetDemo(), clearLabel: s.clearArm ? 'Tap again to clear' : 'Clear everything',
+      switchProfile: () => this.upd({ screen: 'welcome', sheet: '' }), leaveGo: () => this.leaveGo(), clearLabel: s.clearArm ? 'Tap again to leave' : 'Leave team',
     };
   }
 }
