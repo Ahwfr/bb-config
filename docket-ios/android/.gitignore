@@ -1,4 +1,2 @@
-.gradle/
-build/
-local.properties
-app/src/main/assets/index.html
+*.jks
+*.keystore

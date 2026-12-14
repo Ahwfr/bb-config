@@ -30,6 +30,8 @@ jobs:
           .venv/bin/python tools/make_icon.py
 
       - name: Rebuild the web bundle from the design source
+        env:
+          DOCKET_BUILD: ${{ github.run_number }}
         run: python3 tools/build_web.py app "$DOCKET_SERVER"
 
       - name: Install XcodeGen

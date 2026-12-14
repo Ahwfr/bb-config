@@ -119,7 +119,7 @@ body{margin:0}
 <div class="scroll" style="position:absolute;inset:0;padding:56px 16px 140px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
     <h1 style="margin:0;font-size:26px;font-weight:600">Fixes</h1>
-    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="position:relative;width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span><sc-if value="{{updDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--paper)"></span></sc-if></button>
   </div>
   <div class="card" style="height:184px;overflow:hidden;animation:up .55s both">
     <div style="position:absolute;left:-12%;right:-12%;bottom:-46%;height:84%;background:radial-gradient(ellipse at 50% 100%,rgb(255 255 255/calc(.85*var(--hik))),rgb(255 255 255/calc(.10*var(--hik))) 68%);filter:blur(16px);pointer-events:none"></div>
@@ -155,7 +155,7 @@ body{margin:0}
         <div style="overflow:hidden;min-height:0">
           <div style="padding:0 20px 18px 20px;display:flex;flex-direction:column;gap:12px;opacity:{{c.bodyOp}};transition:opacity .3s">
             <p style="margin:0;font-size:14px;line-height:1.45;color:var(--ink3)">{{c.note}}</p>
-            <sc-if value="{{c.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{c.media}}" as="x" hint-placeholder-count="1"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.1*var(--lnk)))"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-for></div></sc-if>
+            <sc-if value="{{c.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{c.media}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:block;width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></div></sc-if>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">{{c.area}}</span><span class="pill"><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd1}}"></span><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd2}}"></span><span style="width:5px;height:5px;border-radius:50%;background:{{c.sd3}}"></span>{{c.sizeLabel}}</span></div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12px;color:var(--mute)">{{c.metaText}}</span><button class="press" tabindex="{{c.tabI}}" onClick="{{c.open}}" style="height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)">Details</button></div>
           </div>
@@ -174,7 +174,7 @@ body{margin:0}
 <div class="scroll" style="position:absolute;inset:0;padding:56px 16px 140px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
     <h1 style="margin:0;font-size:26px;font-weight:600">Features</h1>
-    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="position:relative;width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span><sc-if value="{{updDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--paper)"></span></sc-if></button>
   </div>
   <div class="card" style="height:184px;overflow:hidden;animation:up .55s both">
     <div style="position:absolute;left:-12%;right:-12%;bottom:-46%;height:84%;background:radial-gradient(ellipse at 50% 100%,rgb(255 255 255/calc(.85*var(--hik))),rgb(255 255 255/calc(.10*var(--hik))) 68%);filter:blur(16px);pointer-events:none"></div>
@@ -218,7 +218,7 @@ body{margin:0}
         <div style="overflow:hidden;min-height:0">
           <div style="padding:0 20px 18px 20px;display:flex;flex-direction:column;gap:12px;opacity:{{f.bodyOp}};transition:opacity .3s">
             <p style="margin:0;font-size:14px;line-height:1.45;color:var(--ink3)">{{f.note}}</p>
-            <sc-if value="{{f.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{f.media}}" as="x" hint-placeholder-count="1"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;width:84px;height:84px;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.1*var(--lnk)))"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-for></div></sc-if>
+            <sc-if value="{{f.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{f.media}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:block;width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></div></sc-if>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">{{f.area}}</span></div>
         <div style="font-size:12px;color:var(--mute)">{{f.tallyText}} &#183; Yes: {{f.yesNames}} &#183; No: {{f.noNames}}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:12px;color:var(--mute)">{{f.metaText}}</span><button class="press" tabindex="{{f.tabI}}" onClick="{{f.open}}" style="height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--acc)">Details</button></div>
@@ -238,7 +238,7 @@ body{margin:0}
 <div style="position:absolute;inset:0;padding:56px 16px 0;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
     <h1 style="margin:0;font-size:26px;font-weight:600">Find</h1>
-    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{meLetter}}</span></button>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="position:relative;width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:20px;line-height:1;font-weight:600;color:rgba(42,37,34,.85)">{{meLetter}}</span><sc-if value="{{updDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--paper)"></span></sc-if></button>
   </div>
   <div style="display:flex;gap:4px;padding:4px;margin:4px 0 8px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{fndDown}}" onPointerMove="{{fndMove}}" onPointerUp="{{fndUp}}" onPointerCancel="{{fndUp}}">
 <span aria-hidden="true" style="position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:999px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk)));transform:translateX(calc({{fndPos}} * (100% + 4px)));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
@@ -303,7 +303,7 @@ body{margin:0}
 <div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">
     <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Chat</h1></div>
-    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></button>
+    <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="position:relative;width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span><sc-if value="{{updDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--paper)"></span></sc-if></button>
   </div>
   <div class="scroll" style="flex:1;min-height:0;display:flex;flex-direction:column-reverse;gap:0;padding:12px 16px">
     <sc-if value="{{chatEmpty}}" hint-placeholder-val="{{ false }}"><div style="margin:auto;text-align:center;font-size:14px;line-height:1.5;color:var(--mute);padding:0 24px">No messages yet.<br>What you add and finish shows up here.</div></sc-if>
@@ -325,7 +325,7 @@ body{margin:0}
             <div style="max-width:262px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
               <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span></sc-if>
               <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
-                <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
+                <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:block;width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
                 <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
                 <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
               </div>
@@ -336,7 +336,7 @@ body{margin:0}
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
             <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span></sc-if>
             <div style="max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
-              <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="{{m.mediaLabel}}" onClick="{{m.mediaOpen}}" style="position:relative;display:block;width:220px;max-width:100%;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.12*var(--lnk)))"><sc-if value="{{m.mediaImg}}" hint-placeholder-val="{{ true }}"><img src="{{m.mediaSrc}}" alt="" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{m.mediaVid}}" hint-placeholder-val="{{ false }}"><video src="{{m.mediaSrc}}#t=0.1" preload="metadata" muted playsinline style="width:100%;max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-if>
+              <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:block;width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
               <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
               <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(var(--sh)/calc(.08*var(--shk)));color:var(--paper);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
             </div>
@@ -354,6 +354,7 @@ body{margin:0}
         <div style="position:relative;width:56px;height:56px;border-radius:12px;overflow:hidden;background:rgb(var(--ln)/calc(.1*var(--lnk)))">
           <sc-if value="{{chatMedia.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{chatMedia.thumb}}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:{{chatMedia.op}}"></sc-if>
           <sc-if value="{{chatMedia.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{chatMedia.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;opacity:{{chatMedia.op}};pointer-events:none"></video></sc-if>
+          <sc-if value="{{chatMedia.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:grid;place-items:center;height:100%;opacity:{{chatMedia.op}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg></span></sc-if>
         </div>
         <span style="flex:1;min-width:0;font-size:14px;color:var(--ink3)">{{chatMedia.status}}</span>
         <button class="press" aria-label="Remove the attachment" onClick="{{chatMedia.remove}}" style="width:44px;height:44px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -361,7 +362,7 @@ body{margin:0}
     </sc-if>
     <sc-if value="{{hasChatMediaErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:12px;color:var(--acc);padding:0 8px">{{chatMediaErr}}</div></sc-if>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:999px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)))">
-      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*,video/*" aria-label="Attach a picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
+      <div class="press" style="position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--ink2)" aria-hidden="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.3 3.3 0 014.7 4.7l-9 9a1.7 1.7 0 01-2.4-2.4l8-8"/></svg><input type="file" aria-label="Attach a file, picture or video" onChange="{{chatPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></div>
       <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
       <input id="msg" type="text" placeholder="{{chatPh}}" value="{{draft}}" onInput="{{setDraft}}" onChange="{{setDraft}}" onKeyDown="{{draftKey}}" style="height:44px;font-size:16px" autocomplete="off">
       <button class="press" aria-label="Send" onClick="{{sendMsg}}" style="width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:opacity .2s;{{sendStyle}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -406,13 +407,14 @@ body{margin:0}
             <div style="position:relative;width:72px;height:72px;border-radius:14px;overflow:hidden;background:rgb(var(--ln)/calc(.1*var(--lnk)))">
               <sc-if value="{{a.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{a.thumb}}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:{{a.op}}"></sc-if>
               <sc-if value="{{a.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{a.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;opacity:{{a.op}};pointer-events:none"></video></sc-if>
+              <sc-if value="{{a.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;padding:4px;opacity:{{a.op}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="font-size:10px;font-weight:600;color:var(--ink2);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{a.name}}</span></span></sc-if>
               <sc-if value="{{a.busy}}" hint-placeholder-val="{{ false }}"><span role="status" aria-label="Uploading" style="position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.35)">{{a.pct}}</span></sc-if>
               <button class="press" aria-label="Remove this attachment" onClick="{{a.remove}}" style="position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
           </sc-for>
           <sc-if value="{{addCanAttach}}" hint-placeholder-val="{{ true }}">
             <div class="press" style="position:relative;height:72px;min-width:72px;padding:0 16px;border-radius:14px;border:1px dashed rgb(var(--ln)/calc(.34*var(--lnk)));display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>{{addAttachLabel}}</span>
-              <input type="file" accept="image/*,video/*" multiple aria-label="Add a picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
+              <input type="file" multiple aria-label="Add a file, picture or video" onChange="{{addPick}}" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">
             </div>
           </sc-if>
         </div>
@@ -427,7 +429,7 @@ body{margin:0}
       <div style="display:flex;gap:8px"><span class="pill" style="{{dKindStyle}}">{{dv.kindLabel}}</span><span class="pill">{{dv.area}}</span><span class="pill">{{dv.sizeLabel}}</span></div>
       <h2 style="margin:0;font-size:24px;line-height:1.2;font-weight:600;text-wrap:balance">{{dv.title}}</h2>
       <sc-if value="{{dHasNote}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:16px;line-height:1.5;color:var(--mute)">{{dNote}}</p></sc-if>
-      <sc-if value="{{dv.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{dv.media}}" as="x" hint-placeholder-count="1"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;width:calc(50% - 4px);aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:rgb(var(--ln)/calc(.1*var(--lnk)))"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if></button></sc-for></div></sc-if>
+      <sc-if value="{{dv.hasMedia}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{dv.media}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:block;width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></div></sc-if>
       <div class="card" style="padding:4px 16px;border-radius:22px">
         <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))"><span style="color:var(--mute);font-size:14px">Status</span><span style="font-weight:600;font-size:14px">{{dStatus}}</span></div>
         <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))"><span style="color:var(--mute);font-size:14px">Suggested by</span><span style="font-weight:600;font-size:14px">{{dv.by}}</span></div>
@@ -521,6 +523,23 @@ body{margin:0}
         </div>
         <sc-if value="{{nfHelp}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:1.5;color:var(--mute)">{{nfHelpText}}</span></sc-if>
       </div>
+      <sc-if value="{{updShow}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">App updates</span>
+        <div class="card" style="padding:12px 16px;border-radius:22px;display:flex;align-items:center;gap:12px;min-height:64px">
+          <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">{{updTitle}}</div><div style="font-size:12px;line-height:1.45;color:var(--mute);margin-top:1px">{{updSub}}</div></div>
+          <sc-if value="{{updCanAct}}" hint-placeholder-val="{{ true }}"><button class="press" onClick="{{updGo}}" style="height:40px;padding:0 16px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600">{{updBtn}}</button></sc-if>
+        </div>
+      </div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">File storage</span>
+        <div class="card" style="padding:16px;border-radius:22px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600"><span>{{stUsed}}</span><span style="color:var(--mute);font-weight:500">{{stPct}}</span></div>
+          <div role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{stPctNum}}" style="height:8px;border-radius:4px;background:rgb(var(--ln)/calc(.12*var(--lnk)));overflow:hidden"><div style="height:100%;width:{{stPct}};border-radius:4px;background:{{stColor}};transition:width .3s"></div></div>
+          <span style="font-size:12px;line-height:1.5;color:var(--mute)">{{stNote}}</span>
+        </div>
+      </div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:500;color:var(--mute)">Appearance</span>
         <div role="group" aria-label="Appearance" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:rgb(255 255 255/calc(.28*var(--hik)));border:1px solid rgb(var(--ln)/calc(.09*var(--lnk)));position:relative;touch-action:pan-y" class="sgm" onPointerDown="{{thDown}}" onPointerMove="{{thMove}}" onPointerUp="{{thUp}}" onPointerCancel="{{thUp}}">
@@ -547,6 +566,7 @@ body{margin:0}
   <sc-if value="{{lbImg}}" hint-placeholder-val="{{ true }}"><img src="{{lbSrc}}" alt="" style="position:relative;max-width:96%;max-height:88%;object-fit:contain;border-radius:8px"></sc-if>
   <sc-if value="{{lbVid}}" hint-placeholder-val="{{ false }}"><video src="{{lbSrc}}" controls autoplay playsinline style="position:relative;max-width:96%;max-height:88%;border-radius:8px;background:#000"></video></sc-if>
   <a href="{{lbSrc}}" target="_blank" rel="noopener" style="position:absolute;left:16px;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;text-decoration:none">Open original</a>
+  <button class="press" aria-pressed="{{lbPinAria}}" onClick="{{lbPin}}" style="position:absolute;right:16px;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{lbPinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg>{{lbPinLabel}}</button>
   <button class="press" aria-label="Close the viewer" onClick="{{lbClose}}" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <sc-if value="{{lbMulti}}" hint-placeholder-val="{{ false }}">
     <button class="press" aria-label="Previous" onClick="{{lbPrev}}" style="position:absolute;left:12px;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -594,7 +614,7 @@ class Component extends DCLogic {
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
       online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
-      addMedia: [], mediaErr: '', chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
+      addMedia: [], mediaErr: '', usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
     };
     this.loadSession();
     this.S = this.state;
@@ -633,7 +653,8 @@ class Component extends DCLogic {
   // The screen's data: what the server says, plus our own unconfirmed changes on top.
   derive(first) {
     const c = this.canon; const me = this.uid;
-    const st = { members: {}, items: c.items.map((i) => Object.assign({}, i, { votes: Object.assign({}, i.votes) })), chat: c.chat.slice() };
+    const cm = (l) => (l ? l.map((x) => Object.assign({}, x)) : l);
+    const st = { members: {}, items: c.items.map((i) => { const o = Object.assign({}, i, { votes: Object.assign({}, i.votes) }); if (i.media) o.media = cm(i.media); return o; }), chat: c.chat.map((m) => (m.media ? Object.assign({}, m, { media: cm(m.media) }) : m)) };
     Object.keys(c.members).forEach((k) => { st.members[k] = Object.assign({}, c.members[k]); });
     const now = Date.now();
     this.pending.forEach((p) => { try { applyOp(st, me, p.op, p.ts || now); } catch (e) {} });
@@ -736,6 +757,7 @@ class Component extends DCLogic {
     this.persist();
     this.connect();
     this.later(() => this.nfInit(), 300);
+    this.updAuto();
   }
   leaveTeam(msg) {
     this.nfDisable(true);
@@ -829,6 +851,7 @@ class Component extends DCLogic {
     document.addEventListener('keydown', this.kd);
     this.connect();
     this.nfInit();
+    this.updAuto();
   }
   componentWillUnmount() {
     this.timers.forEach(clearTimeout);
@@ -887,22 +910,109 @@ class Component extends DCLogic {
 
   // ---- pictures and videos ----
   mediaUrl(id) { return this.base() + '/api/media/' + encodeURIComponent(this.code) + '/' + encodeURIComponent(id); }
-  mediaVms(list) {
-    const arr = (list || []).map((x) => ({ src: this.mediaUrl(x.id), kind: x.kind }));
-    return arr.map((x, k) => ({ thumb: x.src, isImg: x.kind === 'image', isVid: x.kind === 'video', label: x.kind === 'video' ? 'Play the video' : 'Open the picture', open: () => this.upd({ lb: { list: arr, i: k } }) }));
+  fmtSize(n) { n = Number(n) || 0; if (n >= 1e9) return (n / 1e9).toFixed(1) + ' GB'; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' MB'; if (n >= 1e3) return Math.round(n / 1e3) + ' KB'; return n + ' B'; }
+  mediaKeep(id) {
+    let k = false; const chk = (l) => (l || []).forEach((a) => (a.media || []).forEach((m) => { if (m.id === id && m.keep) k = true; }));
+    chk(this.S.items); chk(this.S.chat); return k;
   }
-  // Pictures are shrunk to 1600 px and saved as JPEG before they go up; videos go as they are.
+  pinMedia(id) {
+    const on = !this.mediaKeep(id); this.op({ op: 'keep', id, on });
+    this.toast(on ? 'Marked important. It will not be deleted to make space.' : 'No longer marked important.');
+  }
+  // Pictures and videos open in the viewer. Everything else is downloaded (the phone apps hand it to the system browser).
+  download(x) {
+    const url = this.mediaUrl(x.id); const name = x.name || 'file';
+    try {
+      if (window.DocketDesktop) { window.open(url); return; }
+      if (window.DocketAndroid && window.DocketAndroid.open) { window.DocketAndroid.open(url); return; }
+      const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openurl; if (wk) { wk.postMessage(url); return; }
+    } catch (e) {}
+    const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); setTimeout(() => { try { a.remove(); } catch (e) {} }, 500);
+  }
+  // ---- app updates (the phone apps; the website and the PC apps always load the newest page) ----
+  updPlat() {
+    if (window.DocketAndroid && window.DocketAndroid.install) return 'android';
+    const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openurl; return wk ? 'ios' : '';
+  }
+  updCur() { try { if (this.updPlat() === 'android') return Number(window.DocketAndroid.appVersion()) || 0; } catch (e) {} return Number(window.DOCKET_BUILD) || 0; }
+  setUpd(patch) { this.upd({ upd: Object.assign({}, this.S.upd, patch) }); }
+  async updCheck(quiet) {
+    const plat = this.updPlat(); if (!plat) return;
+    this.setUpd({ state: 'checking', msg: '' });
+    try {
+      const r = await fetch('https://api.github.com/repos/Ahwfr/bb-config/releases?per_page=40', { headers: { accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('bad answer');
+      const list = await r.json();
+      const re = plat === 'android' ? /^docket-android-build-(\d+)$/ : /^docket-ios-build-(\d+)$/; const want = plat === 'android' ? 'Docket.apk' : 'Docket.ipa';
+      let best = null;
+      list.forEach((x) => {
+        const m = re.exec(x.tag_name || ''); if (!m || x.draft || x.prerelease) return;
+        const a = (x.assets || []).find((y) => y.name === want); if (!a) return;
+        const n = Number(m[1]); if (!best || n > best.n) best = { n, url: a.browser_download_url, size: a.size || 0, digest: a.digest || '' };
+      });
+      const cur = this.updCur();
+      if (best && best.n > cur) {
+        this.setUpd({ state: 'available', latest: best.n, url: best.url, size: best.size, digest: best.digest, pct: 0, msg: '' });
+        if (quiet) this.toast('A new version of Docket is ready. Open your profile to update.');
+      } else this.setUpd({ state: 'none', latest: cur, url: '', pct: 0, msg: '' });
+      try { localStorage.setItem('docket-updchk', String(Date.now())); } catch (e) {}
+    } catch (e) { this.setUpd({ state: quiet ? 'idle' : 'error', msg: 'Could not check for updates. Check your connection.' }); }
+  }
+  updAuto() {
+    if (!this.updPlat()) return;
+    window.__docketUpdate = (o) => {
+      if (!o) return;
+      if (o.state === 'downloading') this.setUpd({ state: 'downloading', pct: o.pct || 0, msg: '' });
+      else if (o.state === 'installing') this.setUpd({ state: 'installing', msg: '' });
+      else if (o.state === 'error') this.setUpd({ state: 'available', msg: o.msg || 'The update did not install.' });
+    };
+    let last = 0; try { last = Number(localStorage.getItem('docket-updchk')) || 0; } catch (e) {}
+    if (Date.now() - last > 6 * 3600000) this.later(() => this.updCheck(true), 4000);
+  }
+  updGo() {
+    const u = this.S.upd; const plat = this.updPlat();
+    if (u.state === 'available') {
+      if (plat === 'android') {
+        this.setUpd({ state: 'downloading', pct: 0, msg: '' });
+        try { window.DocketAndroid.install(u.url, u.size, String(u.digest || '').replace(/^sha256:/, '')); } catch (e) { this.setUpd({ state: 'available', msg: 'Could not start the update.' }); }
+      } else if (plat === 'ios') { try { window.webkit.messageHandlers.openurl.postMessage(u.url); } catch (e) {} }
+    } else if (u.state !== 'checking' && u.state !== 'downloading' && u.state !== 'installing') this.updCheck(false);
+  }
+  async fetchUsage() {
+    if (!this.uid) return;
+    try { const u = await this.api('/api/usage', { code: this.code, uid: this.uid, token: this.token }); if (u && typeof u.used === 'number') this.upd({ usage: u }); } catch (e) {}
+  }
+  // ctx: 'sm' small tiles on a card, 'lg' the detail sheet, 'chat' a message bubble.
+  mediaVms(list, ctx) {
+    ctx = ctx || 'sm'; const all = list || [];
+    const view = all.filter((x) => !x.gone && (x.kind === 'image' || x.kind === 'video')).map((x) => ({ src: this.mediaUrl(x.id), kind: x.kind, id: x.id }));
+    return all.map((x) => {
+      const gone = !!x.gone; const isFile = !gone && x.kind === 'file'; const isImg = !gone && x.kind === 'image'; const isVid = !gone && x.kind === 'video';
+      const wide = isFile || gone; const vi = view.findIndex((v) => v.id === x.id); const keep = !!x.keep;
+      const w = ctx === 'lg' ? (wide ? 'width:100%;height:64px' : 'width:calc(50% - 4px);aspect-ratio:4/3') : ctx === 'chat' ? (wide ? 'width:240px;max-width:100%;height:64px' : 'width:220px;max-width:100%') : (wide ? 'width:176px;height:84px' : 'width:84px;height:84px');
+      return {
+        thumb: this.mediaUrl(x.id), isImg, isVid, isFile, isGone: gone, name: x.name || 'File', sizeLabel: this.fmtSize(x.size),
+        bg: ctx === 'chat' && wide ? 'var(--paper)' : 'rgb(var(--ln)/calc(.1*var(--lnk)))', wrap: 'position:relative;flex:none;' + w, btnH: ctx === 'chat' && !wide ? 'auto' : '100%', r: ctx === 'lg' ? '16px' : '14px', playSz: ctx === 'sm' ? '30px' : '44px',
+        label: gone ? 'Removed to free space' : isFile ? 'Download ' + (x.name || 'the file') : isVid ? 'Play the video' : 'Open the picture',
+        open: () => { if (gone) this.toast('This file was deleted to make room for newer ones.'); else if (isFile) this.download(x); else if (vi >= 0) this.upd({ lb: { list: view, i: vi } }); },
+        canPin: !gone, pinAria: keep ? 'true' : 'false', pinFill: keep ? 'currentColor' : 'none',
+        pinLabel: keep ? 'Marked important. Tap to unmark.' : 'Mark as important so it is never deleted',
+        pinStyle: 'position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:' + (keep ? 'var(--acc)' : 'rgba(0,0,0,.55)'),
+        pin: () => this.pinMedia(x.id),
+      };
+    });
+  }
+  // Any file goes up as it is, up to 50 MB. Pictures the browser can read are shrunk to 1600 px JPEG first.
   prepFile(f) {
-    let t = (f.type || '').toLowerCase();
-    if (!t) { const x = ((f.name || '').split('.').pop() || '').toLowerCase(); t = { heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp', wmv: 'video/x-ms-wmv', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' }[x] || ''; }
-    if (t.indexOf('video/') === 0) {
-      if (f.size > 50 * 1048576) return Promise.reject(new Error('Videos can be up to 50 MB.'));
-      return Promise.resolve({ blob: f, type: t, kind: 'video' });
-    }
-    if (t.indexOf('image/') !== 0 || t === 'image/svg+xml') return Promise.reject(new Error('Pick a picture or a video.'));
-    const asIs = () => (f.size > 20 * 1048576 ? Promise.reject(new Error('Pictures can be up to 20 MB.')) : Promise.resolve({ blob: f, type: t, kind: 'image' }));
+    let t = (f.type || '').toLowerCase(); const name = f.name || '';
+    if (!t) { const x = (name.split('.').pop() || '').toLowerCase(); t = { heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', tif: 'image/tiff', tiff: 'image/tiff', bmp: 'image/bmp', mkv: 'video/x-matroska', avi: 'video/x-msvideo', mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm', '3gp': 'video/3gpp', wmv: 'video/x-ms-wmv', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain', csv: 'text/csv', json: 'application/json', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', mp3: 'audio/mpeg', wav: 'audio/wav' }[x] || ''; }
+    if (!f.size) return Promise.reject(new Error('That file is empty.'));
+    if (f.size > 50 * 1048576) return Promise.reject(new Error('Files can be up to 50 MB.'));
+    if (t.indexOf('video/') === 0) return Promise.resolve({ blob: f, type: t, kind: 'video', name });
+    if (t.indexOf('image/') !== 0 || t === 'image/svg+xml') return Promise.resolve({ blob: f, type: t || 'application/octet-stream', kind: 'file', name });
+    const asIs = () => Promise.resolve({ blob: f, type: t, kind: 'image', name });
     if (t === 'image/gif') return asIs();
-    // Pictures the browser can read are shrunk to 1600 px JPEG; any other kind (HEIC, TIFF and so on) goes up unchanged.
     return new Promise((res, rej) => {
       const u = URL.createObjectURL(f); const im = new Image();
       im.onload = () => {
@@ -910,19 +1020,19 @@ class Component extends DCLogic {
         const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
         const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image' }) : asIs().then(res, rej)), 'image/jpeg', 0.84);
+        c.toBlob((b) => (b ? res({ blob: b, type: 'image/jpeg', kind: 'image', name: (name.replace(/\.[^.]+$/, '') || 'picture') + '.jpg' }) : asIs().then(res, rej)), 'image/jpeg', 0.84);
       };
       im.onerror = () => { URL.revokeObjectURL(u); asIs().then(res, rej); };
       im.src = u;
     });
   }
-  sendMedia(blob, type, onPct) {
+  sendMedia(blob, type, name, onPct) {
     return new Promise((res, rej) => {
       const x = new XMLHttpRequest();
-      x.open('POST', this.base() + '/api/media?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token) + '&type=' + encodeURIComponent(type));
-      x.timeout = 240000;
+      x.open('POST', this.base() + '/api/media?code=' + encodeURIComponent(this.code) + '&uid=' + encodeURIComponent(this.uid) + '&token=' + encodeURIComponent(this.token) + '&type=' + encodeURIComponent(type) + '&name=' + encodeURIComponent(name || ''));
+      x.timeout = 300000;
       x.upload.onprogress = (e) => { if (e.lengthComputable) onPct(Math.round(100 * e.loaded / e.total)); };
-      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else if (x.status === 404 || x.status === 405 || j.error === 'bad json' || j.error === 'POST only') rej(new Error('The team server is out of date and cannot take pictures or videos yet. Update it (Deploy Docket) and try again.')); else rej(new Error(j.error || 'Upload failed. Try again.')); };
+      x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status === 200 && j.id) res(j); else if (x.status === 404 || x.status === 405 || j.error === 'bad json' || j.error === 'POST only') rej(new Error('The team server is out of date and cannot take files yet. Update it (Deploy Docket) and try again.')); else rej(new Error(j.error || 'Upload failed. Try again.')); };
       x.onerror = () => rej(new Error('Could not upload. Check your connection.'));
       x.ontimeout = () => rej(new Error('The upload took too long. Try a smaller file.'));
       x.send(blob);
@@ -941,22 +1051,23 @@ class Component extends DCLogic {
   }
   attachFiles(files, target) {
     if (!this.uid || !files || !files.length) return;
-    const errKey = target === 'add' ? 'mediaErr' : 'chatMediaErr'; const max = target === 'add' ? 4 : 1;
+    const errKey = target === 'add' ? 'mediaErr' : 'chatMediaErr'; const max = target === 'add' ? 6 : 1;
     const have = target === 'add' ? this.S.addMedia.length : (this.S.chatMedia ? 1 : 0);
     this.upd({ [errKey]: '' });
     if (!this.S.online) { this.upd({ [errKey]: 'You are offline. Try again when you are back.' }); return; }
     const room = Math.max(0, max - have); const list = Array.from(files).slice(0, room);
-    if (files.length > room) this.upd({ [errKey]: target === 'add' ? 'Up to 4 files on one post.' : 'One file per message.' });
+    if (files.length > room) this.upd({ [errKey]: target === 'add' ? 'Up to 6 files on one post.' : 'One file per message.' });
     list.forEach((f) => this.attachOne(f, target, errKey));
   }
   async attachOne(f, target, errKey) {
     const key = 'u' + (++this.mk); const t = (f.type || '').toLowerCase();
-    let local = ''; try { local = URL.createObjectURL(f); } catch (e) {}
-    this.setMedia(target, key, { key, kind: t.indexOf('video/') === 0 ? 'video' : 'image', local, id: '', pct: 0, busy: true }, true);
+    const isV = t.indexOf('video/') === 0; const isI = t.indexOf('image/') === 0 && t !== 'image/svg+xml';
+    let local = ''; if (isV || isI) { try { local = URL.createObjectURL(f); } catch (e) {} }
+    this.setMedia(target, key, { key, kind: isV ? 'video' : isI ? 'image' : 'file', name: f.name || '', size: f.size, local, id: '', pct: 0, busy: true }, true);
     try {
       const p = await this.prepFile(f);
-      const r = await this.sendMedia(p.blob, p.type, (pct) => this.setMedia(target, key, { pct }));
-      this.setMedia(target, key, { id: r.id, kind: r.kind, busy: false, pct: 100 });
+      const r = await this.sendMedia(p.blob, p.type, p.name, (pct) => this.setMedia(target, key, { pct }));
+      this.setMedia(target, key, { id: r.id, kind: r.kind, name: r.name || p.name || f.name || '', size: r.size || f.size, busy: false, pct: 100 });
     } catch (e) {
       this.dropMedia(target, key);
       this.upd({ [errKey]: (e && e.message) || 'Upload failed. Try again.' });
@@ -1070,7 +1181,7 @@ class Component extends DCLogic {
 
   // ---- actions ----
   toggleExp(id) { const e = Object.assign({}, this.S.exp); e[id] = !e[id]; this.upd({ exp: e }); }
-  openSheet(kind, id) { this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
+  openSheet(kind, id) { if (kind === 'profile') this.fetchUsage(); this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
   // Slides the sheet (and its scrim) out, then removes it. `then` is applied once it is gone.
   closeSheet(then) {
     if (!this.S.sheet || this.S.sheetClosing) return;
@@ -1196,7 +1307,7 @@ class Component extends DCLogic {
     const text = this.S.draft.trim(); const cm = this.S.chatMedia;
     if (cm && cm.busy) { this.toast('Wait for the upload to finish'); return; }
     if (!text && !(cm && cm.id)) return;
-    this.say({ from: 'me', text, ref: this.S.chatRef, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind }] : [] });
+    this.say({ from: 'me', text, ref: this.S.chatRef, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind, name: cm.name, size: cm.size }] : [] });
     this.upd({ draft: '', chatRef: 0, chatMedia: null, chatMediaErr: '' });
   }
   submitAdd() {
@@ -1205,7 +1316,7 @@ class Component extends DCLogic {
     const isFix = s.addType === 'fix';
     if (s.addMedia.some((x) => x.busy)) { this.toast('Wait for the upload to finish'); return; }
     const item = { id, kind: isFix ? 'fix' : 'feature', title, note: s.addNote.trim(), size: s.addSize, area: s.addArea };
-    const media = s.addMedia.filter((x) => x.id).map((x) => ({ id: x.id, kind: x.kind })); if (media.length) item.media = media;
+    const media = s.addMedia.filter((x) => x.id).map((x) => ({ id: x.id, kind: x.kind, name: x.name, size: x.size })); if (media.length) item.media = media;
     this.op({ op: 'add', item });
     this.upd({ tab: isFix ? 'fixes' : 'features', fixFilter: 'open', featTab: 'vote' });
     this.closeSheet({ addTitle: '', addNote: '', addSize: 'M', addMedia: [], mediaErr: '' });
@@ -1306,7 +1417,7 @@ class Component extends DCLogic {
 
     // ---- detail sheet ----
     const d = s.sheet === 'detail' ? this.item(s.sheetId) : null;
-    const dv = d ? vvm(d, 0) : blank;
+    const dv = d ? Object.assign(vvm(d, 0), { media: this.mediaVms(d.media, 'lg') }) : blank;
     const dCol = d ? kindCol(d) : C.violet;
     const dWho = d && d.claimedBy ? this.who(d.claimedBy) : null;
 
@@ -1323,7 +1434,7 @@ class Component extends DCLogic {
         hasText: !!m.text, hasMedia: !!(m.media && m.media.length),
         mediaSrc: m.media && m.media.length ? this.mediaUrl(m.media[0].id) : '', mediaImg: !!(m.media && m.media[0] && m.media[0].kind === 'image'), mediaVid: !!(m.media && m.media[0] && m.media[0].kind === 'video'),
         mediaLabel: m.media && m.media[0] && m.media[0].kind === 'video' ? 'Play the video' : 'Open the picture',
-        mediaOpen: () => { if (m.media && m.media.length) this.upd({ lb: { list: m.media.map((x) => ({ src: this.mediaUrl(x.id), kind: x.kind })), i: 0 } }); },
+        tiles: this.mediaVms((m.media || []).slice(0, 1), 'chat'),
       };
     });
     const ty = s.typing ? this.who(s.typing) : null;
@@ -1420,7 +1531,7 @@ class Component extends DCLogic {
       draftKey: (e) => { if (e.key === 'Enter') this.send(); },
       sendMsg: () => this.send(), sendStyle: 'opacity:' + (s.draft.trim() || (s.chatMedia && s.chatMedia.id) ? 1 : 0.4), chatPh: s.chatMedia ? 'Add a message (optional)' : 'Write a message',
       chatHasMedia: !!s.chatMedia, chatPick: (e) => { const f = e.target.files; this.attachFiles(f, 'chat'); try { e.target.value = ''; } catch (x) {} },
-      chatMedia: s.chatMedia ? { thumb: s.chatMedia.local || '', isImg: s.chatMedia.kind === 'image', isVid: s.chatMedia.kind === 'video', op: s.chatMedia.busy ? 0.55 : 1, status: s.chatMedia.busy ? 'Uploading ' + s.chatMedia.pct + '%' : (s.chatMedia.kind === 'video' ? 'Video ready' : 'Picture ready'), remove: () => this.dropMedia('chat', s.chatMedia.key) } : { thumb: '', isImg: true, isVid: false, op: 1, status: '', remove: () => {} },
+      chatMedia: s.chatMedia ? { thumb: s.chatMedia.local || '', isImg: s.chatMedia.kind === 'image', isVid: s.chatMedia.kind === 'video', isFile: s.chatMedia.kind === 'file', op: s.chatMedia.busy ? 0.55 : 1, status: s.chatMedia.busy ? 'Uploading ' + s.chatMedia.pct + '%' : (s.chatMedia.kind === 'video' ? 'Video ready' : s.chatMedia.kind === 'file' ? (s.chatMedia.name || 'File') + ' ready' : 'Picture ready'), remove: () => this.dropMedia('chat', s.chatMedia.key) } : { thumb: '', isImg: true, isVid: false, isFile: false, op: 1, status: '', remove: () => {} },
       hasChatMediaErr: !!s.chatMediaErr, chatMediaErr: s.chatMediaErr,
       chatRefOn: !!chatRefItem, chatRefTitle: chatRefItem ? chatRefItem.title : '', clearRef: () => this.upd({ chatRef: 0 }),
 
@@ -1453,8 +1564,8 @@ class Component extends DCLogic {
       arLauncher: chip(s.addArea === 'Launcher'), arOverlay: chip(s.addArea === 'Overlay'), arBot: chip(s.addArea === 'Bot'), arOther: chip(s.addArea === 'Other'),
       setArLauncher: () => this.upd({ addArea: 'Launcher' }), setArOverlay: () => this.upd({ addArea: 'Overlay' }), setArBot: () => this.upd({ addArea: 'Bot' }), setArOther: () => this.upd({ addArea: 'Other' }),
       submitAdd: () => this.submitAdd(), submitDisabled: !canAdd || s.addMedia.some((x) => x.busy), submitStyle: 'opacity:' + (canAdd && !s.addMedia.some((x) => x.busy) ? 1 : 0.4),
-      addMedia: s.addMedia.map((x) => ({ thumb: x.local || '', isImg: x.kind === 'image', isVid: x.kind === 'video', busy: x.busy, pct: x.pct + '%', op: x.busy ? 0.55 : 1, remove: () => this.dropMedia('add', x.key) })),
-      addCanAttach: s.addMedia.length < 4, addAttachLabel: s.addMedia.length ? 'Add more' : 'Picture or video',
+      addMedia: s.addMedia.map((x) => ({ thumb: x.local || '', isImg: x.kind === 'image', isVid: x.kind === 'video', isFile: x.kind === 'file', name: x.name || 'File', busy: x.busy, pct: x.pct + '%', op: x.busy ? 0.55 : 1, remove: () => this.dropMedia('add', x.key) })),
+      addCanAttach: s.addMedia.length < 6, addAttachLabel: s.addMedia.length ? 'Add more' : 'Picture, video or file',
       addPick: (e) => { const f = e.target.files; this.attachFiles(f, 'add'); try { e.target.value = ''; } catch (x) {} },
       hasMediaErr: !!s.mediaErr, mediaErr: s.mediaErr,
       submitLabel: s.addType === 'fix' ? 'Add fix' : 'Suggest for a vote',
@@ -1476,6 +1587,18 @@ class Component extends DCLogic {
 
 
       lbOn: !!s.lb, lbSrc: s.lb ? s.lb.list[s.lb.i].src : '', lbImg: !!s.lb && s.lb.list[s.lb.i].kind === 'image', lbVid: !!s.lb && s.lb.list[s.lb.i].kind === 'video',
+      updShow: !!this.updPlat(), updDot: s.upd.state === 'available',
+      updTitle: { idle: 'Docket build ' + this.updCur(), checking: 'Checking...', none: 'You have the newest version', available: 'Version ' + s.upd.latest + ' is ready', downloading: 'Downloading ' + s.upd.pct + '%', installing: 'Installing...', error: 'Could not check' }[s.upd.state] || '',
+      updSub: s.upd.msg || (s.upd.state === 'available' ? (this.updPlat() === 'android' ? 'Docket closes to install it. Open it again afterwards. ' + this.fmtSize(s.upd.size) : 'Downloads the new file. Install it the same way you installed Docket.') : s.upd.state === 'none' ? 'Build ' + this.updCur() : s.upd.state === 'installing' ? 'Android asks you to confirm.' : 'Updates download from the Docket releases page.'),
+      updCanAct: ['checking', 'downloading', 'installing'].indexOf(s.upd.state) < 0, updBtn: s.upd.state === 'available' ? (this.updPlat() === 'android' ? 'Update' : 'Download') : 'Check', updGo: () => this.updGo(),
+      lbPin: () => { const e = s.lb && s.lb.list[s.lb.i]; if (e) this.pinMedia(e.id); },
+      lbPinAria: s.lb && this.mediaKeep(s.lb.list[s.lb.i].id) ? 'true' : 'false', lbPinFill: s.lb && this.mediaKeep(s.lb.list[s.lb.i].id) ? 'currentColor' : 'none',
+      lbPinLabel: s.lb && this.mediaKeep(s.lb.list[s.lb.i].id) ? 'Important' : 'Mark important',
+      stUsed: s.usage ? this.fmtSize(s.usage.used) + ' of ' + this.fmtSize(s.usage.cap) + ' used' : 'Checking...',
+      stPctNum: s.usage ? Math.min(100, Math.round(100 * s.usage.used / s.usage.cap)) : 0,
+      stPct: (s.usage ? Math.min(100, Math.round(100 * s.usage.used / s.usage.cap)) : 0) + '%',
+      stColor: s.usage && s.usage.used / s.usage.cap >= 0.9 ? 'var(--acc)' : 'var(--ink)',
+      stNote: 'Pictures, videos and files shared with your team. When it is full, the oldest are deleted first. Tap the pin on a file to mark it important and keep it' + (s.usage && s.usage.kept ? ' (' + this.fmtSize(s.usage.kept) + ' kept now).' : '.'),
       lbMulti: !!s.lb && s.lb.list.length > 1, lbClose: () => this.upd({ lb: null }), lbPrev: () => this.lbStep(-1), lbNext: () => this.lbStep(1),
       nf: { on: nfSw('on'), fix: nfSw('fix'), feature: nfSw('feature'), mine: nfSw('mine'), result: nfSw('result'), chat: nfSw('chat') },
       nfStatus: nfKind === 'none' ? 'This browser cannot show alerts.' : nfKind === 'ios-web' ? 'On iPhone, add Docket to your Home Screen first, then open it from there.' : s.nfDev === 'on' ? 'On. Alerts reach this device.' : s.nfDev === 'denied' ? 'Blocked. Allow notifications for Docket in your settings.' : 'Off on this device.',

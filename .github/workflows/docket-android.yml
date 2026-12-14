@@ -39,15 +39,30 @@ jobs:
           .venv/bin/python tools/make_icon.py
 
       - name: Build the page and put it in the app
+        env:
+          DOCKET_BUILD: ${{ github.run_number }}
         run: |
           python3 tools/build_web.py app "$DOCKET_SERVER"
           mkdir -p android/app/src/main/assets
           cp Docket/Web/index.html android/app/src/main/assets/index.html
 
+      - name: Signing key (from repository secrets, if they are set)
+        env:
+          KS_B64: ${{ secrets.DOCKET_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/docket-update.jks"
+            echo "DOCKET_KEYSTORE=$RUNNER_TEMP/docket-update.jks" >> "$GITHUB_ENV"
+            echo "Using the team signing key."
+          else
+            echo "No signing key secret set: this build uses a throwaway debug key and cannot update an older install in place."
+          fi
+
       - name: Build the APK
         working-directory: docket-ios/android
         env:
           DOCKET_BUILD: ${{ github.run_number }}
+          DOCKET_KEYSTORE_PASSWORD: ${{ secrets.DOCKET_KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
           gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee ../build.log
@@ -61,6 +76,8 @@ jobs:
           gh release create "docket-android-failed-${{ github.run_number }}" build-tail.log --prerelease --title "Android build log (failed)" --notes "Log of a failed build." --target "$GITHUB_SHA" || true
 
       - name: Name and check the APK
+        env:
+          TEAM_KEY_SHA256: "883a7da372254b24c14874943cabc8ca97525ed460cb9e565b1afe93761abc06"
         run: |
           set -e
           cp android/app/build/outputs/apk/debug/app-debug.apk Docket.apk
@@ -70,6 +87,10 @@ jobs:
           "$BT/aapt2" dump badging Docket.apk | grep -q "package: name='com.docketapp.android'"
           "$BT/aapt2" dump badging Docket.apk | grep -q "uses-permission: name='android.permission.INTERNET'"
           "$BT/apksigner" verify --verbose Docket.apk | head -3
+          # Every build must carry the same signing key, or Android refuses to update the app in place.
+          "$BT/apksigner" verify --print-certs Docket.apk | grep -i "SHA-256 digest" | tee cert.txt
+          if [ -n "$DOCKET_KEYSTORE" ]; then grep -qi "$TEAM_KEY_SHA256" cert.txt; fi
+          "$BT/aapt2" dump badging Docket.apk | grep -q "android.permission.REQUEST_INSTALL_PACKAGES"
           unzip -l Docket.apk | grep -q 'assets/index.html'
           unzip -p Docket.apk assets/index.html | grep -q "window.DOCKET_SERVER = '$DOCKET_SERVER'"
           unzip -p Docket.apk assets/index.html | grep -q DocketMount
@@ -88,7 +109,7 @@ jobs:
           TAG="docket-android-build-${{ github.run_number }}"
           gh release create "$TAG" Docket.apk \
             --title "Docket Android APK ($TAG)" \
-            --notes "Build of commit ${GITHUB_SHA::7}. Signed with a throwaway debug key: allow installs from unknown sources, then open the file. To update, uninstall the old one first (your team and data stay on the server)." \
+            --notes "Build of commit ${GITHUB_SHA::7}. Allow installs from unknown sources, then open the file. Docket updates itself from now on: open your profile and tap Update. (Builds before the fixed signing key must be uninstalled first; your team and data stay on the server.)" \
             --target "$GITHUB_SHA"
 
   smoke:

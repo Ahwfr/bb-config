@@ -7,8 +7,10 @@ call npm install
 if errorlevel 1 (echo INSTALL FAILED & pause & exit /b 1)
 echo.
 echo 2/3 Deploying to Cloudflare...
+echo     (Making the file storage bucket first. "already exists" is fine.)
+call npx wrangler r2 bucket create docket-media
 call npx wrangler deploy
-if errorlevel 1 (echo DEPLOY FAILED & pause & exit /b 1)
+if errorlevel 1 (echo DEPLOY FAILED. If it mentions R2, open dash.cloudflare.com, click R2 Object Storage and turn it on, then run this file again. & pause & exit /b 1)
 echo.
 echo 3/3 The key the Discord bot uses to reach this server.
 echo     Only needed to link the bot. Skip it with N, run this file again later if you want it.

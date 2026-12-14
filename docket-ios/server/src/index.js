@@ -61,7 +61,7 @@ const route = (async (request, env) => {
       const code = normCode(url.searchParams.get('code'));
       if (!validCode(code)) return json({ error: 'That code does not look right.' }, 400);
       const u = new URL('https://team/mediaput');
-      for (const k of ['uid', 'token', 'type']) u.searchParams.set(k, url.searchParams.get(k) || '');
+      for (const k of ['uid', 'token', 'type', 'name']) u.searchParams.set(k, url.searchParams.get(k) || '');
       return teamStub(env, code).fetch(new Request(u, { method: 'POST', headers: { 'content-length': request.headers.get('content-length') || '0' }, body: request.body }));
     }
 
@@ -86,6 +86,10 @@ const route = (async (request, env) => {
       const r = await teamStub(env, code).fetch(inner('/join', body));
       const out = await r.json();
       return json(r.ok ? { code, ...out } : out, r.status);
+    }
+    if (p === '/api/usage') {
+      const r = await teamStub(env, code).fetch(inner('/usage', body));
+      return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
     if (p === '/api/notes' || p === '/api/push/key' || p === '/api/push/sub' || p === '/api/push/unsub') {
       const inn = { '/api/notes': '/notes', '/api/push/key': '/pushkey', '/api/push/sub': '/pushsub', '/api/push/unsub': '/pushunsub' }[p];

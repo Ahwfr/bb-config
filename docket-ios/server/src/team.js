@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { emptyState, applyOp, addMember, publicState } from './ops.js';
+import { emptyState, applyOp, addMember, publicState, markGone, mediaIds } from './ops.js';
 import { makeEvents, prefOk } from './notes.js';
 import { newVapid, sendPush } from './webpush.js';
 
@@ -9,10 +9,14 @@ const rand = (n, alphabet) => {
   return s;
 };
 const ID = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const CH = 1048576; // media is stored in exactly 1 MiB pieces (the last one may be shorter)
-// Any picture or video type is kept as it came. SVG is refused because it can carry scripts.
-const mediaMax = (type) => (/^image\/[a-z0-9][a-z0-9.+-]{0,60}$/.test(type) && type !== 'image/svg+xml' ? 20 : /^video\/[a-z0-9][a-z0-9.+-]{0,60}$/.test(type) ? 50 : 0); // max MB
-const TEAM_MEDIA_MB = 1000;
+const CH = 1048576; // files uploaded to the first version were stored in 1 MiB pieces inside the team's database; they are still readable
+// Any file type is kept as it came, up to 50 MB. Pictures and videos are shown in the app; everything else is a download.
+const MAX_FILE_MB = 50;
+const DEFAULT_CAP_MB = 9000; // under the 10 GB of R2 storage that is free
+const TYPE_OK = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+_-]{0,100}$/;
+const kindOf = (type) => (/^image\//.test(type) && type !== 'image/svg+xml' ? 'image' : /^video\//.test(type) ? 'video' : 'file');
+const capBytes = (env) => { const n = Number(env.MEDIA_CAP_MB); return (n > 0 ? n : DEFAULT_CAP_MB) * 1000000; };
+const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 
 // One Durable Object per team. It owns the team's data and every connected device.
@@ -72,6 +76,12 @@ export class Team extends DurableObject {
       return json(publicState(st));
     }
 
+    if (path === '/usage') {
+      if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
+      const q = this.sql();
+      return json({ used: this.usedBytes(), cap: capBytes(this.env), files: Number(q.exec('SELECT COUNT(*) AS n FROM files').one().n) || 0, kept: Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE keep = 1').one().n) || 0 });
+    }
+
     if (path === '/notes' || path === '/pushkey' || path === '/pushsub' || path === '/pushunsub') {
       if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
       const uid = body.uid;
@@ -120,6 +130,8 @@ export class Team extends DurableObject {
   sql() {
     const q = this.ctx.storage.sql;
     if (!this.mediaReady) {
+      // files: the uploaded files (the bytes are in R2). media + media_chunks: the first version stored them here.
+      q.exec('CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY, type TEXT, name TEXT, kind TEXT, size INTEGER, by TEXT, ts INTEGER, keep INTEGER DEFAULT 0)');
       q.exec('CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, type TEXT, size INTEGER, by TEXT, ts INTEGER)');
       q.exec('CREATE TABLE IF NOT EXISTS media_chunks(id TEXT, seq INTEGER, data BLOB, PRIMARY KEY(id, seq))');
       this.mediaReady = true;
@@ -127,10 +139,21 @@ export class Team extends DurableObject {
     return q;
   }
 
+  usedBytes() {
+    const q = this.sql();
+    return (Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM files').one().n) || 0) + (Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM media').one().n) || 0);
+  }
+
+  // Deletes files from the database and from R2.
   dropMedia(ids) {
     if (!ids || !ids.length) return;
     const q = this.sql();
-    for (const id of ids) { q.exec('DELETE FROM media_chunks WHERE id = ?', id); q.exec('DELETE FROM media WHERE id = ?', id); }
+    const keys = [];
+    for (const id of ids) {
+      q.exec('DELETE FROM media_chunks WHERE id = ?', id); q.exec('DELETE FROM media WHERE id = ?', id);
+      if (q.exec('DELETE FROM files WHERE id = ? RETURNING id', id).toArray().length) keys.push(id);
+    }
+    for (let i = 0; i < keys.length; i += 1000) this.ctx.waitUntil(this.env.MEDIA.delete(keys.slice(i, i + 1000)).catch(() => {}));
   }
 
   // The uploaded file arrives as the raw request body.
@@ -138,54 +161,54 @@ export class Team extends DurableObject {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
     if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
-    const type = (url.searchParams.get('type') || '').toLowerCase();
-    const maxMb = mediaMax(type);
-    if (!maxMb) return json({ error: 'That file type is not supported. Pick a picture or a video.' }, 415);
+    let type = (url.searchParams.get('type') || '').toLowerCase().trim();
+    if (!TYPE_OK.test(type)) type = 'application/octet-stream';
+    const name = cleanName(url.searchParams.get('name'));
     const len = Number(request.headers.get('content-length') || 0);
     if (!len) return json({ error: 'Empty file.' }, 400);
-    if (len > maxMb * 1048576) return json({ error: 'That file is too big (up to ' + maxMb + ' MB).' }, 413);
+    if (len > MAX_FILE_MB * 1048576) return json({ error: 'That file is too big (up to ' + MAX_FILE_MB + ' MB).' }, 413);
+    const cap = capBytes(this.env);
+    if (len > cap) return json({ error: 'That file is bigger than the team storage.' }, 413);
     const q = this.sql();
-    const used = Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM media').one().n) || 0;
-    if (used + len > TEAM_MEDIA_MB * 1048576) return json({ error: 'The team has used all its picture and video space.' }, 507);
-    const id = 'm' + rand(22, ID);
-    let seq = 0, size = 0, parts = [], have = 0;
-    const put = (bytes) => { q.exec('INSERT INTO media_chunks(id, seq, data) VALUES(?, ?, ?)', id, seq++, bytes); };
-    const take = (n) => {
-      const out = new Uint8Array(n); let p = 0;
-      while (p < n) {
-        const a = parts[0]; const k = Math.min(a.length, n - p);
-        out.set(a.subarray(0, k), p); p += k;
-        if (k === a.length) parts.shift(); else parts[0] = a.subarray(k);
-      }
-      have -= n; return out;
-    };
-    try {
-      const reader = request.body.getReader();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        size += value.length;
-        if (size > maxMb * 1048576) throw new Error('big');
-        parts.push(value); have += value.length;
-        while (have >= CH) put(take(CH));
-      }
-      if (have > 0) put(take(have));
-      if (!size) throw new Error('empty');
-    } catch (e) {
-      this.dropMedia([id]);
-      return json({ error: e.message === 'big' ? 'That file is too big.' : 'Upload failed. Try again.' }, e.message === 'big' ? 413 : 400);
+    // Storage full: the oldest files go first, except the ones marked important.
+    let used = this.usedBytes(); const freed = [];
+    while (used + len > cap) {
+      const old = q.exec('SELECT id, size FROM files WHERE keep = 0 ORDER BY ts ASC, id ASC LIMIT 1').toArray()[0];
+      if (!old) return json({ error: 'The team storage is full of files marked important. Unmark some or delete a post to make room.' }, 507);
+      this.dropMedia([old.id]); used -= old.size; freed.push(old.id);
     }
-    q.exec('INSERT INTO media(id, type, size, by, ts) VALUES(?, ?, ?, ?, ?)', id, type, size, uid, Date.now());
-    return json({ id, kind: type.indexOf('video/') === 0 ? 'video' : 'image', size });
+    const id = 'm' + rand(22, ID);
+    let size = 0;
+    try {
+      const fixed = new FixedLengthStream(len);
+      const piping = request.body.pipeTo(fixed.writable); piping.catch(() => {});
+      await this.env.MEDIA.put(id, fixed.readable, { httpMetadata: { contentType: type } });
+      await piping;
+      size = len;
+    } catch (e) {
+      try { await this.env.MEDIA.delete(id); } catch {}
+      if (freed.length) await this.afterFreed(freed);
+      return json({ error: 'Upload failed. Try again.' }, 400);
+    }
+    const kind = kindOf(type);
+    q.exec('INSERT INTO files(id, type, name, kind, size, by, ts, keep) VALUES(?, ?, ?, ?, ?, ?, ?, 0)', id, type, name, kind, size, uid, Date.now());
+    if (freed.length) await this.afterFreed(freed);
+    return json({ id, kind, name, size });
+  }
+
+  // Cards of deleted files say so, on every device.
+  async afterFreed(ids) {
+    if (markGone(this.data.st, ids)) { await this.save(); this.broadcast(); }
   }
 
   // Anyone holding the (random) file id can fetch it: it is only ever shown to members of the team.
   async mediaGet(request, url) {
     const id = url.searchParams.get('id') || '';
     const q = this.sql();
-    const rows = q.exec('SELECT type, size FROM media WHERE id = ?', id).toArray();
-    if (!rows.length) return new Response('Not found', { status: 404 });
-    const { type, size } = rows[0];
+    let row = q.exec('SELECT type, name, kind, size FROM files WHERE id = ?', id).toArray()[0];
+    const legacy = !row;
+    if (legacy) { row = q.exec('SELECT type, size FROM media WHERE id = ?', id).toArray()[0]; if (!row) return new Response('Not found', { status: 404 }); row.kind = /^video\//.test(row.type) ? 'video' : 'image'; row.name = ''; }
+    const { type, size, kind, name } = row;
     let start = 0, end = size - 1, status = 200;
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
     if (range && (range[1] !== '' || range[2] !== '')) {
@@ -195,19 +218,29 @@ export class Team extends DurableObject {
       status = 206;
     }
     const headers = {
-      'content-type': type, 'accept-ranges': 'bytes', 'content-length': String(end - start + 1),
+      'content-type': kind === 'file' ? type : type, 'accept-ranges': 'bytes', 'content-length': String(end - start + 1),
       'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'content-security-policy': "sandbox; default-src 'none'",
     };
+    // Pictures and videos open in the page. Everything else (and SVG) is only ever downloaded, never run.
+    if (kind === 'file' || type === 'image/svg+xml') {
+      const fn = name || 'file';
+      headers['content-disposition'] = "attachment; filename=\"" + fn.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '_') + "\"; filename*=UTF-8''" + encodeURIComponent(fn);
+    }
     if (status === 206) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + size;
     if (request.method === 'HEAD') return new Response(null, { status, headers });
+    if (!legacy) {
+      const obj = await this.env.MEDIA.get(id, status === 206 ? { range: { offset: start, length: end - start + 1 } } : undefined);
+      if (!obj) return new Response('Not found', { status: 404 });
+      return new Response(obj.body, { status, headers });
+    }
     let seq = Math.floor(start / CH);
     const last = Math.floor(end / CH);
     const body = new ReadableStream({
       pull(ctrl) {
         if (seq > last) { ctrl.close(); return; }
-        const row = q.exec('SELECT data FROM media_chunks WHERE id = ? AND seq = ?', id, seq).toArray()[0];
-        if (!row) { ctrl.error(new Error('missing')); return; }
-        let b = new Uint8Array(row.data);
+        const r = q.exec('SELECT data FROM media_chunks WHERE id = ? AND seq = ?', id, seq).toArray()[0];
+        if (!r) { ctrl.error(new Error('missing')); return; }
+        let b = new Uint8Array(r.data);
         const from = seq === Math.floor(start / CH) ? start - seq * CH : 0;
         const to = seq === last ? end - seq * CH + 1 : b.length;
         ctrl.enqueue(b.subarray(from, to)); seq++;
@@ -238,7 +271,19 @@ export class Team extends DurableObject {
   // Uploaded files nobody can reach any more are deleted.
   cleanup(op, pre) {
     if (op.op === 'remove' && pre && pre.media) this.dropMedia(pre.media.map((x) => x.id));
-    if (op.op === 'clear') { const q = this.sql(); q.exec('DELETE FROM media_chunks'); q.exec('DELETE FROM media'); }
+    if (op.op === 'clear') {
+      const q = this.sql(); const ids = q.exec('SELECT id FROM files').toArray().map((r) => r.id);
+      q.exec('DELETE FROM media_chunks'); q.exec('DELETE FROM media'); this.dropMedia(ids);
+    }
+    if (op.op === 'keep' && typeof op.id === 'string') this.sql().exec('UPDATE files SET keep = ? WHERE id = ?', op.on ? 1 : 0, op.id);
+    if (op.op === 'chat' && this.data.st.chat.length >= 400) this.sweep();
+  }
+
+  // Old chat messages fall off the end; their files must not stay forever (least of all marked important).
+  sweep() {
+    const ref = mediaIds(this.data.st); const q = this.sql(); const hour = Date.now() - 3600000;
+    const lost = q.exec('SELECT id FROM files WHERE ts < ?', hour).toArray().map((r) => r.id).filter((id) => !ref.has(id));
+    if (lost.length) this.dropMedia(lost);
   }
 
   // Numbers the events, keeps the last 200, and sends web pushes to devices that asked for them.

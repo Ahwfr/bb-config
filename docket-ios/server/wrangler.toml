@@ -16,3 +16,12 @@ class_name = "Team"
 [[migrations]]
 tag = "team-1"
 new_sqlite_classes = ["Team"]
+
+# Uploaded pictures, videos and files are kept in this R2 bucket (10 GB are free).
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "docket-media"
+
+[vars]
+# Most a team may store. When it is full the oldest files go first (not the ones marked important). Keep it under 10 GB.
+MEDIA_CAP_MB = "9000"

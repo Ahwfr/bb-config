@@ -56,6 +56,13 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "DocketAndroid");
+        Updater.listener = new Updater.Listener() {
+            @Override public void onState(final String json) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { if (web != null) web.evaluateJavascript("window.__docketUpdate && window.__docketUpdate(" + json + ")", null); }
+                });
+            }
+        };
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
@@ -211,6 +218,32 @@ public class MainActivity extends Activity {
         /** The newest alert number the page has handled, so the background job does not show it again. */
         @JavascriptInterface
         public void seen(long n) { Alerts.markSeen(MainActivity.this, n); }
+
+        /** The build number of this copy (the page compares it with the newest release). */
+        @JavascriptInterface
+        public String appVersion() {
+            try {
+                android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return String.valueOf(Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode);
+            } catch (Exception e) { return "0"; }
+        }
+
+        /** Downloads the newer APK and gives it to Android's installer (the person confirms there). */
+        @JavascriptInterface
+        public void install(String url, long size, String sha256) {
+            Updater.start(MainActivity.this, url, size, sha256);
+        }
+
+        // A shared file is handed to the system browser, which downloads it.
+        @JavascriptInterface
+        public void open(final String url) {
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) return;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (ActivityNotFoundException e) { /* nothing can open it */ }
+                }
+            });
+        }
 
         @JavascriptInterface
         public void theme(final String scheme) {

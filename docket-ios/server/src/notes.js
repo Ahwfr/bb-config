@@ -36,7 +36,7 @@ export function makeEvents(st, uid, op, pre, now) {
   if (op.op === 'chat') {
     const m = st.chat[st.chat.length - 1];
     if (!m || m.from === 'sys' || (op.msg && m.id !== op.msg.id)) return [];
-    const label = m.media && m.media.length ? (m.media[0].kind === 'video' ? 'Sent a video' : 'Sent a picture') : '';
+    const label = m.media && m.media.length ? (m.media[0].kind === 'video' ? 'Sent a video' : m.media[0].kind === 'file' ? 'Sent a file' : 'Sent a picture') : '';
     return [ev('chat', who, clip(m.text, 160) || label, others(), 0)];
   }
   return [];

@@ -15,10 +15,27 @@ android {
         versionName = '1.0.' + build
     }
 
+    // A fixed signing key lets one build install over the previous one (Android only accepts an update signed by the same key).
+    // The workflow supplies it from repository secrets; without them the build falls back to the throwaway debug key.
+    def teamKey = System.getenv('DOCKET_KEYSTORE')
+    signingConfigs {
+        if (teamKey) {
+            docket {
+                storeFile file(teamKey)
+                storePassword System.getenv('DOCKET_KEYSTORE_PASSWORD')
+                keyAlias 'docket'
+                keyPassword System.getenv('DOCKET_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (teamKey) signingConfig signingConfigs.docket
+        }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig teamKey ? signingConfigs.docket : signingConfigs.debug
         }
     }
     compileOptions {

@@ -40,3 +40,10 @@ The page is built from `web/Main.dc.html`. After editing it run `python tools/bu
 
 It does not store passwords (there are none), emails or phone numbers. A device proves who it is with a random token it
 got when it joined; the code alone lets someone join as a new member, so share it only with your team.
+
+## Files, pictures and videos
+
+Uploads (any type, up to 50 MB each) are kept in an R2 bucket named `docket-media` (the deploy script creates it; R2 gives 10 GB free).
+A team may store `MEDIA_CAP_MB` (9000 in `wrangler.toml`). When it is full the oldest files are deleted first, except files a member
+marked important with the pin; the cards of deleted files say "Removed to free space". Pictures and videos open in the app; everything
+else downloads (the server always sends it as an attachment, never as a page).

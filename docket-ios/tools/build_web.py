@@ -43,7 +43,9 @@ if want_desktop:
 script = ops + '\n' + 'var PhoneComponent = (function () {\n' + mscript + '\nreturn Component;\n})();\n'
 if want_desktop:
     script += 'var DesktopComponent = (function () {\n' + dscript + '\nreturn Component;\n})();\n'
+import os
 if server:
+    script = 'window.DOCKET_BUILD = ' + str(int(os.environ.get('DOCKET_BUILD') or 0)) + ';\n' + script
     script = 'window.DOCKET_SERVER = ' + repr(server.rstrip('/')) + ';\n' + script
 
 dtemplate = ('<template id="tpl-d">\n' + dmarkup + '\n</template>') if want_desktop else ''

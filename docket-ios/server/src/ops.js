@@ -15,14 +15,38 @@ export function teamSize(st) {
   return Math.max(1, Object.values(st.members).filter((m) => !m.bot).length);
 }
 
-// Attachments: up to 4 uploaded files, each { id, kind: 'image' | 'video' }. The files themselves live in the team's media store.
+// Attachments: up to 6 uploaded files, each { id, kind: 'image' | 'video' | 'file', name?, size? }.
+// The files themselves live in the team's media store. `keep` (marked important) and `gone` (removed to
+// free space) are set only by the server and by the keep op, never taken from what a device sends.
 export function cleanMedia(a) {
   if (!Array.isArray(a)) return [];
   const out = [];
-  for (const m of a.slice(0, 4)) {
-    if (m && typeof m.id === 'string' && /^m[a-z0-9]{10,40}$/.test(m.id) && (m.kind === 'image' || m.kind === 'video')) out.push({ id: m.id, kind: m.kind });
+  for (const m of a.slice(0, 6)) {
+    if (m && typeof m.id === 'string' && /^m[a-z0-9]{10,40}$/.test(m.id) && (m.kind === 'image' || m.kind === 'video' || m.kind === 'file')) {
+      const r = { id: m.id, kind: m.kind };
+      const name = clip(m.name, 120).replace(/[\u0000-\u001f\u007f]/g, '').trim(); if (name) r.name = name;
+      if (typeof m.size === 'number' && m.size > 0 && m.size < 1e10) r.size = Math.floor(m.size);
+      out.push(r);
+    }
   }
   return out;
+}
+
+function eachMedia(st, fn) {
+  for (const it of st.items) if (it.media) for (const m of it.media) fn(m);
+  for (const c of st.chat) if (c.media) for (const m of c.media) fn(m);
+}
+
+// Every media id the team's items and chat still point at.
+export function mediaIds(st) {
+  const s = new Set(); eachMedia(st, (m) => s.add(m.id)); return s;
+}
+
+// Server only: the files were deleted to make room, so their cards say so.
+export function markGone(st, ids) {
+  const set = new Set(ids); let ch = false;
+  eachMedia(st, (m) => { if (set.has(m.id) && !m.gone) { m.gone = true; delete m.keep; ch = true; } });
+  return ch;
 }
 
 function cleanPhoto(p) {
@@ -106,6 +130,13 @@ export function applyOp(st, uid, op, now) {
       st.chat.push(entry);
       if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
       return true;
+    }
+    case 'keep': {
+      // Marks an attachment as important: it is never deleted to make room. Any member can do it.
+      if (typeof op.id !== 'string' || !/^m[a-z0-9]{10,40}$/.test(op.id)) return false;
+      const on = !!op.on; let ch = false;
+      eachMedia(st, (m) => { if (m.id === op.id && !m.gone && !!m.keep !== on) { if (on) m.keep = true; else delete m.keep; ch = true; } });
+      return ch;
     }
     case 'clear': {
       if (!st.items.length && !st.chat.length) return false;

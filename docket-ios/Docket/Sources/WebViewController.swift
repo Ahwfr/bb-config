@@ -22,6 +22,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let config = WKWebViewConfiguration()
         config.userContentController.add(WeakScriptHandler(self), name: "theme")
         config.userContentController.add(WeakScriptHandler(self), name: "alerts")
+        config.userContentController.add(WeakScriptHandler(self), name: "openurl")
         config.dataDetectorTypes = []
         config.allowsInlineMediaPlayback = true
 
@@ -71,6 +72,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // MARK: WKScriptMessageHandler
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // A shared file is handed to Safari, which downloads it.
+        if message.name == "openurl", let raw = message.body as? String, let url = URL(string: raw), url.scheme == "https" || url.scheme == "http" {
+            UIApplication.shared.open(url)
+            return
+        }
         if message.name == "alerts", let json = message.body as? String {
             Alerts.handle(json) { [weak self] status in
                 self?.webView.evaluateJavaScript("window.__docketAlerts && window.__docketAlerts('\(status)')", completionHandler: nil)
