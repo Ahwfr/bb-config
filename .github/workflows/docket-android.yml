@@ -41,6 +41,7 @@ jobs:
       - name: Build the page and put it in the app
         run: |
           python3 tools/build_web.py app "$DOCKET_SERVER"
+          mkdir -p android/app/src/main/assets
           cp Docket/Web/index.html android/app/src/main/assets/index.html
 
       - name: Build the APK
