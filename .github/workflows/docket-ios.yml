@@ -1,0 +1,99 @@
+name: Docket iOS unsigned IPA
+
+on:
+  push:
+    branches: [docket-ios]
+    paths: ['docket-ios/**', '.github/workflows/docket-ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: docket-ios
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the app icon
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet pillow
+          .venv/bin/python tools/make_icon.py
+
+      - name: Rebuild the web bundle from the design source
+        run: python3 tools/build_web.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Build (no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Docket.xcodeproj \
+            -scheme Docket \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log
+
+      - name: Package Docket.ipa
+        run: |
+          APP="build/Build/Products/Release-iphoneos/Docket.app"
+          test -d "$APP"
+          rm -rf Payload Docket.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry Docket.ipa Payload
+          ls -lh Docket.ipa
+
+      - name: Check the IPA
+        run: |
+          set -e
+          unzip -l Docket.ipa | grep -q 'Payload/Docket.app/Info.plist'
+          unzip -l Docket.ipa | grep -q 'Payload/Docket.app/Web/index.html'
+          unzip -l Docket.ipa | grep -q 'Payload/Docket.app/Assets.car'
+          unzip -l Docket.ipa | grep -q 'Payload/Docket.app/Docket$'
+          rm -rf check && mkdir check && unzip -q Docket.ipa -d check
+          lipo -info check/Payload/Docket.app/Docket
+          lipo -info check/Payload/Docket.app/Docket | grep -q arm64
+          plutil -p check/Payload/Docket.app/Info.plist
+          plutil -extract CFBundleIdentifier raw check/Payload/Docket.app/Info.plist | grep -qx com.docketapp.ios
+          plutil -extract MinimumOSVersion raw check/Payload/Docket.app/Info.plist
+          if [ -d check/Payload/Docket.app/_CodeSignature ]; then echo "unexpected signature"; exit 1; fi
+          grep -c 'DocketMount' check/Payload/Docket.app/Web/index.html
+          echo "IPA looks right"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Docket-unsigned-ipa
+          path: docket-ios/Docket.ipa
+          if-no-files-found: error
+
+      - name: Publish release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="docket-ios-build-${{ github.run_number }}"
+          gh release create "$TAG" Docket.ipa \
+            --title "Docket unsigned IPA ($TAG)" \
+            --notes "Unsigned build of commit ${GITHUB_SHA::7}. Sign it yourself with AltStore, Sideloadly or similar before installing." \
+            --target "$GITHUB_SHA"

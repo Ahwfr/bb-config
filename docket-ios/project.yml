@@ -1,0 +1,39 @@
+name: Docket
+options:
+  bundleIdPrefix: com.docketapp
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Docket:
+    type: application
+    platform: iOS
+    sources:
+      - path: Docket/Sources
+      - path: Docket/Assets.xcassets
+      - path: Docket/Web
+        type: folder
+    info:
+      path: Docket/Info.plist
+      properties:
+        CFBundleDisplayName: Docket
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiresFullScreen: true
+        UIViewControllerBasedStatusBarAppearance: true
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: Docket uses a photo you pick as your profile picture. It stays on this device.
+        NSCameraUsageDescription: Docket can use the camera to take a profile picture. It stays on this device.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.docketapp.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO

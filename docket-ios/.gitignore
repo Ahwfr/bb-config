@@ -1,0 +1,10 @@
+build/
+Docket.xcodeproj/
+Docket/Info.plist
+Payload/
+check/
+*.ipa
+xcodebuild.log
+.DS_Store
+Docket/Web/
+Docket/Assets.xcassets/AppIcon.appiconset/icon-1024.png
