@@ -21,6 +21,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
         let config = WKWebViewConfiguration()
         config.userContentController.add(WeakScriptHandler(self), name: "theme")
+        config.userContentController.add(WeakScriptHandler(self), name: "alerts")
         config.dataDetectorTypes = []
         config.allowsInlineMediaPlayback = true
 
@@ -70,6 +71,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     // MARK: WKScriptMessageHandler
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "alerts", let json = message.body as? String {
+            Alerts.handle(json) { [weak self] status in
+                self?.webView.evaluateJavaScript("window.__docketAlerts && window.__docketAlerts('\(status)')", completionHandler: nil)
+            }
+            return
+        }
         guard message.name == "theme", let scheme = message.body as? String else { return }
         if scheme != pageScheme {
             pageScheme = scheme

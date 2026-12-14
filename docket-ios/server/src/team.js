@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { emptyState, applyOp, addMember, publicState } from './ops.js';
+import { makeEvents, prefOk } from './notes.js';
+import { newVapid, sendPush } from './webpush.js';
 
 const rand = (n, alphabet) => {
   const b = crypto.getRandomValues(new Uint8Array(n));
@@ -7,6 +9,9 @@ const rand = (n, alphabet) => {
   return s;
 };
 const ID = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const CH = 1048576; // media is stored in exactly 1 MiB pieces (the last one may be shorter)
+const MEDIA_TYPES = { 'image/jpeg': 8, 'image/png': 8, 'image/webp': 8, 'image/gif': 8, 'video/mp4': 25, 'video/webm': 25, 'video/quicktime': 25 }; // max MB
+const TEAM_MEDIA_MB = 400;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 
 // One Durable Object per team. It owns the team's data and every connected device.
@@ -27,6 +32,8 @@ export class Team extends DurableObject {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === '/ws') return this.upgrade(request, url);
+    if (path === '/mediaput') return this.mediaPut(request, url);
+    if (path === '/mediaget') return this.mediaGet(request, url);
     let body = {};
     if (request.method === 'POST') { try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); } }
     await this.load();
@@ -64,16 +71,148 @@ export class Team extends DurableObject {
       return json(publicState(st));
     }
 
+    if (path === '/notes' || path === '/pushkey' || path === '/pushsub' || path === '/pushunsub') {
+      if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
+      const uid = body.uid;
+      if (path === '/notes') {
+        const last = this.data.en || 0;
+        if (body.since == null) return json({ last, events: [] });
+        const since = Number(body.since) || 0; const me = st.members[uid];
+        const events = (this.data.events || []).filter((e) => e.n > since && e.to.indexOf(uid) >= 0 && prefOk(me, e.t)).slice(-50)
+          .map((e) => ({ n: e.n, t: e.t, title: e.title, body: e.body, ts: e.ts }));
+        return json({ last, events });
+      }
+      if (path === '/pushkey') {
+        if (!this.data.vapid) { this.data.vapid = await newVapid(); await this.save(); }
+        if (body.origin) this.data.origin = String(body.origin).slice(0, 200);
+        return json({ key: this.data.vapid.pub });
+      }
+      const sub = body.sub || {};
+      const okSub = typeof sub.endpoint === 'string' && /^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:\/])/.test(sub.endpoint) && sub.endpoint.length < 1000 && sub.keys && typeof sub.keys.p256dh === 'string' && typeof sub.keys.auth === 'string';
+      if (!this.data.subs) this.data.subs = {};
+      const list = (this.data.subs[uid] || []).filter((x) => x.endpoint !== sub.endpoint);
+      if (path === '/pushsub') {
+        if (!okSub) return json({ error: 'bad subscription' }, 400);
+        list.push({ endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } });
+        this.data.subs[uid] = list.slice(-5);
+      } else this.data.subs[uid] = list;
+      await this.save();
+      return json({ ok: true });
+    }
+
     if (path === '/bridge') {
       // Used by the Discord bot. The Worker has already checked the shared bridge key.
       if (!st.members.bot) addMember(st, 'bot', { name: 'Discord bot', avatar: 4, bot: true }, now);
-      let changed = false;
-      if (Array.isArray(body.ops)) for (const op of body.ops.slice(0, 500)) if (applyOp(st, 'bot', op, now)) changed = true;
+      let changed = false; const evs = [];
+      if (Array.isArray(body.ops)) for (const op of body.ops.slice(0, 500)) {
+        const pre = this.snap(op);
+        if (applyOp(st, 'bot', op, now)) { changed = true; evs.push(...makeEvents(st, 'bot', op, pre, now)); this.cleanup(op, pre); }
+      }
+      const fresh = this.record(evs);
       if (changed || !this.data.botSeen) { this.data.botSeen = true; await this.save(); }
-      if (changed) this.broadcast();
+      if (changed) this.broadcast(null, null, fresh);
       return json(publicState(st));
     }
     return json({ error: 'not found' }, 404);
+  }
+
+  sql() {
+    const q = this.ctx.storage.sql;
+    if (!this.mediaReady) {
+      q.exec('CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, type TEXT, size INTEGER, by TEXT, ts INTEGER)');
+      q.exec('CREATE TABLE IF NOT EXISTS media_chunks(id TEXT, seq INTEGER, data BLOB, PRIMARY KEY(id, seq))');
+      this.mediaReady = true;
+    }
+    return q;
+  }
+
+  dropMedia(ids) {
+    if (!ids || !ids.length) return;
+    const q = this.sql();
+    for (const id of ids) { q.exec('DELETE FROM media_chunks WHERE id = ?', id); q.exec('DELETE FROM media WHERE id = ?', id); }
+  }
+
+  // The uploaded file arrives as the raw request body.
+  async mediaPut(request, url) {
+    await this.load();
+    const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
+    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    const type = (url.searchParams.get('type') || '').toLowerCase();
+    const maxMb = MEDIA_TYPES[type];
+    if (!maxMb) return json({ error: 'That file type is not supported. Use a picture (JPEG, PNG, WebP, GIF) or a video (MP4, WebM, MOV).' }, 415);
+    const len = Number(request.headers.get('content-length') || 0);
+    if (!len) return json({ error: 'Empty file.' }, 400);
+    if (len > maxMb * 1048576) return json({ error: 'That file is too big (up to ' + maxMb + ' MB).' }, 413);
+    const q = this.sql();
+    const used = Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM media').one().n) || 0;
+    if (used + len > TEAM_MEDIA_MB * 1048576) return json({ error: 'The team has used all its picture and video space.' }, 507);
+    const id = 'm' + rand(22, ID);
+    let seq = 0, size = 0, parts = [], have = 0;
+    const put = (bytes) => { q.exec('INSERT INTO media_chunks(id, seq, data) VALUES(?, ?, ?)', id, seq++, bytes); };
+    const take = (n) => {
+      const out = new Uint8Array(n); let p = 0;
+      while (p < n) {
+        const a = parts[0]; const k = Math.min(a.length, n - p);
+        out.set(a.subarray(0, k), p); p += k;
+        if (k === a.length) parts.shift(); else parts[0] = a.subarray(k);
+      }
+      have -= n; return out;
+    };
+    try {
+      const reader = request.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > maxMb * 1048576) throw new Error('big');
+        parts.push(value); have += value.length;
+        while (have >= CH) put(take(CH));
+      }
+      if (have > 0) put(take(have));
+      if (!size) throw new Error('empty');
+    } catch (e) {
+      this.dropMedia([id]);
+      return json({ error: e.message === 'big' ? 'That file is too big.' : 'Upload failed. Try again.' }, e.message === 'big' ? 413 : 400);
+    }
+    q.exec('INSERT INTO media(id, type, size, by, ts) VALUES(?, ?, ?, ?, ?)', id, type, size, uid, Date.now());
+    return json({ id, kind: type.indexOf('video/') === 0 ? 'video' : 'image', size });
+  }
+
+  // Anyone holding the (random) file id can fetch it: it is only ever shown to members of the team.
+  async mediaGet(request, url) {
+    const id = url.searchParams.get('id') || '';
+    const q = this.sql();
+    const rows = q.exec('SELECT type, size FROM media WHERE id = ?', id).toArray();
+    if (!rows.length) return new Response('Not found', { status: 404 });
+    const { type, size } = rows[0];
+    let start = 0, end = size - 1, status = 200;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+    if (range && (range[1] !== '' || range[2] !== '')) {
+      if (range[1] === '') { start = Math.max(0, size - Number(range[2])); }
+      else { start = Number(range[1]); if (range[2] !== '') end = Math.min(end, Number(range[2])); }
+      if (start > end || start >= size) return new Response('Range not satisfiable', { status: 416, headers: { 'content-range': 'bytes */' + size } });
+      status = 206;
+    }
+    const headers = {
+      'content-type': type, 'accept-ranges': 'bytes', 'content-length': String(end - start + 1),
+      'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff',
+    };
+    if (status === 206) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + size;
+    if (request.method === 'HEAD') return new Response(null, { status, headers });
+    let seq = Math.floor(start / CH);
+    const last = Math.floor(end / CH);
+    const body = new ReadableStream({
+      pull(ctrl) {
+        if (seq > last) { ctrl.close(); return; }
+        const row = q.exec('SELECT data FROM media_chunks WHERE id = ? AND seq = ?', id, seq).toArray()[0];
+        if (!row) { ctrl.error(new Error('missing')); return; }
+        let b = new Uint8Array(row.data);
+        const from = seq === Math.floor(start / CH) ? start - seq * CH : 0;
+        const to = seq === last ? end - seq * CH + 1 : b.length;
+        ctrl.enqueue(b.subarray(from, to)); seq++;
+      },
+    });
+    return new Response(body, { status, headers });
   }
 
   async upgrade(request, url) {
@@ -88,10 +227,59 @@ export class Team extends DurableObject {
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
-  broadcast(only, acked) {
-    const msg = (a) => JSON.stringify({ t: 'state', state: publicState(this.data.st), acked: a || [] });
+  // The item an op is about, as it was before the op (so a change can be described afterwards).
+  snap(op) {
+    if (!op || (op.op !== 'set' && op.op !== 'remove')) return null;
+    const it = this.data.st.items.find((x) => x.id === op.id);
+    return it ? JSON.parse(JSON.stringify(it)) : null;
+  }
+
+  // Uploaded files nobody can reach any more are deleted.
+  cleanup(op, pre) {
+    if (op.op === 'remove' && pre && pre.media) this.dropMedia(pre.media.map((x) => x.id));
+    if (op.op === 'clear') { const q = this.sql(); q.exec('DELETE FROM media_chunks'); q.exec('DELETE FROM media'); }
+  }
+
+  // Numbers the events, keeps the last 200, and sends web pushes to devices that asked for them.
+  record(evs) {
+    if (!evs.length) return [];
+    const d = this.data; d.events = d.events || []; d.en = d.en || 0;
+    for (const e of evs) { e.n = ++d.en; d.events.push(e); }
+    if (d.events.length > 200) d.events = d.events.slice(-200);
+    this.pushOut(evs);
+    return evs;
+  }
+
+  pushOut(evs) {
+    const d = this.data; if (!d.subs || !d.vapid) return;
+    const subject = d.origin || 'https://docket.invalid';
+    const jobs = [];
+    for (const e of evs) for (const uid of e.to) {
+      const list = d.subs[uid]; if (!list || !list.length || !prefOk(d.st.members[uid], e.t)) continue;
+      const payload = JSON.stringify({ n: e.n, t: e.t, title: e.title, body: e.body, tag: 'docket-' + e.n });
+      for (const sub of list) {
+        jobs.push(sendPush(sub, payload, d.vapid, subject).then((code) => {
+          if (code === 404 || code === 410) { d.subs[uid] = (d.subs[uid] || []).filter((x) => x.endpoint !== sub.endpoint); return true; }
+          return false;
+        }).catch(() => false));
+      }
+    }
+    if (!jobs.length) return;
+    this.ctx.waitUntil(Promise.all(jobs).then(async (gone) => { if (gone.some(Boolean)) await this.save(); }));
+  }
+
+  broadcast(only, acked, events) {
+    const d = this.data;
     for (const ws of this.ctx.getWebSockets()) {
-      try { ws.send(msg(ws === only ? acked : [])); } catch {}
+      try {
+        const msg = { t: 'state', state: publicState(d.st), acked: ws === only ? (acked || []) : [] };
+        if (events && events.length) {
+          const a = ws.deserializeAttachment() || {}; const me = d.st.members[a.uid];
+          const mine = events.filter((e) => e.to.indexOf(a.uid) >= 0 && prefOk(me, e.t)).map((e) => ({ n: e.n, t: e.t, title: e.title, body: e.body, ts: e.ts }));
+          if (mine.length) msg.notes = mine;
+        }
+        ws.send(JSON.stringify(msg));
+      } catch {}
     }
   }
 
@@ -103,9 +291,13 @@ export class Team extends DurableObject {
     if (!this.data) return;
     const a = ws.deserializeAttachment() || {};
     if (!this.data.tokens[a.uid]) { ws.close(4001, 'unauthorized'); return; }
-    const changed = applyOp(this.data.st, a.uid, m.op, Date.now());
+    const now = Date.now();
+    const pre = this.snap(m.op);
+    const changed = applyOp(this.data.st, a.uid, m.op, now);
+    const fresh = changed ? this.record(makeEvents(this.data.st, a.uid, m.op, pre, now)) : [];
+    if (changed) this.cleanup(m.op, pre);
     if (changed) await this.save();
-    if (changed) this.broadcast(ws, [m.id]);
+    if (changed) this.broadcast(ws, [m.id], fresh);
     else { try { ws.send(JSON.stringify({ t: 'state', state: publicState(this.data.st), acked: [m.id] })); } catch {} }
   }
 

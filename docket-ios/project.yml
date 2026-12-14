@@ -28,8 +28,13 @@ targets:
         UIRequiresFullScreen: true
         UIViewControllerBasedStatusBarAppearance: true
         ITSAppUsesNonExemptEncryption: false
-        NSPhotoLibraryUsageDescription: Docket uses a photo you pick as your profile picture. It stays on this device.
-        NSCameraUsageDescription: Docket can use the camera to take a profile picture. It stays on this device.
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.docketapp.ios.refresh
+        NSPhotoLibraryUsageDescription: Docket uses the pictures and videos you pick for your profile and for posts and chat.
+        NSCameraUsageDescription: Docket can use the camera to take a profile picture, or a picture or video to share.
+        NSMicrophoneUsageDescription: Docket records sound when you film a video to share.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.docketapp.ios

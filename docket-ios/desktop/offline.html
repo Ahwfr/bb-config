@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Docket</title>
+<meta name="color-scheme" content="light dark">
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f1ede7;color:#2a2522}
+@media (prefers-color-scheme:dark){body{background:#1b1816;color:#f1ede7}}
+main{text-align:center;max-width:420px;padding:24px}
+h1{font-size:34px;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 20px;opacity:.7}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:14px 28px;background:#2a2522;color:#f1ede7;cursor:pointer}
+@media (prefers-color-scheme:dark){button{background:#f1ede7;color:#1b1816}}
+</style></head>
+<body><main>
+<h1>Can't reach Docket</h1>
+<p>Check your internet connection. This window tries again by itself every few seconds.</p>
+<button id="b">Try now</button>
+</main>
+<script>
+var s = new URLSearchParams(location.search).get('server');
+document.getElementById('b').onclick = function () { if (s) location.href = s; };
+</script></body></html>

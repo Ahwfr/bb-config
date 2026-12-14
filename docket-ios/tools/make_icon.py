@@ -26,4 +26,6 @@ res = root / 'android' / 'app' / 'src' / 'main' / 'res'
 for d, n in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)):
     o = res / ('mipmap-' + d); o.mkdir(parents=True, exist_ok=True)
     im.resize((n, n), Image.LANCZOS).save(o / 'ic_launcher.png')
+dk = root / 'desktop' / 'build'; dk.mkdir(parents=True, exist_ok=True)
+im.resize((512, 512), Image.LANCZOS).save(dk / 'icon.png')
 print('wrote icons')

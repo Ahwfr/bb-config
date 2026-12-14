@@ -1,0 +1,136 @@
+name: Docket desktop apps
+
+on:
+  push:
+    branches: [docket-ios]
+    paths: ['docket-ios/desktop/**', '.github/workflows/docket-desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Where the team server lives. Change it with a repository variable named DOCKET_SERVER.
+  DOCKET_SERVER: ${{ vars.DOCKET_SERVER || 'https://docket.blocxyalt.workers.dev' }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: docket-ios/desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Point the app at the server
+        run: |
+          echo "{ \"server\": \"$DOCKET_SERVER\" }" > config.json
+          cat config.json
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Build Docket.exe
+        run: npx electron-builder --win portable --x64
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Check the exe
+        run: |
+          set -e
+          ls -lh dist
+          test -f dist/Docket.exe
+          test "$(stat -c %s dist/Docket.exe)" -gt 50000000
+          head -c 2 dist/Docket.exe | grep -q MZ
+          echo "exe looks right"
+      - name: Start it and take a screenshot
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\Docket.exe" -PassThru
+          Start-Sleep -Seconds 25
+          $all = Get-Process | Where-Object { $_.ProcessName -like 'Docket*' }
+          "Docket processes: $($all.Count)"
+          if ($all.Count -lt 1) { throw "Docket did not stay running" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("smoke-windows.png")
+          $all | Stop-Process -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docket-windows
+          path: |
+            docket-ios/desktop/dist/Docket.exe
+            docket-ios/desktop/smoke-windows.png
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: docket-ios/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Point the app at the server
+        run: |
+          echo "{ \"server\": \"$DOCKET_SERVER\" }" > config.json
+          cat config.json
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Build the AppImage
+        run: npx electron-builder --linux AppImage --x64
+      - name: Check the AppImage
+        run: |
+          set -e
+          ls -lh dist
+          test -f dist/Docket-x86_64.AppImage
+          test "$(stat -c %s dist/Docket-x86_64.AppImage)" -gt 50000000
+          head -c 4 dist/Docket-x86_64.AppImage | grep -q ELF
+          chmod +x dist/Docket-x86_64.AppImage
+          echo "AppImage looks right"
+      - name: Start it in a virtual screen and take a screenshot
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick libfuse2t64 || sudo apt-get install -y -qq xvfb imagemagick libfuse2
+          xvfb-run -a -s "-screen 0 1440x900x24" bash -c '
+            ./dist/Docket-x86_64.AppImage --appimage-extract-and-run > run.log 2>&1 &
+            PID=$!
+            sleep 25
+            kill -0 $PID || { echo "Docket exited early"; cat run.log; exit 1; }
+            import -window root smoke-linux.png
+            kill $PID || true
+          '
+          tail -5 run.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docket-linux
+          path: |
+            docket-ios/desktop/dist/Docket-x86_64.AppImage
+            docket-ios/desktop/smoke-linux.png
+          if-no-files-found: error
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          find out -type f
+          TAG="docket-desktop-build-${{ github.run_number }}"
+          gh release create "$TAG" out/docket-windows/dist/Docket.exe out/docket-linux/dist/Docket-x86_64.AppImage out/docket-windows/smoke-windows.png out/docket-linux/smoke-linux.png \
+            --title "Docket desktop apps ($TAG)" \
+            --notes "Windows: Docket.exe (no install; if SmartScreen warns, choose More info, Run anyway). Linux (Mint and others): make Docket-x86_64.AppImage executable (right click, Properties, Permissions, allow running) and double click it. Build of commit ${GITHUB_SHA::7}." \
+            --target "$GITHUB_SHA"

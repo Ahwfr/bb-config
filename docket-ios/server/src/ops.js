@@ -15,6 +15,16 @@ export function teamSize(st) {
   return Math.max(1, Object.values(st.members).filter((m) => !m.bot).length);
 }
 
+// Attachments: up to 4 uploaded files, each { id, kind: 'image' | 'video' }. The files themselves live in the team's media store.
+export function cleanMedia(a) {
+  if (!Array.isArray(a)) return [];
+  const out = [];
+  for (const m of a.slice(0, 4)) {
+    if (m && typeof m.id === 'string' && /^m[a-z0-9]{10,40}$/.test(m.id) && (m.kind === 'image' || m.kind === 'video')) out.push({ id: m.id, kind: m.kind });
+  }
+  return out;
+}
+
 function cleanPhoto(p) {
   return typeof p === 'string' && p.indexOf('data:image/') === 0 && p.length <= 30000 ? p : '';
 }
@@ -51,6 +61,7 @@ export function applyOp(st, uid, op, now) {
         by: uid, claimedBy: '', done: false, stage: kind === 'feature' ? 'voting' : '', votes: {}, created: now,
       };
       if (typeof s.g === 'number' && s.g >= 0 && s.g < 20) item.g = s.g | 0;
+      const media = cleanMedia(s.media); if (media.length) item.media = media;
       st.items.push(item);
       return true;
     }
@@ -87,15 +98,25 @@ export function applyOp(st, uid, op, now) {
     }
     case 'chat': {
       const m = op.msg || {}; const text = clip(m.text, 1000).trim();
-      if (!text || (typeof m.id !== 'number' && typeof m.id !== 'string')) return false;
+      const media = m.sys ? [] : cleanMedia(m.media);
+      if ((!text && !media.length) || (typeof m.id !== 'number' && typeof m.id !== 'string')) return false;
       if (st.chat.some((x) => x.id === m.id)) return false;
-      st.chat.push({ id: m.id, from: m.sys ? 'sys' : uid, text, ts: now, ref: m.ref || 0 });
+      const entry = { id: m.id, from: m.sys ? 'sys' : uid, text, ts: now, ref: m.ref || 0 };
+      if (media.length) entry.media = media;
+      st.chat.push(entry);
       if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
       return true;
     }
     case 'clear': {
       if (!st.items.length && !st.chat.length) return false;
       st.items = []; st.chat = []; return true;
+    }
+    case 'prefs': {
+      const m = st.members[uid]; if (!m) return false;
+      const p = op.prefs && typeof op.prefs === 'object' ? op.prefs : {};
+      const np = {}; for (const k of ['on', 'fix', 'feature', 'mine', 'result', 'chat']) np[k] = p[k] !== false;
+      const same = m.prefs && Object.keys(np).every((k) => m.prefs[k] === np[k]);
+      m.prefs = np; return !same;
     }
     case 'profile': {
       const m = st.members[uid]; if (!m) return false;

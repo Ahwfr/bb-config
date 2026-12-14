@@ -21,7 +21,7 @@ function safeEqual(a, b) {
   return r === 0;
 }
 
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-max-age': '86400' };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, GET, HEAD, OPTIONS', 'access-control-max-age': '86400' };
 
 export default {
   // The phone apps carry their own copy of the page, so the API answers other origins too.
@@ -49,6 +49,22 @@ const route = (async (request, env) => {
       return teamStub(env, code).fetch(new Request(u, request));
     }
 
+    // Uploaded pictures and videos (the raw file is the body; the Worker never holds it in memory).
+    if (p.indexOf('/api/media/') === 0 && (request.method === 'GET' || request.method === 'HEAD')) {
+      const parts = p.split('/'); // '', 'api', 'media', code, id
+      const code = normCode(parts[3]); const id = String(parts[4] || '');
+      if (!validCode(code) || !/^m[a-z0-9]{10,40}$/.test(id)) return new Response('Not found', { status: 404 });
+      const u = new URL('https://team/mediaget'); u.searchParams.set('id', id);
+      return teamStub(env, code).fetch(new Request(u, { method: request.method, headers: request.headers }));
+    }
+    if (p === '/api/media' && request.method === 'POST') {
+      const code = normCode(url.searchParams.get('code'));
+      if (!validCode(code)) return json({ error: 'That code does not look right.' }, 400);
+      const u = new URL('https://team/mediaput');
+      for (const k of ['uid', 'token', 'type']) u.searchParams.set(k, url.searchParams.get(k) || '');
+      return teamStub(env, code).fetch(new Request(u, { method: 'POST', headers: { 'content-length': request.headers.get('content-length') || '0' }, body: request.body }));
+    }
+
     if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
     let body; try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); }
 
@@ -70,6 +86,11 @@ const route = (async (request, env) => {
       const r = await teamStub(env, code).fetch(inner('/join', body));
       const out = await r.json();
       return json(r.ok ? { code, ...out } : out, r.status);
+    }
+    if (p === '/api/notes' || p === '/api/push/key' || p === '/api/push/sub' || p === '/api/push/unsub') {
+      const inn = { '/api/notes': '/notes', '/api/push/key': '/pushkey', '/api/push/sub': '/pushsub', '/api/push/unsub': '/pushunsub' }[p];
+      const r = await teamStub(env, code).fetch(inner(inn, { ...body, origin: url.origin }));
+      return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
     }
     if (p === '/api/state') {
       const r = await teamStub(env, code).fetch(inner('/state', body));

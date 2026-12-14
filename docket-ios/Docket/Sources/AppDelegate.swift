@@ -8,10 +8,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        Alerts.register()
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = WebViewController()
         window.makeKeyAndVisible()
         self.window = window
         return true
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        Alerts.schedule()
     }
 }

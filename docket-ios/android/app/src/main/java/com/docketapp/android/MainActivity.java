@@ -18,6 +18,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.content.pm.PackageManager;
 import android.widget.FrameLayout;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -27,6 +28,8 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int PICK = 41;
+    private static final int ASK = 42;
+    private boolean inFront = false;
 
     private WebView web;
     private ValueCallback<Uri[]> chooser;
@@ -50,6 +53,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setSupportZoom(false);
         s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "DocketAndroid");
 
@@ -84,9 +88,15 @@ public class MainActivity extends Activity {
                 chooser = cb;
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("image/*");
+                java.util.ArrayList<String> types = new java.util.ArrayList<String>();
+                String[] acc = p.getAcceptTypes();
+                for (int k = 0; acc != null && k < acc.length; k++) { if (acc[k] != null && acc[k].contains("/")) types.add(acc[k].trim()); }
+                if (types.isEmpty()) types.add("image/*");
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
+                if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Choose a picture"), PICK);
+                    startActivityForResult(Intent.createChooser(i, "Choose a picture or video"), PICK);
                 } catch (ActivityNotFoundException e) {
                     chooser = null;
                     cb.onReceiveValue(null);
@@ -111,6 +121,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == ASK) {
+            final boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) Alerts.schedule(this); else Alerts.off(this);
+            if (web != null) web.evaluateJavascript("window.__docketAlerts && window.__docketAlerts('" + (ok ? "granted" : "denied") + "')", null);
+        } else {
+            super.onRequestPermissionsResult(req, perms, res);
+        }
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         if (web != null) web.saveState(b);
@@ -119,6 +140,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        inFront = true;
         if (web != null) {
             web.onResume();
             web.evaluateJavascript("document.dispatchEvent(new Event('visibilitychange'))", null);
@@ -127,6 +149,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        inFront = false;
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -158,6 +181,37 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** The page hands over the team login (on) or takes it back (off). Alerts need the notification permission on Android 13 and up. */
+        @JavascriptInterface
+        public void alerts(final String json) {
+            try {
+                final org.json.JSONObject o = new org.json.JSONObject(json);
+                if (!o.optBoolean("on")) { Alerts.off(MainActivity.this); return; }
+                Alerts.save(MainActivity.this, o.getString("server"), o.getString("code"), o.getString("uid"), o.getString("token"));
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, ASK);
+                        } else {
+                            Alerts.schedule(MainActivity.this);
+                            if (web != null) web.evaluateJavascript("window.__docketAlerts && window.__docketAlerts('granted')", null);
+                        }
+                    }
+                });
+            } catch (Exception e) { /* a malformed message from the page is ignored */ }
+        }
+
+        /** An alert the page got over its live connection while the app is out of sight. */
+        @JavascriptInterface
+        public void notify(String title, String body, String tag) {
+            if (inFront) return;
+            Alerts.show(MainActivity.this, title, body, tag);
+        }
+
+        /** The newest alert number the page has handled, so the background job does not show it again. */
+        @JavascriptInterface
+        public void seen(long n) { Alerts.markSeen(MainActivity.this, n); }
+
         @JavascriptInterface
         public void theme(final String scheme) {
             runOnUiThread(new Runnable() {
