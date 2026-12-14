@@ -10,8 +10,9 @@ android {
         applicationId 'com.docketapp.android'
         minSdk 24
         targetSdk 34
-        versionCode (System.getenv('DOCKET_BUILD') ?: '1').toInteger()
-        versionName '1.0.' + (System.getenv('DOCKET_BUILD') ?: '1')
+        def build = System.getenv('DOCKET_BUILD') ?: '1'
+        versionCode = build.toInteger()
+        versionName = '1.0.' + build
     }
 
     buildTypes {

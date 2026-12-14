@@ -46,7 +46,19 @@ jobs:
 
       - name: Build the APK
         working-directory: docket-ios/android
-        run: gradle --no-daemon --stacktrace assembleDebug
+        env:
+          DOCKET_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee ../build.log
+
+      - name: Keep the build log if it failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 60000 build.log > build-tail.log || true
+          gh release create "docket-android-failed-${{ github.run_number }}" build-tail.log --prerelease --title "Android build log (failed)" --notes "Log of a failed build." --target "$GITHUB_SHA" || true
 
       - name: Name and check the APK
         run: |
