@@ -285,6 +285,7 @@ export class Team extends DurableObject {
 
   // The item an op is about, as it was before the op (so a change can be described afterwards).
   snap(op) {
+    if (op && op.op === 'chatdel') { const m = this.data.st.chat.find((x) => x.id === op.id); return m ? JSON.parse(JSON.stringify(m)) : null; }
     if (!op || (op.op !== 'set' && op.op !== 'remove')) return null;
     const it = this.data.st.items.find((x) => x.id === op.id);
     return it ? JSON.parse(JSON.stringify(it)) : null;
@@ -293,6 +294,7 @@ export class Team extends DurableObject {
   // Uploaded files nobody can reach any more are deleted.
   cleanup(op, pre) {
     if (op.op === 'remove' && pre && pre.media) this.dropMedia(pre.media.map((x) => x.id));
+    if (op.op === 'chatdel' && pre && pre.media) { const ref = mediaIds(this.data.st); this.dropMedia(pre.media.map((x) => x.id).filter((id) => !ref.has(id))); }
     if (op.op === 'clear') {
       const q = this.sql(); const ids = q.exec('SELECT id FROM files').toArray().map((r) => r.id);
       q.exec('DELETE FROM media_chunks'); q.exec('DELETE FROM media'); this.dropMedia(ids);

@@ -126,10 +126,24 @@ export function applyOp(st, uid, op, now) {
       if ((!text && !media.length) || (typeof m.id !== 'number' && typeof m.id !== 'string')) return false;
       if (st.chat.some((x) => x.id === m.id)) return false;
       const entry = { id: m.id, from: m.sys ? 'sys' : uid, text, ts: now, ref: m.ref || 0 };
+      if (!m.sys && (typeof m.re === 'number' || (typeof m.re === 'string' && m.re.length <= 40))) entry.re = m.re; // a reply to that message
       if (media.length) entry.media = media;
       st.chat.push(entry);
       if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
       return true;
+    }
+    case 'chatedit': {
+      // Only the author changes a message. It keeps its place; the text is replaced and it is marked as edited.
+      const m = st.chat.find((x) => x.id === op.id); if (!m || m.from !== uid || m.from === 'sys') return false;
+      const text = clip(op.text, 1000).trim();
+      if (!text && !(m.media && m.media.length)) return false;
+      if (text === m.text) return false;
+      m.text = text; m.edited = true; return true;
+    }
+    case 'chatdel': {
+      // Only the author deletes a message. Its attachments go with it.
+      const n = st.chat.length; st.chat = st.chat.filter((x) => !(x.id === op.id && x.from === uid && x.from !== 'sys'));
+      return st.chat.length !== n;
     }
     case 'keep': {
       // Marks an attachment as important: it is never deleted to make room. Any member can do it.

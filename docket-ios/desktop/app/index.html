@@ -336,9 +336,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
             <sc-if value="{{m.noHead}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:30px;flex:none"></span></sc-if>
             <div style="max-width:262px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
               <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span></sc-if>
-              <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <sc-if value="{{m.hasQuote}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.quoteGo}}" aria-label="Go to the message you replied to" style="display:flex;align-items:center;gap:6px;max-width:100%;min-height:24px;padding:0;margin-top:4px;color:var(--mute);font-size:12px;line-height:1.2;text-align:left"><span aria-hidden="true" style="width:22px;height:10px;flex:none;align-self:flex-end;margin-bottom:2px;border-left:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top-left-radius:10px;margin-left:6px;"></span><span aria-hidden="true" style="width:16px;height:16px;flex:none;border-radius:50%;background:{{m.quoteBg}};display:grid;place-items:center;font-size:9px;font-weight:700;color:rgba(42,37,34,.85)">{{m.quoteLetter}}</span><span style="font-weight:700;color:var(--ink2);flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.quoteName}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">{{m.quoteText}}</span></button></sc-if>
+              <div id="cm{{m.id}}" onPointerDown="{{m.lpDown}}" onPointerMove="{{m.lpMove}}" onPointerUp="{{m.lpUp}}" onPointerCancel="{{m.lpUp}}" onContextMenu="{{m.ctx}}" style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">
                 <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><sc-if value="{{x.isAud}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;bottom:0;right:40px;display:flex;align-items:center;padding:0 2px 0 8px"><audio controls preload="metadata" src="{{x.thumb}}" aria-label="{{x.label}}" style="width:100%;height:40px;min-width:0"></audio></div></sc-if><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:{{x.btnDisp}};width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
-                <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
+                <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}<sc-if value="{{m.edited}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;opacity:.6;margin-left:6px">edited</span></sc-if></span></sc-if>
                 <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
               </div>
             </div>
@@ -347,9 +348,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
         <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
             <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span></sc-if>
-            <div style="max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <sc-if value="{{m.hasQuote}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.quoteGo}}" aria-label="Go to the message you replied to" style="display:flex;align-items:center;gap:6px;max-width:100%;align-self:flex-end;;min-height:24px;padding:0;margin-top:4px;color:var(--mute);font-size:12px;line-height:1.2;text-align:left"><span aria-hidden="true" style="width:16px;height:16px;flex:none;border-radius:50%;background:{{m.quoteBg}};display:grid;place-items:center;font-size:9px;font-weight:700;color:rgba(42,37,34,.85)">{{m.quoteLetter}}</span><span style="font-weight:700;color:var(--ink2);flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.quoteName}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">{{m.quoteText}}</span><span aria-hidden="true" style="width:22px;height:10px;flex:none;align-self:flex-end;margin-bottom:2px;border-right:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top-right-radius:10px;margin-right:6px;"></span></button></sc-if>
+              <div id="cm{{m.id}}" onPointerDown="{{m.lpDown}}" onPointerMove="{{m.lpMove}}" onPointerUp="{{m.lpUp}}" onPointerCancel="{{m.lpUp}}" onContextMenu="{{m.ctx}}" style="max-width:280px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">
               <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><sc-if value="{{x.isAud}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;bottom:0;right:40px;display:flex;align-items:center;padding:0 2px 0 8px"><audio controls preload="metadata" src="{{x.thumb}}" aria-label="{{x.label}}" style="width:100%;height:40px;min-width:0"></audio></div></sc-if><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:{{x.btnDisp}};width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
-              <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
+              <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}<sc-if value="{{m.edited}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;opacity:.6;margin-left:6px">edited</span></sc-if></span></sc-if>
               <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(var(--sh)/calc(.08*var(--shk)));color:var(--paper);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
             </div>
           </div>
@@ -358,6 +360,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </sc-for>
   </div>
   <div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{chatReplyOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Replying to {{chatReplyName}}: {{chatReplyText}}</span><button class="press" aria-label="Cancel the reply" onClick="{{clearReply}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </sc-if>
+    <sc-if value="{{chatEditOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Editing your message</span><button class="press" aria-label="Cancel editing" onClick="{{cancelEdit}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </sc-if>
     <sc-if value="{{chatRefOn}}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">About: {{chatRefTitle}}</span><button class="press" aria-label="Remove the task link" onClick="{{clearRef}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </sc-if>
@@ -394,6 +402,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 </sc-if>
 
+<sc-if value="{{menuOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Message options" onClick="{{menuClose}}" style="position:absolute;inset:0;z-index:320;display:flex;align-items:flex-end;justify-content:center;background:rgb(var(--scrim-rgb)/.45)"><div onClick="{{menuStop}}" style="width:min(360px,100% - 24px);margin:0 12px 28px;border-radius:24px;background:var(--paper);padding:8px;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:up .2s both">
+<div style="padding:10px 14px 6px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{menuPreview}}</div>
+<button class="press" onClick="{{menuReply}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/></svg>Reply</button>
+<sc-if value="{{menuCanCopy}}" hint-placeholder-val="{{ true }}"><button class="press" onClick="{{menuCopy}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>Copy text</button></sc-if>
+<sc-if value="{{menuMine}}" hint-placeholder-val="{{ true }}"><button class="press" onClick="{{menuEdit}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg>Edit</button>
+<button class="press" onClick="{{menuDelete}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:700;color:var(--acc);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>{{menuDelLabel}}</button></sc-if>
+<button class="press" onClick="{{menuClose}}" style="width:100%;height:50px;margin-top:4px;border-radius:14px;font-size:16px;font-weight:600;color:var(--mute);background:rgb(var(--ln)/calc(.08*var(--lnk)))">Cancel</button>
+</div></div></sc-if>
 <sc-if value="{{dragOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:rgb(var(--scrim-rgb)/.5);pointer-events:none"><div style="padding:28px 38px;border-radius:28px;border:2px dashed #fff;color:#fff;font-size:20px;font-weight:700;text-align:center">Drop to attach<span style="display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:6px">{{dragWhere}}</span></div></div></sc-if>
 <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(transparent,rgb(var(--fade-rgb)/.96) 72%);pointer-events:none;z-index:30"></div>
 <div style="position:absolute;left:16px;right:16px;bottom:28px;display:flex;gap:12px;z-index:40">
@@ -887,9 +903,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
             <sc-if value="{{m.noHead}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width:30px;flex:none"></span></sc-if>
             <div style="max-width:460px;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
               <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-left:4px">{{m.name}} &#183; {{m.time}}</span></sc-if>
-              <div style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+              <sc-if value="{{m.hasQuote}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.quoteGo}}" aria-label="Go to the message you replied to" style="display:flex;align-items:center;gap:6px;max-width:100%;min-height:24px;padding:0;margin-top:4px;color:var(--mute);font-size:12px;line-height:1.2;text-align:left"><span aria-hidden="true" style="width:22px;height:10px;flex:none;align-self:flex-end;margin-bottom:2px;border-left:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top-left-radius:10px;margin-left:6px;"></span><span aria-hidden="true" style="width:16px;height:16px;flex:none;border-radius:50%;background:{{m.quoteBg}};display:grid;place-items:center;font-size:9px;font-weight:700;color:rgba(42,37,34,.85)">{{m.quoteLetter}}</span><span style="font-weight:700;color:var(--ink2);flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.quoteName}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">{{m.quoteText}}</span></button></sc-if>
+              <div id="cm{{m.id}}" onPointerDown="{{m.lpDown}}" onPointerMove="{{m.lpMove}}" onPointerUp="{{m.lpUp}}" onPointerCancel="{{m.lpUp}}" onContextMenu="{{m.ctx}}" style="padding:12px 16px;border-radius:20px 20px 20px 6px;background:rgb(255 255 255/calc(.35*var(--hik)));border:1px solid rgb(var(--ln)/calc(.08*var(--lnk)));font-size:16px;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">
                 <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><sc-if value="{{x.isAud}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;bottom:0;right:40px;display:flex;align-items:center;padding:0 2px 0 8px"><audio controls preload="metadata" src="{{x.thumb}}" aria-label="{{x.label}}" style="width:100%;height:40px;min-width:0"></audio></div></sc-if><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:{{x.btnDisp}};width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
-                <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
+                <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}<sc-if value="{{m.edited}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;opacity:.6;margin-left:6px">edited</span></sc-if></span></sc-if>
                 <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
               </div>
             </div>
@@ -898,9 +915,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
         <sc-if value="{{m.isMe}}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
             <sc-if value="{{m.showHead}}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;color:var(--mute);margin-right:4px">{{m.time}}</span></sc-if>
-            <div style="max-width:480px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <sc-if value="{{m.hasQuote}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.quoteGo}}" aria-label="Go to the message you replied to" style="display:flex;align-items:center;gap:6px;max-width:100%;align-self:flex-end;;min-height:24px;padding:0;margin-top:4px;color:var(--mute);font-size:12px;line-height:1.2;text-align:left"><span aria-hidden="true" style="width:16px;height:16px;flex:none;border-radius:50%;background:{{m.quoteBg}};display:grid;place-items:center;font-size:9px;font-weight:700;color:rgba(42,37,34,.85)">{{m.quoteLetter}}</span><span style="font-weight:700;color:var(--ink2);flex:none;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.quoteName}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px">{{m.quoteText}}</span><span aria-hidden="true" style="width:22px;height:10px;flex:none;align-self:flex-end;margin-bottom:2px;border-right:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top:2px solid rgb(var(--ln)/calc(.35*var(--lnk)));border-top-right-radius:10px;margin-right:6px;"></span></button></sc-if>
+              <div id="cm{{m.id}}" onPointerDown="{{m.lpDown}}" onPointerMove="{{m.lpMove}}" onPointerUp="{{m.lpUp}}" onPointerCancel="{{m.lpUp}}" onContextMenu="{{m.ctx}}" style="max-width:480px;padding:12px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:500;line-height:1.4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">
               <sc-if value="{{m.hasMedia}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.tiles}}" as="x" hint-placeholder-count="1"><div style="{{x.wrap}}"><sc-if value="{{x.isAud}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;top:0;bottom:0;right:40px;display:flex;align-items:center;padding:0 2px 0 8px"><audio controls preload="metadata" src="{{x.thumb}}" aria-label="{{x.label}}" style="width:100%;height:40px;min-width:0"></audio></div></sc-if><button class="press" aria-label="{{x.label}}" onClick="{{x.open}}" style="position:relative;display:{{x.btnDisp}};width:100%;height:{{x.btnH}};border-radius:{{x.r}};overflow:hidden;background:{{x.bg}};text-align:left"><sc-if value="{{x.isImg}}" hint-placeholder-val="{{ true }}"><img src="{{x.thumb}}" alt="" loading="lazy" style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block"></sc-if><sc-if value="{{x.isVid}}" hint-placeholder-val="{{ false }}"><video src="{{x.thumb}}#t=0.1" preload="metadata" muted playsinline style="width:100%;height:{{x.btnH}};max-height:260px;object-fit:cover;display:block;pointer-events:none"></video><span aria-hidden="true" style="position:absolute;inset:0;display:grid;place-items:center"><span style="width:{{x.playSz}};height:{{x.playSz}};border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></span></sc-if><sc-if value="{{x.isFile}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;height:100%;padding:0 44px 0 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;color:var(--ink2)"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg><span style="min-width:0;flex:1"><span style="display:block;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{x.name}}</span><span style="display:block;font-size:11px;color:var(--ink3);margin-top:1px">{{x.sizeLabel}} · Download</span></span></span></sc-if><sc-if value="{{x.isGone}}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px;height:100%;padding:0 12px;font-size:12px;line-height:1.35;color:var(--ink3)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg><span>Removed to free space</span></span></sc-if></button><sc-if value="{{x.canPin}}" hint-placeholder-val="{{ true }}"><button class="press" aria-label="{{x.pinLabel}}" aria-pressed="{{x.pinAria}}" onClick="{{x.pin}}" style="{{x.pinStyle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{x.pinFill}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-5v6l-1 1-1-1v-6H5v-2l3-3z"/></svg></button></sc-if></div></sc-for></sc-if>
-              <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}</span></sc-if>
+              <sc-if value="{{m.hasText}}" hint-placeholder-val="{{ true }}"><span>{{m.text}}<sc-if value="{{m.edited}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;opacity:.6;margin-left:6px">edited</span></sc-if></span></sc-if>
               <sc-if value="{{m.hasRef}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.refOpen}}" style="max-width:100%;padding:8px 12px;border-radius:12px;background:rgb(var(--sh)/calc(.08*var(--shk)));color:var(--paper);font-size:12px;font-weight:600;text-align:left;min-height:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.refTitle}}</button></sc-if>
             </div>
           </div>
@@ -909,6 +927,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
     </sc-for>
   </div>
   <div style="padding:8px 0 0;display:flex;flex-direction:column;gap:8px">
+    <sc-if value="{{chatReplyOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Replying to {{chatReplyName}}: {{chatReplyText}}</span><button class="press" aria-label="Cancel the reply" onClick="{{clearReply}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </sc-if>
+    <sc-if value="{{chatEditOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Editing your message</span><button class="press" aria-label="Cancel editing" onClick="{{cancelEdit}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    </sc-if>
     <sc-if value="{{chatRefOn}}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-radius:999px;background:rgb(255 255 255/calc(.66*var(--hik)));border:1px solid rgb(var(--ln)/calc(.39*var(--lnk)));color:var(--ink3);font-size:12px;font-weight:600;animation:up .25s both"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">About: {{chatRefTitle}}</span><button class="press" aria-label="Remove the task link" onClick="{{clearRef}}" style="width:36px;height:36px;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </sc-if>
@@ -945,6 +969,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 </sc-if>
 
+<sc-if value="{{menuOn}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Message options" onClick="{{menuClose}}" style="position:absolute;inset:0;z-index:320;display:flex;align-items:flex-end;justify-content:center;background:rgb(var(--scrim-rgb)/.45)"><div onClick="{{menuStop}}" style="width:min(360px,100% - 24px);margin:0 12px 28px;border-radius:24px;background:var(--paper);padding:8px;box-shadow:0 20px 50px rgb(0 0 0/.35);animation:up .2s both">
+<div style="padding:10px 14px 6px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{menuPreview}}</div>
+<button class="press" onClick="{{menuReply}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/></svg>Reply</button>
+<sc-if value="{{menuCanCopy}}" hint-placeholder-val="{{ true }}"><button class="press" onClick="{{menuCopy}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>Copy text</button></sc-if>
+<sc-if value="{{menuMine}}" hint-placeholder-val="{{ true }}"><button class="press" onClick="{{menuEdit}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:600;color:var(--ink);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/></svg>Edit</button>
+<button class="press" onClick="{{menuDelete}}" style="display:flex;align-items:center;gap:12px;width:100%;height:50px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:700;color:var(--acc);text-align:left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>{{menuDelLabel}}</button></sc-if>
+<button class="press" onClick="{{menuClose}}" style="width:100%;height:50px;margin-top:4px;border-radius:14px;font-size:16px;font-weight:600;color:var(--mute);background:rgb(var(--ln)/calc(.08*var(--lnk)))">Cancel</button>
+</div></div></sc-if>
 <sc-if value="{{dragOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:rgb(var(--scrim-rgb)/.5);pointer-events:none"><div style="padding:28px 38px;border-radius:28px;border:2px dashed #fff;color:#fff;font-size:20px;font-weight:700;text-align:center">Drop to attach<span style="display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:6px">{{dragWhere}}</span></div></div></sc-if>
 <aside aria-label="Docket" style="position:absolute;left:16px;top:16px;bottom:16px;width:232px;z-index:40;display:flex;flex-direction:column;gap:8px;padding:20px 12px 12px;border-radius:28px;background:rgb(var(--glass-rgb)/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hik))),0 12px 30px rgb(var(--sh)/calc(.23*var(--shk)))" class="glass">
   <div style="display:flex;align-items:center;gap:8px;padding:0 8px 12px"><span style="font-size:22px;font-weight:600;letter-spacing:-.01em">Docket</span></div>
@@ -1505,10 +1537,24 @@ function applyOp(st, uid, op, now) {
       if ((!text && !media.length) || (typeof m.id !== 'number' && typeof m.id !== 'string')) return false;
       if (st.chat.some((x) => x.id === m.id)) return false;
       const entry = { id: m.id, from: m.sys ? 'sys' : uid, text, ts: now, ref: m.ref || 0 };
+      if (!m.sys && (typeof m.re === 'number' || (typeof m.re === 'string' && m.re.length <= 40))) entry.re = m.re; // a reply to that message
       if (media.length) entry.media = media;
       st.chat.push(entry);
       if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
       return true;
+    }
+    case 'chatedit': {
+      // Only the author changes a message. It keeps its place; the text is replaced and it is marked as edited.
+      const m = st.chat.find((x) => x.id === op.id); if (!m || m.from !== uid || m.from === 'sys') return false;
+      const text = clip(op.text, 1000).trim();
+      if (!text && !(m.media && m.media.length)) return false;
+      if (text === m.text) return false;
+      m.text = text; m.edited = true; return true;
+    }
+    case 'chatdel': {
+      // Only the author deletes a message. Its attachments go with it.
+      const n = st.chat.length; st.chat = st.chat.filter((x) => !(x.id === op.id && x.from === uid && x.from !== 'sys'));
+      return st.chat.length !== n;
     }
     case 'keep': {
       // Marks an attachment as important: it is never deleted to make room. Any member can do it.
@@ -1578,7 +1624,7 @@ class Component extends DCLogic {
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
       online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
-      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
+      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
     };
     this.loadSession();
     this.S = this.state;
@@ -1618,7 +1664,7 @@ class Component extends DCLogic {
   derive(first) {
     const c = this.canon; const me = this.uid;
     const cm = (l) => (l ? l.map((x) => Object.assign({}, x)) : l);
-    const st = { members: {}, items: c.items.map((i) => { const o = Object.assign({}, i, { votes: Object.assign({}, i.votes) }); if (i.media) o.media = cm(i.media); return o; }), chat: c.chat.map((m) => (m.media ? Object.assign({}, m, { media: cm(m.media) }) : m)) };
+    const st = { members: {}, items: c.items.map((i) => { const o = Object.assign({}, i, { votes: Object.assign({}, i.votes) }); if (i.media) o.media = cm(i.media); return o; }), chat: c.chat.map((m) => (m.media ? Object.assign({}, m, { media: cm(m.media) }) : Object.assign({}, m))) };
     Object.keys(c.members).forEach((k) => { st.members[k] = Object.assign({}, c.members[k]); });
     const now = Date.now();
     this.pending.forEach((p) => { try { applyOp(st, me, p.op, p.ts || now); } catch (e) {} });
@@ -1811,7 +1857,7 @@ class Component extends DCLogic {
     this.onl = () => this.check();
     document.addEventListener('visibilitychange', this.vis); window.addEventListener('online', this.onl);
     this.wd = setInterval(() => { if (this.ws && this.ws.readyState === 1) { try { this.ws.send('ping'); } catch (e) {} if (Date.now() - this.lastRx > 70000) this.drop(); } else if (!this.ws) this.connect(); }, 20000);
-    this.kd = (e) => { if (e.key === 'Escape' && this.S.lb) this.upd({ lb: null }); else if (this.S.lb && e.key === 'ArrowRight') this.lbStep(1); else if (this.S.lb && e.key === 'ArrowLeft') this.lbStep(-1); };
+    this.kd = (e) => { if (e.key === 'Escape' && this.S.msgMenu !== null) this.upd({ msgMenu: null, delArm: false }); else if (e.key === 'Escape' && this.S.chatEdit !== null) this.cancelEdit(); else if (e.key === 'Escape' && this.S.lb) this.upd({ lb: null }); else if (this.S.lb && e.key === 'ArrowRight') this.lbStep(1); else if (this.S.lb && e.key === 'ArrowLeft') this.lbStep(-1); };
     document.addEventListener('keydown', this.kd);
     // Drop files anywhere on the page, or paste them (pictures from the clipboard too).
     this.dgc = 0;
@@ -1877,7 +1923,7 @@ class Component extends DCLogic {
     this.later(() => { if (this.tk === k) this.upd({ toast: '' }); }, 2600);
   }
   say(m) {
-    const msg = { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' }; if (m.media && m.media.length) msg.media = m.media;
+    const msg = { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' }; if (m.re !== undefined && m.re !== null) msg.re = m.re; if (m.media && m.media.length) msg.media = m.media;
     this.op({ op: 'chat', msg });
   }
   mine() { return this.S.name || 'You'; }
@@ -2051,6 +2097,39 @@ class Component extends DCLogic {
   dropMedia(target, key) {
     if (target === 'add') { const g = this.S.addMedia.find((x) => x.key === key); if (g && g.local) { try { URL.revokeObjectURL(g.local); } catch (e) {} } this.upd({ addMedia: this.S.addMedia.filter((x) => x.key !== key) }); }
     else { const c = this.S.chatMedia; if (c && c.key === key) { if (c.local) { try { URL.revokeObjectURL(c.local); } catch (e) {} } this.upd({ chatMedia: null }); } }
+  }
+  // ---- message menu: hold a message (or right-click it) for Reply, Copy, Edit and Delete ----
+  lpDown(e, id) {
+    try { if (e.button > 0 || (e.target && e.target.closest && e.target.closest('audio,video,button,a,input,textarea'))) return; } catch (x) {}
+    this.lpUp(); this.lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { this.lp = null; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} this.openMsgMenu(id); }, 450) };
+  }
+  lpMove(e) { const p = this.lp; if (p && (Math.abs(e.clientX - p.x) > 8 || Math.abs(e.clientY - p.y) > 8)) this.lpUp(); }
+  lpUp() { if (this.lp) { clearTimeout(this.lp.t); this.lp = null; } }
+  openMsgMenu(id) { const m = this.S.chat.find((x) => x.id === id); if (!m || m.from === 'sys' || this.S.recOn) return; this.upd({ msgMenu: id, delArm: false }); }
+  menuMsg() { const id = this.S.msgMenu; return id === null ? null : this.S.chat.find((x) => x.id === id) || null; }
+  msgLabel(m) {
+    if (m.text) return m.text;
+    const k = m.media && m.media[0] && m.media[0].kind;
+    return k === 'audio' ? 'Voice message' : k === 'video' ? 'Video' : k === 'file' ? ((m.media[0].name) || 'File') : k === 'image' ? 'Picture' : '';
+  }
+  menuInfo() { const m = this.menuMsg(); if (!m) return { preview: '', canCopy: false, mine: false }; return { preview: this.msgLabel(m), canCopy: !!m.text, mine: m.from === 'me' }; }
+  quoteOf(id) { const m = this.S.chat.find((x) => x.id === id); if (!m) return { name: 'Original message', text: 'was deleted', bg: '#d9cfc3', letter: '' }; const w = this.who(m.from); return { name: m.from === 'me' ? 'You' : w.name, text: this.msgLabel(m) || 'Message', bg: w.bg, letter: w.letter }; }
+  replyInfo() { const id = this.S.chatReply; if (id === null || id === undefined) return null; const m = this.S.chat.find((x) => x.id === id); if (!m) return null; return this.quoteOf(id); }
+  jumpTo(id) { try { const el = document.getElementById('cm' + id); if (!el) { this.toast('That message was deleted'); return; } el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.style.transition = 'outline-color .3s'; el.style.outline = '2px solid var(--acc)'; setTimeout(() => { el.style.outline = ''; }, 1200); } catch (x) {} }
+  menuReply() { const id = this.S.msgMenu; this.upd({ chatReply: id, chatEdit: null, msgMenu: null, delArm: false }); this.later(() => { try { const i = document.getElementById('msg'); if (i) i.focus(); } catch (x) {} }, 60); }
+  menuCopy() {
+    const m = this.menuMsg(); this.upd({ msgMenu: null, delArm: false }); if (!m || !m.text) return;
+    const fallback = () => { try { const t = document.createElement('textarea'); t.value = m.text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); this.toast('Copied'); } catch (x) { this.toast('Could not copy'); } };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m.text).then(() => this.toast('Copied'), fallback); else fallback(); } catch (x) { fallback(); }
+  }
+  menuEdit() { const m = this.menuMsg(); if (!m || m.from !== 'me') return; this.upd({ chatEdit: m.id, chatReply: null, draft: m.text || '', msgMenu: null, delArm: false }); this.later(() => { try { const i = document.getElementById('msg'); if (i) i.focus(); } catch (x) {} }, 60); }
+  cancelEdit() { this.upd({ chatEdit: null, draft: '' }); }
+  menuDelete() {
+    const m = this.menuMsg(); if (!m || m.from !== 'me') return;
+    if (!this.S.delArm) { this.upd({ delArm: true }); return; }
+    this.op({ op: 'chatdel', id: m.id });
+    this.upd({ msgMenu: null, delArm: false, chatEdit: this.S.chatEdit === m.id ? null : this.S.chatEdit, chatReply: this.S.chatReply === m.id ? null : this.S.chatReply, draft: this.S.chatEdit === m.id ? '' : this.S.draft });
+    this.toast('Message deleted');
   }
   // Where dropped or pasted files go: the open post, the chat, or a new post.
   fileTarget() {
@@ -2347,11 +2426,18 @@ class Component extends DCLogic {
     this.later(() => this.upd({ noAnim: false }), 50);
   }
   send() {
+    if (this.S.chatEdit !== null) {
+      const id = this.S.chatEdit; const t = this.S.draft.trim(); const m = this.S.chat.find((x) => x.id === id);
+      if (!m) { this.cancelEdit(); return; }
+      if (!t && !(m.media && m.media.length)) { this.toast('A message cannot be empty'); return; }
+      if (t !== m.text) this.op({ op: 'chatedit', id, text: t });
+      this.upd({ chatEdit: null, draft: '' }); return;
+    }
     const text = this.S.draft.trim(); const cm = this.S.chatMedia;
     if (cm && cm.busy) { this.toast('Wait for the upload to finish'); return; }
     if (!text && !(cm && cm.id)) return;
-    this.say({ from: 'me', text, ref: this.S.chatRef, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind, name: cm.name, size: cm.size }] : [] });
-    this.upd({ draft: '', chatRef: 0, chatMedia: null, chatMediaErr: '' });
+    this.say({ from: 'me', text, ref: this.S.chatRef, re: this.S.chatReply, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind, name: cm.name, size: cm.size }] : [] });
+    this.upd({ draft: '', chatRef: 0, chatReply: null, chatMedia: null, chatMediaErr: '' });
   }
   submitAdd() {
     const s = this.S; const title = s.addTitle.trim(); if (!title) return;
@@ -2466,15 +2552,17 @@ class Component extends DCLogic {
 
     // ---- chat ----
     // Like Discord: a run of messages from one person within a few minutes shares one name, picture and time, with no gap between them.
-    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
+    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && !m.re && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
     const chatMsgs = chatAnn.slice().reverse().map((m) => {
-      const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null;
+      const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null; const q = m.re !== undefined && m.re !== null && m.re !== 0 ? this.quoteOf(m.re) : null;
       return {
         pt: m.pt, showHead: m.head, noHead: !m.head,
         id: m.id, isSys: m.from === 'sys', isMe: m.from === 'me', isOther: m.from !== 'sys' && m.from !== 'me',
         name: w ? w.name : '', bg: w ? w.bg : '', letter: w ? w.letter : '', text: m.text, time: m.t,
         hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => r && this.openSheet('detail', r.id),
-        hasText: !!m.text, hasMedia: !!(m.media && m.media.length),
+        hasText: !!m.text, edited: !!m.edited, hasMedia: !!(m.media && m.media.length),
+        hasQuote: !!q, quoteName: q ? q.name : '', quoteText: q ? q.text : '', quoteBg: q ? q.bg : '', quoteLetter: q ? q.letter : '', quoteGo: () => this.jumpTo(m.re),
+        lpDown: (e) => this.lpDown(e, m.id), lpMove: (e) => this.lpMove(e), lpUp: () => this.lpUp(), ctx: (e) => { try { e.preventDefault(); } catch (x) {} this.lpUp(); this.openMsgMenu(m.id); },
         mediaSrc: m.media && m.media.length ? this.mediaUrl(m.media[0].id) : '', mediaImg: !!(m.media && m.media[0] && m.media[0].kind === 'image'), mediaVid: !!(m.media && m.media[0] && m.media[0].kind === 'video'),
         mediaLabel: m.media && m.media[0] && m.media[0].kind === 'video' ? 'Play the video' : 'Open the picture',
         tiles: this.mediaVms((m.media || []).slice(0, 1), 'chat'),
@@ -2573,9 +2661,14 @@ class Component extends DCLogic {
       draft: s.draft, setDraft: (e) => this.upd({ draft: e.target.value }),
       draftKey: (e) => { if (e.key === 'Enter') this.send(); },
       sendMsg: () => this.send(), sendStyle: 'opacity:' + (s.draft.trim() || (s.chatMedia && s.chatMedia.id) ? 1 : 0.4), chatPh: s.chatMedia ? 'Add a message (optional)' : 'Write a message',
+      chatReplyOn: !!this.replyInfo(), chatReplyName: (this.replyInfo() || {}).name || '', chatReplyText: (this.replyInfo() || {}).text || '', clearReply: () => this.upd({ chatReply: null }),
+      chatEditOn: s.chatEdit !== null, cancelEdit: () => this.cancelEdit(),
+      menuOn: s.msgMenu !== null, menuClose: () => this.upd({ msgMenu: null, delArm: false }), menuStop: (e) => { try { e.stopPropagation(); } catch (x) {} },
+      menuPreview: this.menuInfo().preview, menuCanCopy: this.menuInfo().canCopy, menuMine: this.menuInfo().mine, menuDelLabel: s.delArm ? 'Tap again to delete' : 'Delete',
+      menuReply: () => this.menuReply(), menuCopy: () => this.menuCopy(), menuEdit: () => this.menuEdit(), menuDelete: () => this.menuDelete(),
       notRec: !s.recOn, recOn: s.recOn, recTime: Math.floor(s.recSec / 60) + ':' + String(s.recSec % 60).padStart(2, '0'), recDot: s.recSec % 2 ? 0.3 : 1,
       recStart: () => this.recStart(), recCancel: () => this.recStop(false), recSend: () => this.recStop(true),
-      showMic: !s.draft.trim() && !s.chatMedia, showSend: !!(s.draft.trim() || s.chatMedia),
+      showMic: !s.draft.trim() && !s.chatMedia && s.chatEdit === null, showSend: !!(s.draft.trim() || s.chatMedia) || s.chatEdit !== null,
       dragOn: s.dragOn, dragWhere: this.dragWhere(),
       chatHasMedia: !!s.chatMedia, chatPick: (e) => { const f = e.target.files; this.attachFiles(f, 'chat'); try { e.target.value = ''; } catch (x) {} },
       chatMedia: s.chatMedia ? { thumb: s.chatMedia.local || '', isImg: s.chatMedia.kind === 'image', isVid: s.chatMedia.kind === 'video', isFile: s.chatMedia.kind === 'file' || s.chatMedia.kind === 'audio', op: s.chatMedia.busy ? 0.55 : 1, status: s.chatMedia.busy ? 'Uploading ' + s.chatMedia.pct + '%' : (s.chatMedia.kind === 'video' ? 'Video ready' : s.chatMedia.kind === 'audio' ? 'Audio ready' : s.chatMedia.kind === 'file' ? (s.chatMedia.name || 'File') + ' ready' : 'Picture ready'), remove: () => this.dropMedia('chat', s.chatMedia.key) } : { thumb: '', isImg: true, isVid: false, isFile: false, op: 1, status: '', remove: () => {} },
@@ -2701,7 +2794,7 @@ class Component extends DCLogic {
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
       online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
-      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
+      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
     };
     this.loadSession();
     this.S = this.state;
@@ -2741,7 +2834,7 @@ class Component extends DCLogic {
   derive(first) {
     const c = this.canon; const me = this.uid;
     const cm = (l) => (l ? l.map((x) => Object.assign({}, x)) : l);
-    const st = { members: {}, items: c.items.map((i) => { const o = Object.assign({}, i, { votes: Object.assign({}, i.votes) }); if (i.media) o.media = cm(i.media); return o; }), chat: c.chat.map((m) => (m.media ? Object.assign({}, m, { media: cm(m.media) }) : m)) };
+    const st = { members: {}, items: c.items.map((i) => { const o = Object.assign({}, i, { votes: Object.assign({}, i.votes) }); if (i.media) o.media = cm(i.media); return o; }), chat: c.chat.map((m) => (m.media ? Object.assign({}, m, { media: cm(m.media) }) : Object.assign({}, m))) };
     Object.keys(c.members).forEach((k) => { st.members[k] = Object.assign({}, c.members[k]); });
     const now = Date.now();
     this.pending.forEach((p) => { try { applyOp(st, me, p.op, p.ts || now); } catch (e) {} });
@@ -2941,7 +3034,7 @@ class Component extends DCLogic {
     this.onl = () => this.check();
     document.addEventListener('visibilitychange', this.vis); window.addEventListener('online', this.onl);
     this.wd = setInterval(() => { if (this.ws && this.ws.readyState === 1) { try { this.ws.send('ping'); } catch (e) {} if (Date.now() - this.lastRx > 70000) this.drop(); } else if (!this.ws) this.connect(); }, 20000);
-    this.kd = (e) => { if (e.key === 'Escape' && this.S.lb) this.upd({ lb: null }); else if (this.S.lb && e.key === 'ArrowRight') this.lbStep(1); else if (this.S.lb && e.key === 'ArrowLeft') this.lbStep(-1); };
+    this.kd = (e) => { if (e.key === 'Escape' && this.S.msgMenu !== null) this.upd({ msgMenu: null, delArm: false }); else if (e.key === 'Escape' && this.S.chatEdit !== null) this.cancelEdit(); else if (e.key === 'Escape' && this.S.lb) this.upd({ lb: null }); else if (this.S.lb && e.key === 'ArrowRight') this.lbStep(1); else if (this.S.lb && e.key === 'ArrowLeft') this.lbStep(-1); };
     document.addEventListener('keydown', this.kd);
     // Drop files anywhere on the page, or paste them (pictures from the clipboard too).
     this.dgc = 0;
@@ -3008,7 +3101,7 @@ class Component extends DCLogic {
     this.later(() => { if (this.tk === k) this.upd({ toast: '' }); }, 2600);
   }
   say(m) {
-    const msg = { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' }; if (m.media && m.media.length) msg.media = m.media;
+    const msg = { id: this.newId(), text: m.text, ref: m.ref || 0, sys: m.from === 'sys' }; if (m.re !== undefined && m.re !== null) msg.re = m.re; if (m.media && m.media.length) msg.media = m.media;
     this.op({ op: 'chat', msg });
   }
   mine() { return this.S.name || 'You'; }
@@ -3182,6 +3275,39 @@ class Component extends DCLogic {
   dropMedia(target, key) {
     if (target === 'add') { const g = this.S.addMedia.find((x) => x.key === key); if (g && g.local) { try { URL.revokeObjectURL(g.local); } catch (e) {} } this.upd({ addMedia: this.S.addMedia.filter((x) => x.key !== key) }); }
     else { const c = this.S.chatMedia; if (c && c.key === key) { if (c.local) { try { URL.revokeObjectURL(c.local); } catch (e) {} } this.upd({ chatMedia: null }); } }
+  }
+  // ---- message menu: hold a message (or right-click it) for Reply, Copy, Edit and Delete ----
+  lpDown(e, id) {
+    try { if (e.button > 0 || (e.target && e.target.closest && e.target.closest('audio,video,button,a,input,textarea'))) return; } catch (x) {}
+    this.lpUp(); this.lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { this.lp = null; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} this.openMsgMenu(id); }, 450) };
+  }
+  lpMove(e) { const p = this.lp; if (p && (Math.abs(e.clientX - p.x) > 8 || Math.abs(e.clientY - p.y) > 8)) this.lpUp(); }
+  lpUp() { if (this.lp) { clearTimeout(this.lp.t); this.lp = null; } }
+  openMsgMenu(id) { const m = this.S.chat.find((x) => x.id === id); if (!m || m.from === 'sys' || this.S.recOn) return; this.upd({ msgMenu: id, delArm: false }); }
+  menuMsg() { const id = this.S.msgMenu; return id === null ? null : this.S.chat.find((x) => x.id === id) || null; }
+  msgLabel(m) {
+    if (m.text) return m.text;
+    const k = m.media && m.media[0] && m.media[0].kind;
+    return k === 'audio' ? 'Voice message' : k === 'video' ? 'Video' : k === 'file' ? ((m.media[0].name) || 'File') : k === 'image' ? 'Picture' : '';
+  }
+  menuInfo() { const m = this.menuMsg(); if (!m) return { preview: '', canCopy: false, mine: false }; return { preview: this.msgLabel(m), canCopy: !!m.text, mine: m.from === 'me' }; }
+  quoteOf(id) { const m = this.S.chat.find((x) => x.id === id); if (!m) return { name: 'Original message', text: 'was deleted', bg: '#d9cfc3', letter: '' }; const w = this.who(m.from); return { name: m.from === 'me' ? 'You' : w.name, text: this.msgLabel(m) || 'Message', bg: w.bg, letter: w.letter }; }
+  replyInfo() { const id = this.S.chatReply; if (id === null || id === undefined) return null; const m = this.S.chat.find((x) => x.id === id); if (!m) return null; return this.quoteOf(id); }
+  jumpTo(id) { try { const el = document.getElementById('cm' + id); if (!el) { this.toast('That message was deleted'); return; } el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.style.transition = 'outline-color .3s'; el.style.outline = '2px solid var(--acc)'; setTimeout(() => { el.style.outline = ''; }, 1200); } catch (x) {} }
+  menuReply() { const id = this.S.msgMenu; this.upd({ chatReply: id, chatEdit: null, msgMenu: null, delArm: false }); this.later(() => { try { const i = document.getElementById('msg'); if (i) i.focus(); } catch (x) {} }, 60); }
+  menuCopy() {
+    const m = this.menuMsg(); this.upd({ msgMenu: null, delArm: false }); if (!m || !m.text) return;
+    const fallback = () => { try { const t = document.createElement('textarea'); t.value = m.text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); this.toast('Copied'); } catch (x) { this.toast('Could not copy'); } };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m.text).then(() => this.toast('Copied'), fallback); else fallback(); } catch (x) { fallback(); }
+  }
+  menuEdit() { const m = this.menuMsg(); if (!m || m.from !== 'me') return; this.upd({ chatEdit: m.id, chatReply: null, draft: m.text || '', msgMenu: null, delArm: false }); this.later(() => { try { const i = document.getElementById('msg'); if (i) i.focus(); } catch (x) {} }, 60); }
+  cancelEdit() { this.upd({ chatEdit: null, draft: '' }); }
+  menuDelete() {
+    const m = this.menuMsg(); if (!m || m.from !== 'me') return;
+    if (!this.S.delArm) { this.upd({ delArm: true }); return; }
+    this.op({ op: 'chatdel', id: m.id });
+    this.upd({ msgMenu: null, delArm: false, chatEdit: this.S.chatEdit === m.id ? null : this.S.chatEdit, chatReply: this.S.chatReply === m.id ? null : this.S.chatReply, draft: this.S.chatEdit === m.id ? '' : this.S.draft });
+    this.toast('Message deleted');
   }
   // Where dropped or pasted files go: the open post, the chat, or a new post.
   fileTarget() {
@@ -3478,11 +3604,18 @@ class Component extends DCLogic {
     this.later(() => this.upd({ noAnim: false }), 50);
   }
   send() {
+    if (this.S.chatEdit !== null) {
+      const id = this.S.chatEdit; const t = this.S.draft.trim(); const m = this.S.chat.find((x) => x.id === id);
+      if (!m) { this.cancelEdit(); return; }
+      if (!t && !(m.media && m.media.length)) { this.toast('A message cannot be empty'); return; }
+      if (t !== m.text) this.op({ op: 'chatedit', id, text: t });
+      this.upd({ chatEdit: null, draft: '' }); return;
+    }
     const text = this.S.draft.trim(); const cm = this.S.chatMedia;
     if (cm && cm.busy) { this.toast('Wait for the upload to finish'); return; }
     if (!text && !(cm && cm.id)) return;
-    this.say({ from: 'me', text, ref: this.S.chatRef, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind, name: cm.name, size: cm.size }] : [] });
-    this.upd({ draft: '', chatRef: 0, chatMedia: null, chatMediaErr: '' });
+    this.say({ from: 'me', text, ref: this.S.chatRef, re: this.S.chatReply, media: cm && cm.id ? [{ id: cm.id, kind: cm.kind, name: cm.name, size: cm.size }] : [] });
+    this.upd({ draft: '', chatRef: 0, chatReply: null, chatMedia: null, chatMediaErr: '' });
   }
   submitAdd() {
     const s = this.S; const title = s.addTitle.trim(); if (!title) return;
@@ -3597,15 +3730,17 @@ class Component extends DCLogic {
 
     // ---- chat ----
     // Like Discord: a run of messages from one person within a few minutes shares one name, picture and time, with no gap between them.
-    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
+    const chatAnn = s.chat.map((m, i) => { const p = s.chat[i - 1]; const cont = !!p && !m.re && m.from !== 'sys' && p.from === m.from && (m.ts || 0) - (p.ts || 0) < 600000; return Object.assign({}, m, { head: !cont, pt: i === 0 ? 0 : cont ? 2 : 14 }); });
     const chatMsgs = chatAnn.slice().reverse().map((m) => {
-      const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null;
+      const w = m.from === 'sys' ? null : this.who(m.from); const r = m.ref ? this.item(m.ref) : null; const q = m.re !== undefined && m.re !== null && m.re !== 0 ? this.quoteOf(m.re) : null;
       return {
         pt: m.pt, showHead: m.head, noHead: !m.head,
         id: m.id, isSys: m.from === 'sys', isMe: m.from === 'me', isOther: m.from !== 'sys' && m.from !== 'me',
         name: w ? w.name : '', bg: w ? w.bg : '', letter: w ? w.letter : '', text: m.text, time: m.t,
         hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => r && this.openSheet('detail', r.id),
-        hasText: !!m.text, hasMedia: !!(m.media && m.media.length),
+        hasText: !!m.text, edited: !!m.edited, hasMedia: !!(m.media && m.media.length),
+        hasQuote: !!q, quoteName: q ? q.name : '', quoteText: q ? q.text : '', quoteBg: q ? q.bg : '', quoteLetter: q ? q.letter : '', quoteGo: () => this.jumpTo(m.re),
+        lpDown: (e) => this.lpDown(e, m.id), lpMove: (e) => this.lpMove(e), lpUp: () => this.lpUp(), ctx: (e) => { try { e.preventDefault(); } catch (x) {} this.lpUp(); this.openMsgMenu(m.id); },
         mediaSrc: m.media && m.media.length ? this.mediaUrl(m.media[0].id) : '', mediaImg: !!(m.media && m.media[0] && m.media[0].kind === 'image'), mediaVid: !!(m.media && m.media[0] && m.media[0].kind === 'video'),
         mediaLabel: m.media && m.media[0] && m.media[0].kind === 'video' ? 'Play the video' : 'Open the picture',
         tiles: this.mediaVms((m.media || []).slice(0, 1), 'chat'),
@@ -3704,9 +3839,14 @@ class Component extends DCLogic {
       draft: s.draft, setDraft: (e) => this.upd({ draft: e.target.value }),
       draftKey: (e) => { if (e.key === 'Enter') this.send(); },
       sendMsg: () => this.send(), sendStyle: 'opacity:' + (s.draft.trim() || (s.chatMedia && s.chatMedia.id) ? 1 : 0.4), chatPh: s.chatMedia ? 'Add a message (optional)' : 'Write a message',
+      chatReplyOn: !!this.replyInfo(), chatReplyName: (this.replyInfo() || {}).name || '', chatReplyText: (this.replyInfo() || {}).text || '', clearReply: () => this.upd({ chatReply: null }),
+      chatEditOn: s.chatEdit !== null, cancelEdit: () => this.cancelEdit(),
+      menuOn: s.msgMenu !== null, menuClose: () => this.upd({ msgMenu: null, delArm: false }), menuStop: (e) => { try { e.stopPropagation(); } catch (x) {} },
+      menuPreview: this.menuInfo().preview, menuCanCopy: this.menuInfo().canCopy, menuMine: this.menuInfo().mine, menuDelLabel: s.delArm ? 'Tap again to delete' : 'Delete',
+      menuReply: () => this.menuReply(), menuCopy: () => this.menuCopy(), menuEdit: () => this.menuEdit(), menuDelete: () => this.menuDelete(),
       notRec: !s.recOn, recOn: s.recOn, recTime: Math.floor(s.recSec / 60) + ':' + String(s.recSec % 60).padStart(2, '0'), recDot: s.recSec % 2 ? 0.3 : 1,
       recStart: () => this.recStart(), recCancel: () => this.recStop(false), recSend: () => this.recStop(true),
-      showMic: !s.draft.trim() && !s.chatMedia, showSend: !!(s.draft.trim() || s.chatMedia),
+      showMic: !s.draft.trim() && !s.chatMedia && s.chatEdit === null, showSend: !!(s.draft.trim() || s.chatMedia) || s.chatEdit !== null,
       dragOn: s.dragOn, dragWhere: this.dragWhere(),
       chatHasMedia: !!s.chatMedia, chatPick: (e) => { const f = e.target.files; this.attachFiles(f, 'chat'); try { e.target.value = ''; } catch (x) {} },
       chatMedia: s.chatMedia ? { thumb: s.chatMedia.local || '', isImg: s.chatMedia.kind === 'image', isVid: s.chatMedia.kind === 'video', isFile: s.chatMedia.kind === 'file' || s.chatMedia.kind === 'audio', op: s.chatMedia.busy ? 0.55 : 1, status: s.chatMedia.busy ? 'Uploading ' + s.chatMedia.pct + '%' : (s.chatMedia.kind === 'video' ? 'Video ready' : s.chatMedia.kind === 'audio' ? 'Audio ready' : s.chatMedia.kind === 'file' ? (s.chatMedia.name || 'File') + ' ready' : 'Picture ready'), remove: () => this.dropMedia('chat', s.chatMedia.key) } : { thumb: '', isImg: true, isVid: false, isFile: false, op: 1, status: '', remove: () => {} },
