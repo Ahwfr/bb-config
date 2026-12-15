@@ -315,7 +315,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{tabChat}}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">
+<div data-kbfix="1" style="position:absolute;left:0;right:0;top:0;bottom:max(104px,calc(var(--kb,0px) + 12px));display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">
     <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:26px;font-weight:600">Chat</h1><sc-if value="{{hasPins}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="Pinned messages" onClick="{{pinsOpen}}" style="height:36px;padding:0 12px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);background:rgb(255 255 255/calc(.45*var(--hik)));border:1px solid rgb(var(--ln)/calc(.12*var(--lnk)))"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M14 3l7 7-2 1-3 3 1 5-2 1-4-4-5 5-1-1 5-5-4-4 1-2 5 1 3-3z"/></svg>{{pinCount}}</button></sc-if></div>
     <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="position:relative;width:44px;height:44px;border-radius:50%;background:{{meBg}};display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hlk))),0 0 0 1px rgb(255 255 255/calc(.9*var(--hlk)))"><span style="font-size:24px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span><sc-if value="{{updDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:0;right:0;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--paper)"></span></sc-if></button>
@@ -439,7 +439,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:60">
   <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;width:100%;height:100%;background:rgb(var(--scrim-rgb)/.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:{{scrimOp}};transition:{{scrimTr}};animation:fade .25s backwards"></button>
-  <div class="scroll" style="position:absolute;left:0;right:0;bottom:0;max-height:90%;transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards">
+  <div class="scroll" data-kbfix="1" style="position:absolute;left:0;right:0;bottom:var(--kb,0px);max-height:calc(90% - var(--kb,0px));transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards">
     <div style="position:relative;height:36px;margin-bottom:4px"><div data-grab="1" onPointerDown="{{sdown}}" onPointerMove="{{smove}}" onPointerUp="{{sup}}" onPointerCancel="{{sup}}" style="position:absolute;left:-20px;right:52px;top:-12px;height:56px;touch-action:none;cursor:grab"><div style="position:absolute;left:50%;top:10px;margin-left:-22px;width:44px;height:5px;border-radius:3px;background:rgb(var(--ln)/calc(.28*var(--lnk)))"></div></div><button class="press" aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;right:-8px;top:-6px;width:44px;height:44px;border-radius:22px;background:rgb(var(--ln)/calc(.08*var(--lnk)));display:grid;place-items:center;color:var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
     <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{ false }}">
@@ -1031,7 +1031,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:60">
   <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;width:100%;height:100%;background:rgb(var(--scrim-rgb)/.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:{{scrimOp}};transition:{{scrimTr}};animation:fade .25s backwards"></button>
-  <div class="scroll" style="position:absolute;left:12px;right:12px;top:50%;width:540px;max-width:calc(100% - 24px);max-height:88%;margin:0 auto;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards">
+  <div class="scroll" data-kbfix="1" style="position:absolute;left:12px;right:12px;top:50%;width:540px;max-width:calc(100% - 24px);max-height:88%;margin:0 auto;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards">
     <div style="position:relative;height:36px;margin-bottom:4px"><button class="press" aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;right:-8px;top:-6px;width:44px;height:44px;border-radius:22px;background:rgb(var(--ln)/calc(.08*var(--lnk)));display:grid;place-items:center;color:var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
     <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{ false }}">
@@ -4149,16 +4149,33 @@ return Component;
     return w >= 560 && w / h > 0.6;
   }
   var desk = wantDesk(), rz = 0;
+  var baseW = 0, baseH = 0, shift = 0;
+  function vh() { var v = window.visualViewport; return v ? Math.min(window.innerHeight, v.height) : window.innerHeight; }
   function fit() {
-    var w = window.innerWidth, h = window.innerHeight;
+    var w = window.innerWidth, cur = vh();
     if (desk) {
-      root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none';
-    } else {
-      var sc = Math.min(w / 390, h / 640);
-      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
-      root.style.transform = 'translate(-50%,-50%) scale(' + sc + ')';
+      root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none'; root.style.transformOrigin = '';
+      root.style.setProperty('--kb', '0px'); return;
     }
+    // Phone layout: the layout keeps the height it has with no keyboard; an open keyboard covers the bottom (the tabs)
+    // and only the typing bar and sheets lift above it.
+    if (w !== baseW) { baseW = w; baseH = cur; } else if (cur > baseH) baseH = cur;
+    var kb = baseH - cur; if (kb < 120) kb = 0;
+    var h = baseH, sc = Math.min(w / 390, h / 640);
+    root.style.left = '50%'; root.style.top = '0'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
+    root.style.transformOrigin = '50% 0';
+    root.style.setProperty('--kb', (kb / sc) + 'px');
+    // a field outside the typing bar and the sheets (sign-in screens) that the keyboard would cover: slide the page up
+    var prev = shift; shift = 0;
+    var el = document.activeElement;
+    if (kb && el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.closest('[data-kbfix]')) {
+      var r = el.getBoundingClientRect(); var need = r.bottom + prev + 16 - cur; if (need > 0) shift = need;
+    }
+    root.style.transform = 'translate(-50%,0) translate(0,' + (-shift) + 'px) scale(' + sc + ')';
   }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { fit(); });
+  document.addEventListener('focusin', function () { setTimeout(fit, 80); setTimeout(fit, 350); });
+  document.addEventListener('focusout', function () { setTimeout(fit, 80); });
   window.addEventListener('resize', function () {
     fit();
     if (wantDesk() !== desk) { clearTimeout(rz); rz = setTimeout(function () { location.reload(); }, 300); }

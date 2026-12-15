@@ -33,7 +33,7 @@ rep('<p style="margin:36px 24px 0;text-align:center;font-size:14px;line-height:1
     '<p style="margin:44px 24px 0;text-align:center;font-size:14px;line-height:1.5;color:var(--mute)">Drag the card, or press the left arrow key to pass<br>and the right arrow key to claim. Click the card for details.</p>')
 rep('<div class="card" style="height:416px;display:flex;','<div class="card" style="height:440px;width:100%;max-width:440px;align-self:center;display:flex;')
 # chat
-rep('<div style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">',
+rep('<div data-kbfix="1" style="position:absolute;left:0;right:0;top:0;bottom:max(104px,calc(var(--kb,0px) + 12px));display:flex;flex-direction:column;padding-top:56px;animation:fade .35s both">',
     '<div style="position:absolute;left:264px;right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:40px 48px 24px;animation:fade .35s both">')
 rep('<div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px">','<div style="display:flex;align-items:center;justify-content:space-between;height:48px">')
 rep('column-reverse;gap:0;padding:12px 16px">','column-reverse;gap:0;padding:12px 0">')
@@ -69,7 +69,7 @@ for i,k in enumerate(('Fixes','Features','Find','Chat')): side_html=side_html.re
 s=s[:a]+side_html+s[b:]
 
 # 5 sheets -> modals
-rep('position:absolute;left:0;right:0;bottom:0;max-height:90%;transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards',
+rep('position:absolute;left:0;right:0;bottom:var(--kb,0px);max-height:calc(90% - var(--kb,0px));transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards',
     'position:absolute;left:12px;right:12px;top:50%;width:540px;max-width:calc(100% - 24px);max-height:88%;margin:0 auto;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards')
 s,n=re.subn(r'<div data-grab="1".*?</div></div>','',s,count=1,flags=re.S); assert n==1
 rep('@keyframes sheet{','@keyframes modal{from{opacity:0;transform:translateY(-46%) scale(.96)}to{opacity:1;transform:translateY(-50%) scale(1)}}\n@keyframes sheet{')

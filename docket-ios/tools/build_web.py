@@ -104,16 +104,33 @@ input,textarea{{-webkit-user-select:text;user-select:text}}
     return w >= 560 && w / h > 0.6;
   }}
   var desk = wantDesk(), rz = 0;
+  var baseW = 0, baseH = 0, shift = 0;
+  function vh() {{ var v = window.visualViewport; return v ? Math.min(window.innerHeight, v.height) : window.innerHeight; }}
   function fit() {{
-    var w = window.innerWidth, h = window.innerHeight;
+    var w = window.innerWidth, cur = vh();
     if (desk) {{
-      root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none';
-    }} else {{
-      var sc = Math.min(w / 390, h / 640);
-      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
-      root.style.transform = 'translate(-50%,-50%) scale(' + sc + ')';
+      root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none'; root.style.transformOrigin = '';
+      root.style.setProperty('--kb', '0px'); return;
     }}
+    // Phone layout: the layout keeps the height it has with no keyboard; an open keyboard covers the bottom (the tabs)
+    // and only the typing bar and sheets lift above it.
+    if (w !== baseW) {{ baseW = w; baseH = cur; }} else if (cur > baseH) baseH = cur;
+    var kb = baseH - cur; if (kb < 120) kb = 0;
+    var h = baseH, sc = Math.min(w / 390, h / 640);
+    root.style.left = '50%'; root.style.top = '0'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
+    root.style.transformOrigin = '50% 0';
+    root.style.setProperty('--kb', (kb / sc) + 'px');
+    // a field outside the typing bar and the sheets (sign-in screens) that the keyboard would cover: slide the page up
+    var prev = shift; shift = 0;
+    var el = document.activeElement;
+    if (kb && el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !el.closest('[data-kbfix]')) {{
+      var r = el.getBoundingClientRect(); var need = r.bottom + prev + 16 - cur; if (need > 0) shift = need;
+    }}
+    root.style.transform = 'translate(-50%,0) translate(0,' + (-shift) + 'px) scale(' + sc + ')';
   }}
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () {{ fit(); }});
+  document.addEventListener('focusin', function () {{ setTimeout(fit, 80); setTimeout(fit, 350); }});
+  document.addEventListener('focusout', function () {{ setTimeout(fit, 80); }});
   window.addEventListener('resize', function () {{
     fit();
     if (wantDesk() !== desk) {{ clearTimeout(rz); rz = setTimeout(function () {{ location.reload(); }}, 300); }}
