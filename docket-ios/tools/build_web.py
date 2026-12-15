@@ -95,15 +95,23 @@ input,textarea{{-webkit-user-select:text;user-select:text}}
 (function () {{
   var root = document.getElementById('root'), lastBg = '', lastScheme = '';
   var HAS_DESK = !!document.getElementById('tpl-d');
-  function wantDesk() {{ return HAS_DESK && window.innerWidth >= 900 && window.innerHeight >= 520; }}
+  var coarse = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  // Phone layout only for a phone-shaped (tall and narrow) window; everything else gets the adaptive desktop layout.
+  function wantDesk() {{
+    if (!HAS_DESK) return false;
+    var w = window.innerWidth, h = window.innerHeight;
+    if (coarse) return w >= 900 && h >= 520;
+    return w >= 560 && w / h > 0.6;
+  }}
   var desk = wantDesk(), rz = 0;
   function fit() {{
     var w = window.innerWidth, h = window.innerHeight;
     if (desk) {{
       root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none';
     }} else {{
-      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = '844px';
-      root.style.transform = 'translate(-50%,-50%) scale(' + Math.min(w / 390, h / 844) + ')';
+      var sc = Math.min(w / 390, h / 640);
+      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
+      root.style.transform = 'translate(-50%,-50%) scale(' + sc + ')';
     }}
   }}
   window.addEventListener('resize', function () {{

@@ -21,6 +21,9 @@ body{margin:0}
 .dk input:focus-visible,.dk textarea:focus-visible{outline:none}
 .dk div:has(> input:focus-visible),.dk div:has(> textarea:focus-visible){outline:2px solid #ee6a2c;outline-offset:2px}
 .sgm>button{position:relative;z-index:1}
+.dk{--sbw:264px;--sbi:232px;--pad:48px;--cols:2}
+@media (max-width:1000px){.dk{--sbw:104px;--sbi:72px;--pad:28px}.dside{padding:16px 8px 8px!important}.dside .lbl{display:none!important}.dside button{justify-content:center!important;padding:0!important}.dside>div:first-child{display:none!important}}
+@media (max-width:760px){.dk{--cols:1;--pad:20px}}
 .scroll{overflow-y:auto;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .dot{font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;font-weight:400;letter-spacing:-.04em}
@@ -51,7 +54,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <body>
 <div id="stage"><div id="root"></div></div>
 <template id="tpl">
-<div class="dk" style="{{themeVars}}position:relative;width:390px;height:844px;overflow:hidden;background:linear-gradient(118deg,var(--paper) 0%,var(--bg2) 34%,var(--bg3) 52%,var(--bg4) 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.35">
+<div class="dk" style="{{themeVars}}position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(118deg,var(--paper) 0%,var(--bg2) 34%,var(--bg3) 52%,var(--bg4) 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.35">
 
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
 <div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .5s both">
@@ -648,7 +651,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <div class="dk" style="{{themeVars}}position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(118deg,var(--paper) 0%,var(--bg2) 34%,var(--bg3) 52%,var(--bg4) 100%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display',Inter,system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.35">
 
 <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
-<div style="position:absolute;top:0;bottom:0;left:50%;width:460px;margin-left:-230px;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .5s both">
+<div style="position:absolute;top:0;bottom:0;left:0;right:0;width:460px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .5s both">
   <div style="text-align:center;font-size:18px;font-weight:600">Docket</div>
   <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center">
     <pre aria-hidden="true" style="margin:0;font:9px/9px ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;color:var(--ink);white-space:pre;-webkit-mask-image:radial-gradient(closest-side,var(--paper) 62%,transparent);mask-image:radial-gradient(closest-side,var(--paper) 62%,transparent)">{{welcomeArt}}</pre>
@@ -676,7 +679,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{isTeam}}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;bottom:0;left:50%;width:460px;margin-left:-230px;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .4s both">
+<div style="position:absolute;top:0;bottom:0;left:0;right:0;width:460px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .4s both">
   <div style="display:flex;align-items:center;height:44px">
     <button class="press" aria-label="Back" onClick="{{teamBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
@@ -697,7 +700,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{isWho}}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;bottom:0;left:50%;width:460px;margin-left:-230px;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .4s both">
+<div style="position:absolute;top:0;bottom:0;left:0;right:0;width:460px;max-width:calc(100% - 32px);margin:0 auto;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .4s both">
   <div style="display:flex;align-items:center;height:44px">
     <button class="press" aria-label="Back" onClick="{{whoBack}}" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div style="flex:1;text-align:center;font-size:18px;font-weight:600;margin-right:44px">Docket</div>
@@ -722,7 +725,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <sc-if value="{{isApp}}" hint-placeholder-val="{{ false }}">
 
 <sc-if value="{{tabFixes}}" hint-placeholder-val="{{ true }}">
-<div class="scroll" style="position:absolute;top:0;bottom:0;left:264px;right:0;padding:40px 48px 48px;animation:fade .35s both">
+<div class="scroll" style="position:absolute;top:0;bottom:0;left:var(--sbw);right:0;padding:40px var(--pad) 48px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
     <h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.01em">Fixes</h1>
   </div>
@@ -740,7 +743,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <button class="press" onClick="{{setFxMine}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{fxMineS}}">{{fxMineL}}</button>
     <button class="press" onClick="{{setFxDone}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{fxDoneS}}">{{fxDoneL}}</button>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start">
+  <div style="display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px;align-items:start">
     <sc-for list="{{fixCards}}" as="c" hint-placeholder-count="3">
       <div class="card" style="border-radius:{{c.radius}};transition:border-radius .38s cubic-bezier(.32,.72,0,1);animation:up .5s both;{{c.delay}}">
         <div style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;min-height:64px">
@@ -776,7 +779,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{tabFeatures}}" hint-placeholder-val="{{ false }}">
-<div class="scroll" style="position:absolute;top:0;bottom:0;left:264px;right:0;padding:40px 48px 48px;animation:fade .35s both">
+<div class="scroll" style="position:absolute;top:0;bottom:0;left:var(--sbw);right:0;padding:40px var(--pad) 48px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:12px">
     <h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.01em">Features</h1>
   </div>
@@ -794,7 +797,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <button class="press" onClick="{{setFtBuild}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{ftBuildS}}">{{ftBuildL}}</button>
     <button class="press" onClick="{{setFtDecl}}" style="flex:1;height:44px;border-radius:999px;font-size:14px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{ftDeclS}}">{{ftDeclL}}</button>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start">
+  <div style="display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px;align-items:start">
     <sc-for list="{{featCards}}" as="f" hint-placeholder-count="3">
       <div class="card" style="border-radius:{{f.radius}};transition:border-radius .38s cubic-bezier(.32,.72,0,1);animation:up .5s both;{{f.delay}}">
         <div style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;min-height:64px">
@@ -839,7 +842,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{tabFind}}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;top:0;bottom:0;left:264px;right:0;padding:40px 48px 0;display:flex;flex-direction:column;animation:fade .35s both">
+<div style="position:absolute;top:0;bottom:0;left:var(--sbw);right:0;padding:40px var(--pad) 0;display:flex;flex-direction:column;overflow-y:auto;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
     <h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.01em">Find</h1>
   </div>
@@ -903,7 +906,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </sc-if>
 
 <sc-if value="{{tabChat}}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;left:264px;right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:40px 48px 24px;animation:fade .35s both">
+<div style="position:absolute;left:var(--sbw);right:0;top:0;bottom:0;display:flex;flex-direction:column;padding:40px var(--pad) 24px;animation:fade .35s both">
   <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
     <div style="display:flex;align-items:center;gap:12px"><h1 style="margin:0;font-size:32px;font-weight:600;letter-spacing:-.01em">Chat</h1><sc-if value="{{hasPins}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="Pinned messages" onClick="{{pinsOpen}}" style="height:36px;padding:0 12px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2);background:rgb(255 255 255/calc(.45*var(--hik)));border:1px solid rgb(var(--ln)/calc(.12*var(--lnk)))"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex:none"><path d="M14 3l7 7-2 1-3 3 1 5-2 1-4-4-5 5-1-1 5-5-4-4 1-2 5 1 3-3z"/></svg>{{pinCount}}</button></sc-if></div>
   </div>
@@ -1009,26 +1012,26 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <button class="press" onClick="{{menuClose}}" style="width:100%;height:50px;margin-top:4px;border-radius:14px;font-size:16px;font-weight:600;color:var(--mute);background:rgb(var(--ln)/calc(.08*var(--lnk)))">Cancel</button>
 </div></div></sc-if>
 <sc-if value="{{dragOn}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:rgb(var(--scrim-rgb)/.5);pointer-events:none"><div style="padding:28px 38px;border-radius:28px;border:2px dashed #fff;color:#fff;font-size:20px;font-weight:700;text-align:center">Drop to attach<span style="display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:6px">{{dragWhere}}</span></div></div></sc-if>
-<aside aria-label="Docket" style="position:absolute;left:16px;top:16px;bottom:16px;width:232px;z-index:40;display:flex;flex-direction:column;gap:8px;padding:20px 12px 12px;border-radius:28px;background:rgb(var(--glass-rgb)/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hik))),0 12px 30px rgb(var(--sh)/calc(.23*var(--shk)))" class="glass">
-  <div style="display:flex;align-items:center;gap:8px;padding:0 8px 12px"><span style="font-size:22px;font-weight:600;letter-spacing:-.01em">Docket</span></div>
-  <button class="press" aria-label="Add a fix or suggest a feature" onClick="{{openAdd}}" style="width:100%;height:48px;border-radius:16px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New item</button>
+<aside aria-label="Docket" style="position:absolute;left:16px;top:16px;bottom:16px;width:var(--sbi);z-index:40;display:flex;flex-direction:column;gap:8px;padding:20px 12px 12px;border-radius:28px;background:rgb(var(--glass-rgb)/.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));box-shadow:inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hik))),0 12px 30px rgb(var(--sh)/calc(.23*var(--shk)))" class="glass dside">
+  <div style="display:flex;align-items:center;gap:8px;padding:0 8px 12px"><span class="lbl" style="font-size:22px;font-weight:600;letter-spacing:-.01em">Docket</span></div>
+  <button class="press" aria-label="Add a fix or suggest a feature" onClick="{{openAdd}}" style="width:100%;height:48px;border-radius:16px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">New item</span></button>
   <nav aria-label="Main" class="sgm" style="position:relative;display:flex;flex-direction:column;gap:4px">
     <span aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:48px;border-radius:16px;background:rgb(255 255 255/calc(.56*var(--hik)));box-shadow:0 1px 3px rgb(var(--sh)/calc(.14*var(--shk))),inset 0 1px 0 rgb(255 255 255/calc(.9*var(--hik)));transform:translateY(calc({{navPos}} * 52px));transition:transform .42s cubic-bezier(.32,.72,0,1);pointer-events:none"></span>
-    <button class="press" onClick="{{goFixes}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFixes}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"/><path d="M12 9v9M5 11h4M15 11h4M6 6l3 2M18 6l-3 2M6 18l3-2M18 18l-3-2"/></svg>Fixes</button>
-    <button class="press" onClick="{{goFeatures}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFeatures}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg>Features</button>
-    <button class="press" onClick="{{goFind}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFind}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="3"/><path d="M8 4h9a3 3 0 0 1 3 3v9"/></svg>Find</button>
-    <button class="press" onClick="{{goChat}}" style="position:relative;width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navChat}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>Chat
+    <button class="press" onClick="{{goFixes}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFixes}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"/><path d="M12 9v9M5 11h4M15 11h4M6 6l3 2M18 6l-3 2M6 18l3-2M18 18l-3-2"/></svg><span class="lbl">Fixes</span></button>
+    <button class="press" onClick="{{goFeatures}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFeatures}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/></svg><span class="lbl">Features</span></button>
+    <button class="press" onClick="{{goFind}}" style="width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navFind}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="3"/><path d="M8 4h9a3 3 0 0 1 3 3v9"/></svg><span class="lbl">Find</span></button>
+    <button class="press" onClick="{{goChat}}" style="position:relative;width:100%;height:48px;padding:0 16px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;transition:background-color .25s,border-color .25s,color .25s,opacity .25s;{{navChat}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg><span class="lbl">Chat</span>
       <sc-if value="{{hasUnread}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:14px;min-width:20px;height:20px;padding:0 8px;border-radius:10px;background:#ee6a2c;color:#2a2522;font-size:12px;font-weight:600;display:grid;place-items:center;animation:pop .35s both">{{unreadN}}</span></sc-if>
     </button>
   </nav>
   <div style="flex:1"></div>
-  <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:100%;height:60px;padding:0 12px;border-radius:18px;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));background:rgb(255 255 255/calc(.35*var(--hik)))"><span style="width:36px;height:36px;flex:none;border-radius:50%;background:{{meBg}};display:grid;place-items:center"><span style="font-size:18px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></span><span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{pfName}}</span><span style="font-size:12px;color:var(--mute)">Profile and appearance</span></span></button>
+  <button class="press" aria-label="Open your profile" onClick="{{openProfile}}" style="width:100%;height:60px;padding:0 12px;border-radius:18px;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid rgb(var(--ln)/calc(.13*var(--lnk)));background:rgb(255 255 255/calc(.35*var(--hik)))"><span style="width:36px;height:36px;flex:none;border-radius:50%;background:{{meBg}};display:grid;place-items:center"><span style="font-size:18px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{meLetter}}</span></span><span class="lbl" style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{pfName}}</span><span style="font-size:12px;color:var(--mute)">Profile and appearance</span></span></button>
 </aside>
 
 <sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;z-index:60">
   <button aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;inset:0;width:100%;height:100%;background:rgb(var(--scrim-rgb)/.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:{{scrimOp}};transition:{{scrimTr}};animation:fade .25s backwards"></button>
-  <div class="scroll" style="position:absolute;left:50%;top:50%;width:540px;max-height:88%;margin-left:-270px;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards">
+  <div class="scroll" style="position:absolute;left:12px;right:12px;top:50%;width:540px;max-width:calc(100% - 24px);max-height:88%;margin:0 auto;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards">
     <div style="position:relative;height:36px;margin-bottom:4px"><button class="press" aria-label="Close" onClick="{{closeSheet}}" style="position:absolute;right:-8px;top:-6px;width:44px;height:44px;border-radius:22px;background:rgb(var(--ln)/calc(.08*var(--lnk)));display:grid;place-items:center;color:var(--ink)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
     <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{ false }}">
@@ -1214,7 +1217,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </div>
 </sc-if>
 
-<sc-if value="{{netOff}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:calc(50% + 132px);bottom:28px;transform:translateX(-50%);z-index:70;max-width:340px;padding:10px 18px;border-radius:999px;background:rgb(var(--ink-rgb)/.92);color:var(--paper);font-size:13px;font-weight:600;text-align:center;pointer-events:none">{{netMsg}}</div></sc-if>
+<sc-if value="{{netOff}}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute;left:calc(50% + var(--sbw)/2);bottom:28px;transform:translateX(-50%);z-index:70;max-width:340px;padding:10px 18px;border-radius:999px;background:rgb(var(--ink-rgb)/.92);color:var(--paper);font-size:13px;font-weight:600;text-align:center;pointer-events:none">{{netMsg}}</div></sc-if>
 <sc-if value="{{lbOn}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-modal="true" aria-label="Picture viewer" style="position:absolute;inset:0;z-index:90;background:rgba(8,6,5,.92);display:flex;align-items:center;justify-content:center;animation:fade .2s both">
   <button aria-label="Close" onClick="{{lbClose}}" style="position:absolute;inset:0;width:100%;height:100%"></button>
@@ -4137,15 +4140,23 @@ return Component;
 (function () {
   var root = document.getElementById('root'), lastBg = '', lastScheme = '';
   var HAS_DESK = !!document.getElementById('tpl-d');
-  function wantDesk() { return HAS_DESK && window.innerWidth >= 900 && window.innerHeight >= 520; }
+  var coarse = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  // Phone layout only for a phone-shaped (tall and narrow) window; everything else gets the adaptive desktop layout.
+  function wantDesk() {
+    if (!HAS_DESK) return false;
+    var w = window.innerWidth, h = window.innerHeight;
+    if (coarse) return w >= 900 && h >= 520;
+    return w >= 560 && w / h > 0.6;
+  }
   var desk = wantDesk(), rz = 0;
   function fit() {
     var w = window.innerWidth, h = window.innerHeight;
     if (desk) {
       root.style.left = '0'; root.style.top = '0'; root.style.width = '100%'; root.style.height = '100%'; root.style.transform = 'none';
     } else {
-      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = '844px';
-      root.style.transform = 'translate(-50%,-50%) scale(' + Math.min(w / 390, h / 844) + ')';
+      var sc = Math.min(w / 390, h / 640);
+      root.style.left = '50%'; root.style.top = '50%'; root.style.width = '390px'; root.style.height = (h / sc) + 'px';
+      root.style.transform = 'translate(-50%,-50%) scale(' + sc + ')';
     }
   }
   window.addEventListener('resize', function () {

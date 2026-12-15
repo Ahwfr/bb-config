@@ -123,7 +123,7 @@ function load() {
 
 function create() {
   win = new BrowserWindow({
-    width: 1280, height: 820, minWidth: 900, minHeight: 560,
+    width: 1280, height: 820, minWidth: 340, minHeight: 480,
     title: 'Docket', backgroundColor: '#1b1816', autoHideMenuBar: true, show: false,
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false },

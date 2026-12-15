@@ -8,7 +8,6 @@ def rep(a,b,n=1):
     s=s.replace(a,b)
 
 # 1 root size + title
-rep('width:390px;height:844px','width:100%;height:100%')
 # 2 welcome column
 rep('<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .5s both">',
     '<div style="position:absolute;top:0;bottom:0;left:50%;width:460px;margin-left:-230px;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .5s both">')
@@ -71,7 +70,7 @@ s=s[:a]+side_html+s[b:]
 
 # 5 sheets -> modals
 rep('position:absolute;left:0;right:0;bottom:0;max-height:90%;transform:{{sheetTf}};transition:{{sheetTr}};border-radius:32px 32px 0 0;background:var(--surf);border-top:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 -20px 60px rgb(var(--sh)/calc(.27*var(--shk)));padding:12px 20px 32px;animation:sheet .4s cubic-bezier(.2,.8,.2,1) backwards',
-    'position:absolute;left:50%;top:50%;width:540px;max-height:88%;margin-left:-270px;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards')
+    'position:absolute;left:12px;right:12px;top:50%;width:540px;max-width:calc(100% - 24px);max-height:88%;margin:0 auto;transform:{{modalTf}};opacity:{{modalOp}};transition:{{modalTr}};border-radius:32px;background:var(--surf);border:1px solid rgb(var(--ln)/calc(.16*var(--lnk)));box-shadow:0 30px 80px rgb(var(--sh)/calc(.35*var(--shk)));padding:16px 28px 28px;animation:modal .3s cubic-bezier(.2,.8,.2,1) backwards')
 s,n=re.subn(r'<div data-grab="1".*?</div></div>','',s,count=1,flags=re.S); assert n==1
 rep('@keyframes sheet{','@keyframes modal{from{opacity:0;transform:translateY(-46%) scale(.96)}to{opacity:1;transform:translateY(-50%) scale(1)}}\n@keyframes sheet{')
 # toast: centre over the content column
@@ -99,5 +98,22 @@ rep("    this.timers.forEach(clearTimeout);\n","    this.timers.forEach(clearTim
 rep('<div style="position:absolute;inset:0;padding:64px 20px 28px;display:flex;flex-direction:column;animation:fade .4s both">',
     '<div style="position:absolute;top:0;bottom:0;left:50%;width:460px;margin-left:-230px;padding:56px 0 28px;display:flex;flex-direction:column;animation:fade .4s both">',2)
 rep('position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:70','position:absolute;left:calc(50% + 132px);bottom:28px;transform:translateX(-50%);z-index:70')
+
+# 8 adaptive: sizes come from variables that change with the window width
+s=s.replace('left:50%;width:460px;margin-left:-230px','left:0;right:0;width:460px;max-width:calc(100% - 32px);margin:0 auto')
+s=s.replace('left:264px','left:var(--sbw)')
+s=s.replace('padding:40px 48px','padding:40px var(--pad)')
+s=s.replace('width:232px;z-index:40','width:var(--sbi);z-index:40')
+s=s.replace('grid-template-columns:repeat(2,minmax(0,1fr))','grid-template-columns:repeat(var(--cols),minmax(0,1fr))')
+s=s.replace('left:calc(50% + 132px)','left:calc(50% + var(--sbw)/2)')
+s=s.replace('class="glass">\n  <div style="display:flex;align-items:center;gap:8px;padding:0 8px 12px"><span style="font-size:22px','class="glass dside">\n  <div style="display:flex;align-items:center;gap:8px;padding:0 8px 12px"><span class="lbl" style="font-size:22px')
+for w in ('Fixes','Features','Find','Chat'): s=s.replace('</svg>'+w, '</svg><span class="lbl">'+w+'</span>',1)
+s=s.replace('</svg>New item</button>','</svg><span class="lbl">New item</span></button>')
+s=s.replace('<span style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600;white-space:nowrap','<span class="lbl" style="display:flex;flex-direction:column;min-width:0"><span style="font-size:14px;font-weight:600;white-space:nowrap')
+s=s.replace('position:absolute;top:0;bottom:0;left:var(--sbw);right:0;padding:40px var(--pad) 0;display:flex;flex-direction:column;','position:absolute;top:0;bottom:0;left:var(--sbw);right:0;padding:40px var(--pad) 0;display:flex;flex-direction:column;overflow-y:auto;')
+assert s.count('class="glass dside"')==1 and s.count('class="lbl"')>=5 and s.count('var(--sbw)')>=5, (s.count('class="glass dside"'), s.count('class="lbl"'), s.count('var(--sbw)'))
+css = '.dk{--sbw:264px;--sbi:232px;--pad:48px;--cols:2}\n@media (max-width:1000px){.dk{--sbw:104px;--sbi:72px;--pad:28px}.dside{padding:16px 8px 8px!important}.dside .lbl{display:none!important}.dside button{justify-content:center!important;padding:0!important}.dside>div:first-child{display:none!important}}\n@media (max-width:760px){.dk{--cols:1;--pad:20px}}\n'
+s=s.replace('.scroll{overflow-y:auto;scrollbar-width:none}', css+'.scroll{overflow-y:auto;scrollbar-width:none}',1)
+assert '--sbw:264px' in s
 open('/tmp/cm/ios/docket-ios/web/Desktop.dc.html','w').write(s)
 print('ok',len(s))
