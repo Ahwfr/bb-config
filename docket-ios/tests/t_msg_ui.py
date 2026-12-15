@@ -56,6 +56,30 @@ with sync_playwright() as pw:
     A.get_by_role('button',name='Tap again to delete').click(); A.wait_for_timeout(800)
     ok('second tap deletes', A.get_by_text('first message',exact=True).count()==0)
     ok('reply quote now says deleted', 'was deleted' in A.inner_text('body'))
+    # ---- pin
+    hold('answering that'); A.get_by_role('button',name='Pin message').click(); A.wait_for_timeout(500)
+    ok('pinned shows a Pinned label', A.get_by_text('Pinned',exact=True).count()>=1)
+    ok('header shows the pin count button', A.get_by_role('button',name='Pinned messages').count()==1)
+    A.get_by_role('button',name='Pinned messages').click(); A.wait_for_timeout(400)
+    ok('pin panel lists the message', A.get_by_role('dialog',name='Pinned messages').count()==1 and 'answering that' in A.get_by_role('dialog',name='Pinned messages').inner_text())
+    A.screenshot(path=f'v_pins_{tag}.png')
+    A.get_by_role('button',name='Go to this pinned message').click(); A.wait_for_timeout(900)
+    ok('panel closes when you pick a pin', A.get_by_role('dialog',name='Pinned messages').count()==0)
+    hold('answering that'); ok('menu now offers Unpin', A.get_by_role('button',name='Unpin message').count()==1)
+    A.get_by_role('button',name='Unpin message').click(); A.wait_for_timeout(500)
+    ok('unpinned: label and button gone', A.get_by_text('Pinned',exact=True).count()==0 and A.get_by_role('button',name='Pinned messages').count()==0)
+    # ---- click a reply to jump to the message it answers
+    for i in range(22): say('filler '+str(i))
+    A.locator('[id^=cm]').filter(has_text='second message fixed').first.scroll_into_view_if_needed(); A.wait_for_timeout(300)
+    hold('second message fixed'); A.get_by_role('button',name='Reply',exact=True).click(); A.wait_for_timeout(300)
+    A.fill('#msg','replying far down'); A.get_by_role('button',name='Send',exact=True).click(); A.wait_for_timeout(900)
+    A.evaluate("()=>document.querySelectorAll('.scroll').forEach(e=>{e.scrollTop=0})"); A.wait_for_timeout(500)
+    vh=VIEW[1]
+    def inview(txt):
+        bb=A.locator('[id^=cm]').filter(has_text=txt).first.bounding_box(); return bb and bb['y']>=0 and bb['y']+bb['height']<=vh
+    ok('the old message is off screen first', not inview('second message fixed'))
+    A.get_by_role('button',name='Go to the message you replied to').last.click(); A.wait_for_timeout(1200)
+    ok('clicking the reply scrolls to the original', inview('second message fixed'))
     # right click on desktop
     if VIEW[0]>800:
         A.locator('[id^=cm]').filter(has_text='answering that').first.click(button='right',position={'x':120,'y':10}); A.wait_for_timeout(300)

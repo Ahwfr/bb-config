@@ -129,7 +129,16 @@ export function applyOp(st, uid, op, now) {
       if (!m.sys && (typeof m.re === 'number' || (typeof m.re === 'string' && m.re.length <= 40))) entry.re = m.re; // a reply to that message
       if (media.length) entry.media = media;
       st.chat.push(entry);
-      if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(st.chat.length - MAX_CHAT);
+      // Old messages fall off the end, but pinned ones stay.
+      while (st.chat.length > MAX_CHAT) { const k = st.chat.findIndex((x) => !x.pinned); if (k < 0) break; st.chat.splice(k, 1); }
+      return true;
+    }
+    case 'chatpin': {
+      // Any member can pin or unpin a message (up to 50 pins).
+      const m = st.chat.find((x) => x.id === op.id); if (!m || m.from === 'sys') return false;
+      const on = !!op.on; if (!!m.pinned === on) return false;
+      if (on) { if (st.chat.filter((x) => x.pinned).length >= 50) return false; m.pinned = true; m.pinBy = uid; m.pinTs = now; }
+      else { delete m.pinned; delete m.pinBy; delete m.pinTs; }
       return true;
     }
     case 'chatedit': {

@@ -45,7 +45,7 @@ got when it joined; the code alone lets someone join as a new member, so share i
 
 Uploads (any type, up to 50 MB each) are kept in an R2 bucket named `docket-media` (the deploy script creates it; R2 gives 10 GB free).
 A team may store `MEDIA_CAP_MB` (9000 in `wrangler.toml`). When it is full the oldest files are deleted first, except files a member
-marked important with the pin; the cards of deleted files say "Removed to free space". Pictures and videos open in the app; everything
+marked important with the pin. Messages and posts are never deleted for space: only the file goes, and its card says "Removed to free space". Pictures and videos open in the app; everything
 else downloads (the server always sends it as an attachment, never as a page).
 
 ## Limits that keep it free

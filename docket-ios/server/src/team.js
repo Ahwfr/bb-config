@@ -188,7 +188,8 @@ export class Team extends DurableObject {
     if (!charge) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
     if (!charge.ok) return json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429);
     const q = this.sql();
-    // Storage full: the oldest files go first, except the ones marked important.
+    // Storage full: the oldest files go first, except the ones marked important. Messages and posts always stay;
+    // their file cards just say the file was removed.
     let used = this.usedBytes(); const freed = [];
     while (used + len > cap) {
       const old = q.exec('SELECT id, size FROM files WHERE keep = 0 ORDER BY ts ASC, id ASC LIMIT 1').toArray()[0];
