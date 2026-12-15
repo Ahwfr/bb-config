@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     swipe(b1,70)
     st=P.evaluate("()=>{const r=document.querySelector('[data-row]:has([data-bub]:not([style*=\"background:var(--ink)\"]))');const i=document.querySelectorAll('.swi.on').length;return {i}}")
     ok('indicator turns on past the reply distance', P.locator('.swi.on').count()==1)
-    ok('row moved left', P.evaluate("()=>[...document.querySelectorAll('[data-row]')].some(r=>/translateX\\(-/.test(r.style.transform))"))
+    ok('row moved left', P.evaluate("()=>[...document.querySelectorAll('[data-row]')].some(r=>/translate(3d|X)\\(-/.test(r.style.transform))"))
     P.screenshot(path='sw_reply.png')
     P.mouse.up(); P.wait_for_timeout(500)
     ok('reply chip shown after swipe', 'hello from bob' in P.inner_text('body') and P.locator('text=Replying').count()+P.locator('[aria-label*="eply"]').count()>0)

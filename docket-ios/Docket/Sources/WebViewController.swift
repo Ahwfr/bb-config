@@ -6,6 +6,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var webView: WKWebView!
     /// "dark" or "light": what the page is currently showing, reported by the page itself.
     private var pageScheme: String?
+    /// How far the keyboard covers the bottom of the screen. The web view is made that much shorter, so iOS has nothing to pan or scroll and the page resizes like it does on Android.
+    private var kbOverlap: CGFloat = 0
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
         switch pageScheme {
@@ -27,7 +29,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         config.allowsInlineMediaPlayback = true
 
         let web = WKWebView(frame: view.bounds, configuration: config)
-        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        web.autoresizingMask = []
         web.navigationDelegate = self
         web.uiDelegate = self
         web.isOpaque = false
@@ -50,6 +52,29 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         NotificationCenter.default.addObserver(
             self, selector: #selector(keyboardHidden),
             name: UIResponder.keyboardDidHideNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardWillChange(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        applyWebFrame()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        applyWebFrame()
+    }
+
+    private func applyWebFrame() {
+        guard let web = webView else { return }
+        let f = CGRect(x: 0, y: 0, width: view.bounds.width, height: max(0, view.bounds.height - kbOverlap))
+        if web.frame != f { web.frame = f }
+    }
+
+    @objc private func keyboardWillChange(_ n: Notification) {
+        guard let end = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        let local = view.convert(end, from: nil)
+        let overlap = max(0, view.bounds.maxY - local.minY)
+        kbOverlap = overlap < 80 ? 0 : overlap
+        applyWebFrame()
     }
 
     private func loadPage() {

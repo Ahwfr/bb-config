@@ -30,11 +30,13 @@ body{margin:0}
 .pill{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 12px;border-radius:999px;border:1px solid rgb(var(--ln)/calc(.14*var(--lnk)));background:rgb(255 255 255/calc(.5*var(--hik)));color:var(--ink2);font:500 12px ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes mpop{0%{transform:scale(.965)}55%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes mpop{0%{transform:scale(.955)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes mrise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes sbump{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
-[data-bub]{touch-action:pan-y;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}
-.mpress{transform:scale(.965);filter:brightness(.93)}
+[data-kbfix]{transition:bottom .24s cubic-bezier(.2,.8,.2,1),max-height .24s cubic-bezier(.2,.8,.2,1)}
+[data-bub]{touch-action:pan-y;transition:transform .22s cubic-bezier(.2,.8,.2,1),outline-color .2s ease}
+.mpress{transform:scale(.955);transition:transform .36s cubic-bezier(.25,.1,.25,1)}
+[data-row]{will-change:transform}
 .mpop{animation:mpop .3s cubic-bezier(.2,.8,.2,1)}
 .swi.on{background:var(--acc)!important;color:#fff!important}
 .swi.edit .swr{display:none!important}
@@ -1020,9 +1022,10 @@ class Component extends DCLogic {
   // ---- app updates (the phone apps; the website and the PC apps always load the newest page) ----
   updPlat() {
     if (window.DocketAndroid && window.DocketAndroid.install) return 'android';
+    if (window.DocketDesktop && window.DocketDesktop.canUpdate) return window.DocketDesktop.platform === 'win32' ? 'win' : 'linux';
     const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openurl; return wk ? 'ios' : '';
   }
-  updCur() { try { if (this.updPlat() === 'android') return Number(window.DocketAndroid.appVersion()) || 0; } catch (e) {} return Number(window.DOCKET_BUILD) || 0; }
+  updCur() { try { if (this.updPlat() === 'android') return Number(window.DocketAndroid.appVersion()) || 0; if (window.DocketDesktop && window.DocketDesktop.build) return Number(window.DocketDesktop.build) || 0; } catch (e) {} return Number(window.DOCKET_BUILD) || 0; }
   setUpd(patch) { this.upd({ upd: Object.assign({}, this.S.upd, patch) }); }
   async updCheck(quiet) {
     const plat = this.updPlat(); if (!plat) return;
@@ -1031,7 +1034,7 @@ class Component extends DCLogic {
       const r = await fetch('https://api.github.com/repos/Ahwfr/bb-config/releases?per_page=40', { headers: { accept: 'application/vnd.github+json' } });
       if (!r.ok) throw new Error('bad answer');
       const list = await r.json();
-      const re = plat === 'android' ? /^docket-android-build-(\d+)$/ : /^docket-ios-build-(\d+)$/; const want = plat === 'android' ? 'Docket.apk' : 'Docket.ipa';
+      const re = { android: /^docket-android-build-(\d+)$/, ios: /^docket-ios-build-(\d+)$/, win: /^docket-desktop-build-(\d+)$/, linux: /^docket-desktop-build-(\d+)$/ }[plat]; const want = { android: 'Docket.apk', ios: 'Docket.ipa', win: 'Docket.exe', linux: 'Docket-x86_64.AppImage' }[plat];
       let best = null;
       list.forEach((x) => {
         const m = re.exec(x.tag_name || ''); if (!m || x.draft || x.prerelease) return;
@@ -1063,6 +1066,9 @@ class Component extends DCLogic {
       if (plat === 'android') {
         this.setUpd({ state: 'downloading', pct: 0, msg: '' });
         try { window.DocketAndroid.install(u.url, u.size, String(u.digest || '').replace(/^sha256:/, '')); } catch (e) { this.setUpd({ state: 'available', msg: 'Could not start the update.' }); }
+      } else if (plat === 'win' || plat === 'linux') {
+        this.setUpd({ state: 'downloading', pct: 0, msg: '' });
+        try { window.DocketDesktop.update(u.url, u.size, String(u.digest || '').replace(/^sha256:/, '')); } catch (e) { this.setUpd({ state: 'available', msg: 'Could not start the update.' }); }
       } else if (plat === 'ios') { try { window.webkit.messageHandlers.openurl.postMessage(u.url); } catch (e) {} }
     } else if (u.state !== 'checking' && u.state !== 'downloading' && u.state !== 'installing') this.updCheck(false);
   }
@@ -1244,24 +1250,27 @@ class Component extends DCLogic {
         g.row.style.transition = 'none'; g.ind = g.row.querySelector('.swi'); if (g.ind) g.ind.style.transition = 'none';
       } else { if (Math.abs(dx) > 8) { clearTimeout(g.t); clearTimeout(g.pt); try { g.bub.classList.remove('mpress'); } catch (x) {} } return; }
     }
-    const TH1 = 56, TH2 = 120, d = Math.max(0, -dx);
-    const vis = Math.min(d <= TH1 ? d : TH1 + (d - TH1) * 0.55, 190);
-    g.d = d; g.row.style.transform = 'translateX(' + (-vis) + 'px)';
+    const TH1 = 56, TH2 = 120, d = Math.max(0, -dx - 12);
+    g.d = d;
     const step = g.canEdit && d >= TH2 ? 2 : d >= TH1 ? 1 : 0;
-    const ind = g.ind;
-    if (ind) {
-      const p = Math.min(1, d / TH1); ind.style.opacity = String(p); ind.style.transform = 'scale(' + (0.4 + 0.6 * p) + ')';
-      if (step !== g.step) {
-        ind.classList.toggle('on', step >= 1); ind.classList.toggle('edit', step === 2);
-        ind.classList.remove('bump'); void ind.offsetWidth; if (step > 0) ind.classList.add('bump');
-      }
+    if (step !== g.step) {
+      g.step = step; const ind = g.ind;
+      if (ind) { ind.classList.toggle('on', step >= 1); ind.classList.toggle('edit', step === 2); ind.classList.remove('bump'); void ind.offsetWidth; if (step > 0) ind.classList.add('bump'); }
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {}
     }
-    if (step !== g.step) { g.step = step; try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} }
+    if (g.raf) return;
+    g.raf = requestAnimationFrame(() => {
+      g.raf = 0; if (g.done) return; const dd = g.d;
+      const vis = dd <= TH1 ? dd : TH1 + 90 * (1 - Math.exp(-(dd - TH1) / 90));
+      g.row.style.transform = 'translate3d(' + (-vis) + 'px,0,0)';
+      if (g.ind) { const p = Math.min(1, dd / TH1); g.ind.style.opacity = String(p); g.ind.style.transform = 'scale(' + (0.4 + 0.6 * p) + ')'; }
+    });
   }
   lpUp(e, cancel) {
     const g = this.lp; if (!g) return; this.lp = null; clearTimeout(g.t); clearTimeout(g.pt);
     try { g.bub.classList.remove('mpress'); } catch (x) {}
     if (!g.lock) return;
+    g.done = true; if (g.raf) { try { cancelAnimationFrame(g.raf); } catch (x) {} g.raf = 0; }
     try { g.bub.releasePointerCapture(g.pid); } catch (x) {}
     const row = g.row, ind = g.ind;
     row.style.transition = 'transform .24s cubic-bezier(.2,.8,.2,1)'; row.style.transform = '';
@@ -1729,7 +1738,7 @@ class Component extends DCLogic {
         hasRef: !!r, refTitle: r ? r.title : '', refOpen: () => { if (Date.now() - (this.heldAt || 0) < 700) return; if (r) this.openSheet('detail', r.id); },
         hasText: !!m.text, edited: !!m.edited, pinned: !!m.pinned, hasMedia: !!(m.media && m.media.length),
         hasQuote: !!q, quoteName: q ? q.name : '', quoteText: q ? q.text : '', quoteBg: q ? q.bg : '', quoteLetter: q ? q.letter : '', quoteGo: () => this.jumpTo(m.re),
-        lpDown: (e) => this.lpDown(e, m.id, m.from === 'me', m.from === 'me' && !!m.text), lpMove: (e) => this.lpMove(e), lpUp: (e) => this.lpUp(e, false), lpCancel: (e) => this.lpUp(e, true), swipeable: m.from !== 'sys', held: s.msgMenu === m.id ? 'outline:2px solid var(--acc);outline-offset:2px;' : '', ctx: (e) => { try { e.preventDefault(); } catch (x) {} this.lpUp(); this.openMsgMenu(m.id); },
+        lpDown: (e) => this.lpDown(e, m.id, m.from === 'me', m.from === 'me' && !!m.text), lpMove: (e) => this.lpMove(e), lpUp: (e) => this.lpUp(e, false), lpCancel: (e) => this.lpUp(e, true), swipeable: m.from !== 'sys', held: 'outline:2px solid ' + (s.msgMenu === m.id ? 'var(--acc)' : 'transparent') + ';outline-offset:2px;', ctx: (e) => { try { e.preventDefault(); } catch (x) {} this.lpUp(); this.openMsgMenu(m.id); },
         mediaSrc: m.media && m.media.length ? this.mediaUrl(m.media[0].id) : '', mediaImg: !!(m.media && m.media[0] && m.media[0].kind === 'image'), mediaVid: !!(m.media && m.media[0] && m.media[0].kind === 'video'),
         mediaLabel: m.media && m.media[0] && m.media[0].kind === 'video' ? 'Play the video' : 'Open the picture',
         tiles: this.mediaVms((m.media || []).slice(0, 1), 'chat'),
@@ -1910,8 +1919,8 @@ class Component extends DCLogic {
       lbOn: !!s.lb, lbSrc: s.lb ? s.lb.list[s.lb.i].src : '', lbImg: !!s.lb && s.lb.list[s.lb.i].kind === 'image', lbVid: !!s.lb && s.lb.list[s.lb.i].kind === 'video',
       updShow: !!this.updPlat(), updDot: s.upd.state === 'available',
       updTitle: { idle: 'Docket build ' + this.updCur(), checking: 'Checking...', none: 'You have the newest version', available: 'Version ' + s.upd.latest + ' is ready', downloading: 'Downloading ' + s.upd.pct + '%', installing: 'Installing...', error: 'Could not check' }[s.upd.state] || '',
-      updSub: s.upd.msg || (s.upd.state === 'available' ? (this.updPlat() === 'android' ? 'Docket closes to install it. Open it again afterwards. ' + this.fmtSize(s.upd.size) : 'Downloads the new file. Install it the same way you installed Docket.') : s.upd.state === 'none' ? 'Build ' + this.updCur() : s.upd.state === 'installing' ? 'Android asks you to confirm.' : 'Updates download from the Docket releases page.'),
-      updCanAct: ['checking', 'downloading', 'installing'].indexOf(s.upd.state) < 0, updBtn: s.upd.state === 'available' ? (this.updPlat() === 'android' ? 'Update' : 'Download') : 'Check', updGo: () => this.updGo(),
+      updSub: s.upd.msg || (s.upd.state === 'available' ? (this.updPlat() === 'android' ? 'Docket closes to install it. Open it again afterwards. ' + this.fmtSize(s.upd.size) : (this.updPlat() === 'win' || this.updPlat() === 'linux') ? 'Docket restarts by itself to install it. ' + this.fmtSize(s.upd.size) : 'Downloads the new file. Install it the same way you installed Docket.') : s.upd.state === 'none' ? 'Build ' + this.updCur() : s.upd.state === 'installing' ? 'Android asks you to confirm.' : 'Updates download from the Docket releases page.'),
+      updCanAct: ['checking', 'downloading', 'installing'].indexOf(s.upd.state) < 0, updBtn: s.upd.state === 'available' ? (this.updPlat() !== 'ios' ? 'Update' : 'Download') : 'Check', updGo: () => this.updGo(),
       lbPin: () => { const e = s.lb && s.lb.list[s.lb.i]; if (e) this.pinMedia(e.id); },
       lbSave: () => { const e = s.lb && s.lb.list[s.lb.i]; if (e) this.download({ id: e.id, name: '' }); },
       lbPinAria: s.lb && this.mediaKeep(s.lb.list[s.lb.i].id) ? 'true' : 'false', lbPinFill: s.lb && this.mediaKeep(s.lb.list[s.lb.i].id) ? 'currentColor' : 'none',

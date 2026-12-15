@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
       - name: Point the app at the server
         run: |
-          echo "{ \"server\": \"$DOCKET_SERVER\" }" > config.json
+          echo "{ \"server\": \"$DOCKET_SERVER\", \"build\": ${{ github.run_number }} }" > config.json
           cat config.json
       - name: Install
         run: npm install --no-audit --no-fund
@@ -80,7 +80,7 @@ jobs:
           node-version: '22'
       - name: Point the app at the server
         run: |
-          echo "{ \"server\": \"$DOCKET_SERVER\" }" > config.json
+          echo "{ \"server\": \"$DOCKET_SERVER\", \"build\": ${{ github.run_number }} }" > config.json
           cat config.json
       - name: Install
         run: npm install --no-audit --no-fund

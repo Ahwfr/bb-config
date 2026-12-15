@@ -1,6 +1,10 @@
 // Docket for Windows and Linux: a window that shows the Docket web app from the team server.
 // The page, the sign-in (a team code) and all data live on the server, so this app never needs updating for new features.
 const { app, BrowserWindow, shell, Menu, Tray, Notification, ipcMain, nativeImage, session, systemPreferences, dialog } = require('electron');
+const https = require('https');
+const crypto = require('crypto');
+const os = require('os');
+const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -10,6 +14,8 @@ if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
 let server = 'https://docket.blocxyalt.workers.dev';
 try { server = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).server || server; } catch (e) {}
 if (process.env.DOCKET_SERVER) server = process.env.DOCKET_SERVER;
+let buildNo = 0;
+try { buildNo = Number(JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).build) || 0; } catch (e) {}
 server = server.replace(/\/+$/, '');
 const host = new URL(server).host;
 
@@ -107,6 +113,54 @@ async function offerShortcuts(force) {
     await dialog.showMessageBox(win && !win.isDestroyed() ? win : undefined, { type: ok ? 'info' : 'warning', buttons: ['OK'], title: 'Docket', message: ok ? 'Done. Docket is on your Desktop and in the Start menu.' : 'Could not make the shortcuts.' });
   }
 }
+
+// ---- updates: the page checks GitHub for a newer Docket.exe / AppImage; this downloads it, checks it, swaps it in and starts it again ----
+// The place the running copy lives: the portable exe, or the AppImage file.
+function selfFile() { return process.platform === 'win32' ? (process.env.PORTABLE_EXECUTABLE_FILE || '') : (process.env.APPIMAGE || ''); }
+ipcMain.on('docket-info', (e) => { e.returnValue = { build: buildNo, platform: process.platform, canUpdate: !!selfFile() && buildNo > 0 }; });
+function tell(o) { try { if (win && !win.isDestroyed()) win.webContents.executeJavaScript('window.__docketUpdate && window.__docketUpdate(' + JSON.stringify(o) + ')').catch(() => {}); } catch (e) {} }
+function fetchTo(url, dest, size, hops, onPct) {
+  return new Promise((resolve, reject) => {
+    if (hops > 5) return reject(new Error('Too many redirects.'));
+    let u; try { u = new URL(url); } catch (e) { return reject(new Error('Bad address.')); }
+    if (u.protocol !== 'https:') return reject(new Error('Not a secure address.'));
+    https.get(u, { headers: { 'user-agent': 'Docket-desktop', accept: 'application/octet-stream' } }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.resume(); return resolve(fetchTo(new URL(res.headers.location, u).toString(), dest, size, hops + 1, onPct)); }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('The download failed (' + res.statusCode + ').')); }
+      const total = Number(res.headers['content-length']) || size || 0; let got = 0, last = -1;
+      const out = fs.createWriteStream(dest); const h = crypto.createHash('sha256');
+      res.on('data', (c) => { got += c.length; h.update(c); if (total) { const p = Math.floor(got * 100 / total); if (p !== last) { last = p; onPct(p); } } });
+      res.pipe(out);
+      out.on('finish', () => resolve(h.digest('hex')));
+      out.on('error', reject); res.on('error', reject);
+    }).on('error', reject);
+  });
+}
+let updating = false;
+ipcMain.on('docket-update', async (e, o) => {
+  if (updating) return; updating = true;
+  try {
+    const target = selfFile();
+    if (!target) throw new Error('This copy cannot update itself.');
+    const url = String((o && o.url) || '');
+    if (!/^https:\/\/github\.com\/Ahwfr\/bb-config\/releases\/download\/docket-desktop-build-\d+\/(Docket\.exe|Docket-x86_64\.AppImage)$/.test(url)) throw new Error('That is not a Docket download.');
+    const next = target + '.new';
+    const sum = await fetchTo(url, next, Number(o.size) || 0, 0, (p) => tell({ state: 'downloading', pct: p }));
+    const want = String((o && o.sha) || '').toLowerCase();
+    if (want && sum !== want) { try { fs.unlinkSync(next); } catch (x) {} throw new Error('The downloaded file did not match. Try again.'); }
+    tell({ state: 'installing' });
+    if (process.platform === 'win32') {
+      const bat = path.join(os.tmpdir(), 'docket-update-' + process.pid + '.cmd');
+      fs.writeFileSync(bat, ['@echo off', 'set n=0', ':r', 'ping 127.0.0.1 -n 3 >nul', 'move /y "' + next + '" "' + target + '" >nul 2>&1', 'if errorlevel 1 (set /a n+=1 & if %n% lss 20 goto r)', 'start "" "' + target + '"', 'del "%~f0"', ''].join('\r\n'));
+      spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } else {
+      const sh = path.join(os.tmpdir(), 'docket-update-' + process.pid + '.sh');
+      fs.writeFileSync(sh, ['#!/bin/sh', 'sleep 2', 'mv -f "' + next + '" "' + target + '" && chmod +x "' + target + '"', 'nohup "' + target + '" >/dev/null 2>&1 &', 'rm -f "$0"', ''].join('\n'), { mode: 0o755 });
+      spawn('/bin/sh', [sh], { detached: true, stdio: 'ignore' }).unref();
+    }
+    quitting = true; setTimeout(() => app.quit(), 400);
+  } catch (err) { updating = false; tell({ state: 'error', msg: String((err && err.message) || 'The update did not install.') }); }
+});
 
 function showOffline() {
   if (!win || win.isDestroyed()) return;
