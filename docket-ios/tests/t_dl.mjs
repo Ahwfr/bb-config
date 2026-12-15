@@ -1,0 +1,11 @@
+const B='http://127.0.0.1:8787'; let fails=0; const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n); if(!c)fails++;};
+const post=(p,b)=>fetch(B+p,{method:'POST',body:JSON.stringify(b)}).then(async r=>({s:r.status,j:await r.json().catch(()=>({}))}));
+const a=await post('/api/team',{name:'Zed'}); const code=a.j.code;
+const png=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=='),c=>c.charCodeAt(0));
+const up=await (await fetch(`${B}/api/media?code=${code}&uid=${a.j.uid}&token=${a.j.token}&type=image%2Fpng&name=pic.png`,{method:'POST',body:png,headers:{'content-type':'image/png'}})).json();
+const view=await fetch(`${B}/api/media/${code}/${up.id}`); await view.arrayBuffer();
+ok('plain view has no attachment header', !view.headers.get('content-disposition'));
+const dl=await fetch(`${B}/api/media/${code}/${up.id}?dl=1`); const buf=new Uint8Array(await dl.arrayBuffer());
+ok('?dl=1 is an attachment with the name', /attachment; filename="pic.png"/.test(dl.headers.get('content-disposition')||''));
+ok('same bytes', buf.length===png.length);
+console.log(fails?fails+' FAILED':'ALL PASSED'); process.exit(fails?1:0);

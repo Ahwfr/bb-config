@@ -386,7 +386,7 @@ export class Team extends DurableObject {
       'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'content-security-policy': "sandbox; default-src 'none'",
     };
     // Pictures and videos open in the page. Everything else (and SVG) is only ever downloaded, never run.
-    if (kind === 'file' || type === 'image/svg+xml') {
+    if (kind === 'file' || type === 'image/svg+xml' || url.searchParams.get('dl') === '1') {
       const fn = name || 'file';
       headers['content-disposition'] = "attachment; filename=\"" + fn.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '_') + "\"; filename*=UTF-8''" + encodeURIComponent(fn);
     }

@@ -136,6 +136,18 @@ input,textarea{{-webkit-user-select:text;user-select:text}}
     if (wantDesk() !== desk) {{ clearTimeout(rz); rz = setTimeout(function () {{ location.reload(); }}, 300); }}
   }});
   fit();
+  // Nothing should drag the page itself (the tabs, the typing bar): only real scroll areas that have something to scroll move.
+  function canScroll(t) {{
+    while (t && t !== document.body) {{
+      if (t.tagName === 'TEXTAREA') return true;
+      if (t.classList && t.classList.contains('scroll') && t.scrollHeight > t.clientHeight + 1) return true;
+      t = t.parentElement;
+    }}
+    return false;
+  }}
+  document.addEventListener('touchmove', function (e) {{ if (e.touches && e.touches.length > 1) return; if (!canScroll(e.target)) e.preventDefault(); }}, {{ passive: false }});
+  window.addEventListener('scroll', function () {{ if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }});
+  if (window.visualViewport) window.visualViewport.addEventListener('scroll', function () {{ window.scrollTo(0, 0); }});
   window.__afterRender = function () {{
     var dk = root.firstElementChild; if (!dk) return;
     var cs = getComputedStyle(dk);

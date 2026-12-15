@@ -55,7 +55,7 @@ const route = (async (request, env) => {
       const parts = p.split('/'); // '', 'api', 'media', code, id
       const code = normCode(parts[3]); const id = String(parts[4] || '');
       if (!validCode(code) || !/^m[a-z0-9]{10,40}$/.test(id)) return new Response('Not found', { status: 404 });
-      const u = new URL('https://team/mediaget'); u.searchParams.set('id', id);
+      const u = new URL('https://team/mediaget'); u.searchParams.set('id', id); if (new URL(request.url).searchParams.get('dl') === '1') u.searchParams.set('dl', '1');
       return teamStub(env, code).fetch(new Request(u, { method: request.method, headers: request.headers }));
     }
     if ((p === '/api/media/start' || p === '/api/media/part' || p === '/api/media/finish' || p === '/api/media/abort') && request.method === 'POST') {
