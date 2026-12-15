@@ -20,6 +20,10 @@ const TYPE_OK = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+_-]{0,100}$/;
 const kindOf = (type) => (/^image\//.test(type) && type !== 'image/svg+xml' ? 'image' : /^video\//.test(type) ? 'video' : /^audio\//.test(type) ? 'audio' : 'file');
 const capBytes = (env) => { const n = Number(env.MEDIA_CAP_MB); return (n > 0 ? n : DEFAULT_CAP_MB) * 1000000; };
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
+// A member can be signed in on several devices at once: tokens[uid] is one token (older data) or a list of up to 10.
+const tokenOk = (tokens, uid, token) => { const t = tokens && tokens[uid]; return !!token && (Array.isArray(t) ? t.includes(token) : t === token); };
+const addToken = (tokens, uid, token) => { const t = tokens[uid]; const l = Array.isArray(t) ? t.slice() : t ? [t] : []; l.push(token); tokens[uid] = l.slice(-10); };
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 
 // One Durable Object per team. It owns the team's data and every connected device.
@@ -66,12 +70,15 @@ export class Team extends DurableObject {
       if (body.as) {
         const m = st.members[body.as];
         if (!m || m.bot) return json({ error: 'No such member.' }, 404);
-        const token = rand(32, ID); tokens[m.id] = token; await this.save();
+        const token = rand(32, ID); addToken(tokens, m.id, token); await this.save();
         return json({ uid: m.id, token });
       }
       if (body.name == null) {
         return json({ members: Object.values(st.members).filter((m) => !m.bot).map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, photo: m.photo })) });
       }
+      // The same name as a member who is already here signs in as that member (a new token; their other devices stay signed in).
+      const again = Object.values(st.members).find((m) => !m.bot && sameName(m.name, String(body.name).slice(0, 18)));
+      if (again) { const token = rand(32, ID); addToken(tokens, again.id, token); await this.save(); return json({ uid: again.id, token, back: true }); }
       const uid = 'u' + rand(9, ID); const token = rand(32, ID);
       addMember(st, uid, body, now); tokens[uid] = token; await this.save();
       this.broadcast();
@@ -79,18 +86,18 @@ export class Team extends DurableObject {
     }
 
     if (path === '/state') {
-      if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
+      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
       return json(publicState(st));
     }
 
     if (path === '/usage') {
-      if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
+      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
       const q = this.sql();
       return json({ used: this.usedBytes(), cap: capBytes(this.env), files: Number(q.exec('SELECT COUNT(*) AS n FROM files').one().n) || 0, kept: Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE keep = 1').one().n) || 0 });
     }
 
     if (path === '/notes' || path === '/pushkey' || path === '/pushsub' || path === '/pushunsub') {
-      if (!tokens[body.uid] || tokens[body.uid] !== body.token) return json({ error: 'unauthorized' }, 401);
+      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
       const uid = body.uid;
       if (path === '/notes') {
         const last = this.data.en || 0;
@@ -182,7 +189,7 @@ export class Team extends DurableObject {
   async admit(url, len) {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return { err: json({ error: 'unauthorized' }, 401) };
+    if (!this.data || !tokenOk(this.data.tokens, uid, token)) return { err: json({ error: 'unauthorized' }, 401) };
     let type = (url.searchParams.get('type') || '').toLowerCase().trim();
     if (!TYPE_OK.test(type)) type = 'application/octet-stream';
     const name = cleanName(url.searchParams.get('name'));
@@ -266,7 +273,7 @@ export class Team extends DurableObject {
   async mediaPart(request, url) {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    if (!this.data || !tokenOk(this.data.tokens, uid, token)) return json({ error: 'unauthorized' }, 401);
     const q = this.sql(); const id = url.searchParams.get('id') || ''; const n = Math.floor(Number(url.searchParams.get('n')) || 0);
     const up = q.exec('SELECT upload_id, size, by, parts FROM uploads WHERE id = ?', id).toArray()[0];
     if (!up || up.by !== uid) return json({ error: 'That upload is not open any more. Start it again.' }, 404);
@@ -295,7 +302,7 @@ export class Team extends DurableObject {
   async mediaFinish(request, url) {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    if (!this.data || !tokenOk(this.data.tokens, uid, token)) return json({ error: 'unauthorized' }, 401);
     const q = this.sql(); const id = url.searchParams.get('id') || '';
     const up = q.exec('SELECT upload_id, type, name, size, by, parts FROM uploads WHERE id = ?', id).toArray()[0];
     if (!up || up.by !== uid) return json({ error: 'That upload is not open any more. Start it again.' }, 404);
@@ -319,7 +326,7 @@ export class Team extends DurableObject {
   async mediaAbort(request, url) {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    if (!this.data || !tokenOk(this.data.tokens, uid, token)) return json({ error: 'unauthorized' }, 401);
     const q = this.sql(); const id = url.searchParams.get('id') || '';
     const up = q.exec('SELECT upload_id, by FROM uploads WHERE id = ?', id).toArray()[0];
     if (up && up.by === uid) { try { await this.env.MEDIA.resumeMultipartUpload(id, up.upload_id).abort(); } catch {} q.exec('DELETE FROM uploads WHERE id = ?', id); }
@@ -386,7 +393,7 @@ export class Team extends DurableObject {
     if (request.headers.get('upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return new Response('unauthorized', { status: 401 });
+    if (!this.data || !tokenOk(this.data.tokens, uid, token)) return new Response('unauthorized', { status: 401 });
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
     pair[1].serializeAttachment({ uid });
