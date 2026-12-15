@@ -34,7 +34,7 @@ targets:
           - com.docketapp.ios.refresh
         NSPhotoLibraryUsageDescription: Docket uses the pictures and videos you pick for your profile and for posts and chat.
         NSCameraUsageDescription: Docket can use the camera to take a profile picture, or a picture or video to share.
-        NSMicrophoneUsageDescription: Docket records sound when you film a video to share.
+        NSMicrophoneUsageDescription: Docket uses the microphone to record voice messages and the sound of videos you film.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.docketapp.ios

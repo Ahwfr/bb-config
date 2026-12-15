@@ -14,7 +14,7 @@ const CH = 1048576; // files uploaded to the first version were stored in 1 MiB 
 const MAX_FILE_MB = 50;
 const DEFAULT_CAP_MB = 9000; // under the 10 GB of R2 storage that is free
 const TYPE_OK = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+_-]{0,100}$/;
-const kindOf = (type) => (/^image\//.test(type) && type !== 'image/svg+xml' ? 'image' : /^video\//.test(type) ? 'video' : 'file');
+const kindOf = (type) => (/^image\//.test(type) && type !== 'image/svg+xml' ? 'image' : /^video\//.test(type) ? 'video' : /^audio\//.test(type) ? 'audio' : 'file');
 const capBytes = (env) => { const n = Number(env.MEDIA_CAP_MB); return (n > 0 ? n : DEFAULT_CAP_MB) * 1000000; };
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f\u007f\\/:*?"<>|]/g, '_').replace(/^\.+/, '').trim().slice(0, 120);
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });

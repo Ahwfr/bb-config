@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 /// Hosts the bundled Docket page full screen.
-final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate {
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
     /// "dark" or "light": what the page is currently showing, reported by the page itself.
     private var pageScheme: String?
@@ -29,6 +29,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let web = WKWebView(frame: view.bounds, configuration: config)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.navigationDelegate = self
+        web.uiDelegate = self
         web.isOpaque = false
         web.backgroundColor = .clear
         web.scrollView.backgroundColor = .clear
@@ -88,6 +89,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             pageScheme = scheme
             setNeedsStatusBarAppearanceUpdate()
         }
+    }
+
+    // MARK: WKUIDelegate
+
+    /// Voice messages use the microphone. iOS still asks once for the app; this only stops it asking again for every recording.
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(type == .microphone ? .grant : .prompt)
     }
 
     // MARK: WKNavigationDelegate

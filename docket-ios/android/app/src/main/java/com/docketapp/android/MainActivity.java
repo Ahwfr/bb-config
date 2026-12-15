@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -29,6 +30,8 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int PICK = 41;
     private static final int ASK = 42;
+    private static final int MIC = 43;
+    private PermissionRequest micAsk;
     private boolean inFront = false;
 
     private WebView web;
@@ -89,6 +92,25 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            // Voice messages: the page may use the microphone, only our own page, and only after the user allowed it to the app.
+            @Override
+            public void onPermissionRequest(final PermissionRequest req) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        boolean mic = false;
+                        for (String r : req.getResources()) if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) mic = true;
+                        if (!mic || req.getOrigin() == null || !HOST.equals(req.getOrigin().getHost())) { req.deny(); return; }
+                        if (checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED) {
+                            req.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE });
+                        } else {
+                            if (micAsk != null) micAsk.deny();
+                            micAsk = req;
+                            requestPermissions(new String[] { "android.permission.RECORD_AUDIO" }, MIC);
+                        }
+                    }
+                });
+            }
+
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (chooser != null) chooser.onReceiveValue(null);
@@ -98,12 +120,12 @@ public class MainActivity extends Activity {
                 java.util.ArrayList<String> types = new java.util.ArrayList<String>();
                 String[] acc = p.getAcceptTypes();
                 for (int k = 0; acc != null && k < acc.length; k++) { if (acc[k] != null && acc[k].contains("/")) types.add(acc[k].trim()); }
-                if (types.isEmpty()) types.add("image/*");
+                if (types.isEmpty()) types.add("*/*");
                 i.setType("*/*");
                 i.putExtra(Intent.EXTRA_MIME_TYPES, types.toArray(new String[0]));
                 if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Choose a picture or video"), PICK);
+                    startActivityForResult(Intent.createChooser(i, "Choose a file"), PICK);
                 } catch (ActivityNotFoundException e) {
                     chooser = null;
                     cb.onReceiveValue(null);
@@ -133,6 +155,11 @@ public class MainActivity extends Activity {
             final boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
             if (ok) Alerts.schedule(this); else Alerts.off(this);
             if (web != null) web.evaluateJavascript("window.__docketAlerts && window.__docketAlerts('" + (ok ? "granted" : "denied") + "')", null);
+        } else if (req == MIC) {
+            PermissionRequest r = micAsk; micAsk = null;
+            if (r != null) {
+                if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(new String[] { PermissionRequest.RESOURCE_AUDIO_CAPTURE }); else r.deny();
+            }
         } else {
             super.onRequestPermissionsResult(req, perms, res);
         }
