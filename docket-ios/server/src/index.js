@@ -58,6 +58,13 @@ const route = (async (request, env) => {
       const u = new URL('https://team/mediaget'); u.searchParams.set('id', id);
       return teamStub(env, code).fetch(new Request(u, { method: request.method, headers: request.headers }));
     }
+    if ((p === '/api/media/start' || p === '/api/media/part' || p === '/api/media/finish' || p === '/api/media/abort') && request.method === 'POST') {
+      const code = normCode(url.searchParams.get('code'));
+      if (!validCode(code)) return json({ error: 'That code does not look right.' }, 400);
+      const u = new URL('https://team/media' + p.slice('/api/media/'.length));
+      for (const k of ['uid', 'token', 'type', 'name', 'size', 'id', 'n']) u.searchParams.set(k, url.searchParams.get(k) || '');
+      return teamStub(env, code).fetch(new Request(u, { method: 'POST', headers: { 'content-length': request.headers.get('content-length') || '0' }, body: p === '/api/media/part' ? request.body : null }));
+    }
     if (p === '/api/media' && request.method === 'POST') {
       const code = normCode(url.searchParams.get('code'));
       if (!validCode(code)) return json({ error: 'That code does not look right.' }, 400);

@@ -10,8 +10,11 @@ const rand = (n, alphabet) => {
 };
 const ID = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const CH = 1048576; // files uploaded to the first version were stored in 1 MiB pieces inside the team's database; they are still readable
-// Any file type is kept as it came, up to 50 MB. Pictures and videos are shown in the app; everything else is a download.
-const MAX_FILE_MB = 50;
+// Any file type is kept as it came, of any size the storage allows. Pictures and videos are shown in the app; everything else is a
+// download. One request can carry at most 100 MB on Cloudflare's plans, so bigger files go up in 32 MiB pieces (R2 multipart).
+const PART = 32 * 1048576; // every piece but the last is exactly this big
+const SINGLE_MAX = 90 * 1048576; // a file up to this size goes in one request
+const STALE_UPLOAD_MS = 6 * 3600000; // an unfinished upload is abandoned after this
 const DEFAULT_CAP_MB = 9000; // under the 10 GB of R2 storage that is free
 const TYPE_OK = /^[a-z0-9][a-z0-9.+-]{0,60}\/[a-z0-9][a-z0-9.+_-]{0,100}$/;
 const kindOf = (type) => (/^image\//.test(type) && type !== 'image/svg+xml' ? 'image' : /^video\//.test(type) ? 'video' : /^audio\//.test(type) ? 'audio' : 'file');
@@ -38,6 +41,10 @@ export class Team extends DurableObject {
     const path = url.pathname;
     if (path === '/ws') return this.upgrade(request, url);
     if (path === '/mediaput') return this.mediaPut(request, url);
+    if (path === '/mediastart') return this.mediaStart(request, url);
+    if (path === '/mediapart') return this.mediaPart(request, url);
+    if (path === '/mediafinish') return this.mediaFinish(request, url);
+    if (path === '/mediaabort') return this.mediaAbort(request, url);
     if (path === '/mediaget') return this.mediaGet(request, url);
     let body = {};
     if (request.method === 'POST') { try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); } }
@@ -132,6 +139,7 @@ export class Team extends DurableObject {
     if (!this.mediaReady) {
       // files: the uploaded files (the bytes are in R2). media + media_chunks: the first version stored them here.
       q.exec('CREATE TABLE IF NOT EXISTS files(id TEXT PRIMARY KEY, type TEXT, name TEXT, kind TEXT, size INTEGER, by TEXT, ts INTEGER, keep INTEGER DEFAULT 0)');
+      q.exec('CREATE TABLE IF NOT EXISTS uploads(id TEXT PRIMARY KEY, upload_id TEXT, type TEXT, name TEXT, size INTEGER, by TEXT, ts INTEGER, parts TEXT)');
       q.exec('CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, type TEXT, size INTEGER, by TEXT, ts INTEGER)');
       q.exec('CREATE TABLE IF NOT EXISTS media_chunks(id TEXT, seq INTEGER, data BLOB, PRIMARY KEY(id, seq))');
       this.mediaReady = true;
@@ -169,33 +177,55 @@ export class Team extends DurableObject {
   }
 
   // The uploaded file arrives as the raw request body.
-  async mediaPut(request, url) {
+  // Checks the caller, the file and the server-wide limits, and makes room (oldest unimportant files first) for `len` bytes.
+  // Returns { err } with a ready response, or { uid, type, name, q, freed }.
+  async admit(url, len) {
     await this.load();
     const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
-    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return { err: json({ error: 'unauthorized' }, 401) };
     let type = (url.searchParams.get('type') || '').toLowerCase().trim();
     if (!TYPE_OK.test(type)) type = 'application/octet-stream';
     const name = cleanName(url.searchParams.get('name'));
-    const len = Number(request.headers.get('content-length') || 0);
-    if (!len) return json({ error: 'Empty file.' }, 400);
-    if (len > MAX_FILE_MB * 1048576) return json({ error: 'That file is too big (up to ' + MAX_FILE_MB + ' MB).' }, 413);
+    if (!len || len < 1) return { err: json({ error: 'Empty file.' }, 400) };
     // Server-wide limits first (R2's free plan): stored bytes shared by every team, and uploads per month.
     const peek = await this.quota('/peek', {});
-    if (!peek) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
+    if (!peek) return { err: json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503) };
     const cap = Math.max(0, Math.min(capBytes(this.env), peek.cap - peek.others));
-    if (len > capBytes(this.env)) return json({ error: 'That file is bigger than the team storage.' }, 413);
+    if (len > capBytes(this.env)) return { err: json({ error: 'That file is bigger than the team storage (' + Math.round(capBytes(this.env) / 1e9) + ' GB).' }, 413) };
     const charge = await this.quota('/charge', { kind: 'a' });
-    if (!charge) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
-    if (!charge.ok) return json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429);
+    if (!charge) return { err: json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503) };
+    if (!charge.ok) return { err: json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429) };
     const q = this.sql();
+    await this.dropStale();
     // Storage full: the oldest files go first, except the ones marked important. Messages and posts always stay;
-    // their file cards just say the file was removed.
-    let used = this.usedBytes(); const freed = [];
+    // their file cards just say the file was removed. Files still being uploaded in pieces count as used.
+    let used = this.usedBytes() + this.pendingBytes(); const freed = [];
     while (used + len > cap) {
       const old = q.exec('SELECT id, size FROM files WHERE keep = 0 ORDER BY ts ASC, id ASC LIMIT 1').toArray()[0];
-      if (!old) return json({ error: cap < capBytes(this.env) ? 'The server storage is full of files marked important. Unmark some or delete a post to make room.' : 'The team storage is full of files marked important. Unmark some or delete a post to make room.' }, 507);
+      if (!old) {
+        if (freed.length) await this.afterFreed(freed);
+        return { err: json({ error: cap < capBytes(this.env) ? 'The server storage is full of files marked important. Unmark some or delete a post to make room.' : 'The team storage is full of files marked important. Unmark some or delete a post to make room.' }, 507) };
+      }
       this.dropMedia([old.id]); used -= old.size; freed.push(old.id);
     }
+    return { uid, type, name, q, freed };
+  }
+
+  pendingBytes() { return Number(this.sql().exec('SELECT COALESCE(SUM(size), 0) AS n FROM uploads').one().n) || 0; }
+
+  // Unfinished piece-by-piece uploads that nobody continued are cancelled so their pieces do not stay in R2.
+  async dropStale() {
+    const q = this.sql();
+    const old = q.exec('SELECT id, upload_id FROM uploads WHERE ts < ?', Date.now() - STALE_UPLOAD_MS).toArray();
+    for (const u of old) { try { await this.env.MEDIA.resumeMultipartUpload(u.id, u.upload_id).abort(); } catch {} q.exec('DELETE FROM uploads WHERE id = ?', u.id); }
+  }
+
+  // The uploaded file arrives as the raw request body (files up to SINGLE_MAX; bigger ones use the three calls below).
+  async mediaPut(request, url) {
+    const len = Number(request.headers.get('content-length') || 0);
+    if (len > SINGLE_MAX) return json({ error: 'That file has to be sent in pieces. Update the app and try again.' }, 413);
+    const a = await this.admit(url, len); if (a.err) return a.err;
+    const { uid, type, name, q, freed } = a;
     const id = 'm' + rand(22, ID);
     let size = 0;
     try {
@@ -214,6 +244,86 @@ export class Team extends DurableObject {
     await this.quota('/set', { bytes: this.usedBytes() });
     if (freed.length) await this.afterFreed(freed);
     return json({ id, kind, name, size });
+  }
+
+  // ---- big files: start, send each 32 MiB piece, finish ----
+  async mediaStart(request, url) {
+    const size = Math.floor(Number(url.searchParams.get('size')) || 0);
+    const a = await this.admit(url, size); if (a.err) return a.err;
+    const { uid, type, name, q, freed } = a;
+    const id = 'm' + rand(22, ID);
+    try {
+      const mp = await this.env.MEDIA.createMultipartUpload(id, { httpMetadata: { contentType: type } });
+      q.exec('INSERT INTO uploads(id, upload_id, type, name, size, by, ts, parts) VALUES(?, ?, ?, ?, ?, ?, ?, ?)', id, mp.uploadId, type, name, size, uid, Date.now(), '{}');
+    } catch (e) {
+      if (freed.length) await this.afterFreed(freed);
+      return json({ error: 'Upload could not start. Try again.' }, 400);
+    }
+    if (freed.length) await this.afterFreed(freed);
+    return json({ id, part: PART, parts: Math.ceil(size / PART) });
+  }
+
+  async mediaPart(request, url) {
+    await this.load();
+    const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
+    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    const q = this.sql(); const id = url.searchParams.get('id') || ''; const n = Math.floor(Number(url.searchParams.get('n')) || 0);
+    const up = q.exec('SELECT upload_id, size, by, parts FROM uploads WHERE id = ?', id).toArray()[0];
+    if (!up || up.by !== uid) return json({ error: 'That upload is not open any more. Start it again.' }, 404);
+    const total = Math.ceil(up.size / PART);
+    if (n < 1 || n > total) return json({ error: 'bad piece' }, 400);
+    const want = n < total ? PART : up.size - (total - 1) * PART;
+    const len = Number(request.headers.get('content-length') || 0);
+    if (len !== want) return json({ error: 'That piece has the wrong size.' }, 400);
+    const charge = await this.quota('/charge', { kind: 'a' });
+    if (!charge) return json({ error: 'The server could not check its storage limits. Try again in a moment.' }, 503);
+    if (!charge.ok) return json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429);
+    try {
+      const mp = this.env.MEDIA.resumeMultipartUpload(id, up.upload_id);
+      const fixed = new FixedLengthStream(len);
+      const piping = request.body.pipeTo(fixed.writable); piping.catch(() => {});
+      const part = await mp.uploadPart(n, fixed.readable);
+      await piping;
+      const parts = JSON.parse(up.parts || '{}'); parts[n] = part.etag;
+      q.exec('UPDATE uploads SET parts = ?, ts = ? WHERE id = ?', JSON.stringify(parts), Date.now(), id);
+      return json({ n, done: Object.keys(parts).length, of: total });
+    } catch (e) {
+      return json({ error: 'That piece failed. Try again.' }, 400);
+    }
+  }
+
+  async mediaFinish(request, url) {
+    await this.load();
+    const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
+    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    const q = this.sql(); const id = url.searchParams.get('id') || '';
+    const up = q.exec('SELECT upload_id, type, name, size, by, parts FROM uploads WHERE id = ?', id).toArray()[0];
+    if (!up || up.by !== uid) return json({ error: 'That upload is not open any more. Start it again.' }, 404);
+    const parts = JSON.parse(up.parts || '{}'); const total = Math.ceil(up.size / PART);
+    const list = []; for (let i = 1; i <= total; i++) { if (!parts[i]) return json({ error: 'Piece ' + i + ' is missing.' }, 400); list.push({ partNumber: i, etag: parts[i] }); }
+    const charge = await this.quota('/charge', { kind: 'a' });
+    if (charge && !charge.ok) return json({ error: 'The monthly upload limit of the free storage plan is used up. Uploads work again next month.' }, 429);
+    try {
+      const obj = await this.env.MEDIA.resumeMultipartUpload(id, up.upload_id).complete(list);
+      if (obj && typeof obj.size === 'number' && obj.size !== up.size) { try { await this.env.MEDIA.delete(id); } catch {} q.exec('DELETE FROM uploads WHERE id = ?', id); return json({ error: 'The file did not arrive whole. Try again.' }, 400); }
+    } catch (e) {
+      return json({ error: 'Could not finish the upload. Try again.' }, 400);
+    }
+    const kind = kindOf(up.type);
+    q.exec('DELETE FROM uploads WHERE id = ?', id);
+    q.exec('INSERT INTO files(id, type, name, kind, size, by, ts, keep) VALUES(?, ?, ?, ?, ?, ?, ?, 0)', id, up.type, up.name, kind, up.size, uid, Date.now());
+    await this.quota('/set', { bytes: this.usedBytes() });
+    return json({ id, kind, name: up.name, size: up.size });
+  }
+
+  async mediaAbort(request, url) {
+    await this.load();
+    const uid = url.searchParams.get('uid') || ''; const token = url.searchParams.get('token') || '';
+    if (!this.data || !this.data.tokens[uid] || this.data.tokens[uid] !== token) return json({ error: 'unauthorized' }, 401);
+    const q = this.sql(); const id = url.searchParams.get('id') || '';
+    const up = q.exec('SELECT upload_id, by FROM uploads WHERE id = ?', id).toArray()[0];
+    if (up && up.by === uid) { try { await this.env.MEDIA.resumeMultipartUpload(id, up.upload_id).abort(); } catch {} q.exec('DELETE FROM uploads WHERE id = ?', id); }
+    return json({ ok: true });
   }
 
   // Cards of deleted files say so, on every device.
