@@ -538,6 +538,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
         <span style="font-size:12px;color:var(--mute)">{{pfPeople}}</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">People</span>
+        <div class="card" style="padding:4px 16px;border-radius:22px;display:flex;flex-direction:column">
+          <sc-for list="{{peopleList}}" as="p" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0">
+              <span style="width:36px;height:36px;flex:none;border-radius:50%;background:{{p.bg}};display:grid;place-items:center"><span style="font-size:17px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{p.letter}}</span></span>
+              <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</div><div style="font-size:12px;color:var(--mute)">{{p.tag}}</div></div>
+              <sc-if value="{{p.canAct}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="Remove {{p.name}} from the team" onClick="{{p.remove}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600;{{p.rmStyle}}">{{p.rmLabel}}</button><button class="press" aria-label="Ban {{p.name}} from the team" onClick="{{p.ban}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600;color:var(--acc);{{p.banStyle}}">{{p.banLabel}}</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{hasBanned}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:500;color:var(--mute)">Banned names</span>
+          <sc-for list="{{bannedList}}" as="b" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:1;font-size:14px">{{b.name}}</span><button class="press" aria-label="Let {{b.name}} join again" onClick="{{b.allow}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600">Allow</button></div></sc-for></div></sc-if>
+        <sc-if value="{{isOwnerMe}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--mute)">Remove signs a person out. Ban also blocks their name from joining again. Someone with the team code could still join under a different name.</span></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:500;color:var(--mute)">Notifications</span>
         <div class="card" style="padding:8px 16px;border-radius:22px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))">
@@ -1115,6 +1130,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
         <span style="font-size:12px;color:var(--mute)">{{pfPeople}}</span>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;font-weight:500;color:var(--mute)">People</span>
+        <div class="card" style="padding:4px 16px;border-radius:22px;display:flex;flex-direction:column">
+          <sc-for list="{{peopleList}}" as="p" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0">
+              <span style="width:36px;height:36px;flex:none;border-radius:50%;background:{{p.bg}};display:grid;place-items:center"><span style="font-size:17px;line-height:1;color:rgba(42,37,34,.85);font-weight:600">{{p.letter}}</span></span>
+              <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</div><div style="font-size:12px;color:var(--mute)">{{p.tag}}</div></div>
+              <sc-if value="{{p.canAct}}" hint-placeholder-val="{{ false }}"><button class="press" aria-label="Remove {{p.name}} from the team" onClick="{{p.remove}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600;{{p.rmStyle}}">{{p.rmLabel}}</button><button class="press" aria-label="Ban {{p.name}} from the team" onClick="{{p.ban}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600;color:var(--acc);{{p.banStyle}}">{{p.banLabel}}</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{hasBanned}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:500;color:var(--mute)">Banned names</span>
+          <sc-for list="{{bannedList}}" as="b" hint-placeholder-count="1"><div style="display:flex;align-items:center;gap:12px;min-height:44px"><span style="flex:1;font-size:14px">{{b.name}}</span><button class="press" aria-label="Let {{b.name}} join again" onClick="{{b.allow}}" style="height:36px;padding:0 12px;border-radius:12px;border:1px solid rgb(var(--ln)/calc(.21*var(--lnk)));font-size:13px;font-weight:600">Allow</button></div></sc-for></div></sc-if>
+        <sc-if value="{{isOwnerMe}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--mute)">Remove signs a person out. Ban also blocks their name from joining again. Someone with the team code could still join under a different name.</span></sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:12px;font-weight:500;color:var(--mute)">Notifications</span>
         <div class="card" style="padding:8px 16px;border-radius:22px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid rgb(var(--ln)/calc(.09*var(--lnk)))">
@@ -1613,7 +1643,7 @@ function applyOp(st, uid, op, now) {
 
 // What leaves the server: members without secrets (tokens are kept in a separate map).
 function publicState(st) {
-  return { v: st.v, members: st.members, items: st.items, chat: st.chat };
+  return { v: st.v, owner: st.owner || '', members: st.members, items: st.items, chat: st.chat };
 }
 
 var PhoneComponent = (function () {
@@ -1649,7 +1679,7 @@ class Component extends DCLogic {
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
       online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
-      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, pinsOn: false, chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
+      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, pinsOn: false, owner: '', banned: [], peopleArm: '', chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
     };
     this.loadSession();
     this.S = this.state;
@@ -1706,7 +1736,7 @@ class Component extends DCLogic {
     this.team = team; this.crew = crew;
     this.size = Math.max(1, Object.keys(st.members).filter((k) => !st.members[k].bot).length);
     this.need = Math.floor(this.size / 2) + 1;
-    const out = { items, chat, members: st.members };
+    const out = { items, chat, members: st.members, owner: c.owner || '' };
     const mm = st.members[me];
     if (mm && (first || !this.profT)) { out.name = mm.name; out.avatar = mm.avatar; out.photo = mm.photo; }
     return out;
@@ -1782,7 +1812,8 @@ class Component extends DCLogic {
   // If the team is gone or this device lost its place, go back to the team screen.
   probe() {
     this.api('/api/state', { code: this.code, uid: this.uid, token: this.token }).catch((e) => {
-      if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
+      if (/removed/.test(e.message)) this.leaveTeam(e.message);
+      else if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
     });
   }
   setSession(r) {
@@ -2156,6 +2187,24 @@ class Component extends DCLogic {
     if (target === 'add') { const g = this.S.addMedia.find((x) => x.key === key); if (g && g.local) { try { URL.revokeObjectURL(g.local); } catch (e) {} } this.upd({ addMedia: this.S.addMedia.filter((x) => x.key !== key) }); }
     else { const c = this.S.chatMedia; if (c && c.key === key) { if (c.local) { try { URL.revokeObjectURL(c.local); } catch (e) {} } this.upd({ chatMedia: null }); } }
   }
+  // ---- people: the person who made the team can remove or ban members ----
+  isOwner() { return !!this.uid && this.S.owner === this.uid; }
+  async loadBans() {
+    if (!this.isOwner()) return;
+    try { const r = await this.api('/api/bans', { code: this.code, uid: this.uid, token: this.token }); this.upd({ banned: r.banned || [] }); } catch (e) {}
+  }
+  async kick(id, ban) {
+    const k = (ban ? 'b:' : 'r:') + id;
+    if (this.S.peopleArm !== k) { this.upd({ peopleArm: k }); return; }
+    this.upd({ peopleArm: '' });
+    try {
+      const r = await this.api('/api/kick', { code: this.code, uid: this.uid, token: this.token, target: id, ban: !!ban });
+      this.upd({ banned: r.banned || this.S.banned }); this.toast(ban ? 'Banned' : 'Removed');
+    } catch (e) { this.toast(e.message || 'Could not do that'); }
+  }
+  async unban(name) {
+    try { const r = await this.api('/api/unban', { code: this.code, uid: this.uid, token: this.token, name }); this.upd({ banned: r.banned || [] }); this.toast('They can join again'); } catch (e) { this.toast(e.message || 'Could not do that'); }
+  }
   // ---- message menu: hold a message (or right-click it) for Reply, Copy, Edit and Delete ----
   lpDown(e, id) {
     try { if (e.button > 0 || (e.target && e.target.closest && e.target.closest('audio,video,button,a,input,textarea'))) return; } catch (x) {}
@@ -2362,7 +2411,7 @@ class Component extends DCLogic {
 
   // ---- actions ----
   toggleExp(id) { const e = Object.assign({}, this.S.exp); e[id] = !e[id]; this.upd({ exp: e }); }
-  openSheet(kind, id) { if (kind === 'profile') this.fetchUsage(); this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
+  openSheet(kind, id) { if (kind === 'profile') { this.fetchUsage(); this.loadBans(); this.upd({ peopleArm: '' }); } this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
   // Slides the sheet (and its scrim) out, then removes it. `then` is applied once it is gone.
   closeSheet(then) {
     if (!this.S.sheet || this.S.sheetClosing) return;
@@ -2649,6 +2698,17 @@ class Component extends DCLogic {
       teamBack: () => this.upd({ screen: 'welcome', teamErr: '' }), whoBack: () => this.upd({ screen: 'team', teamErr: '' }), whoNew: () => this.joinNew(),
       whoList: (s.whoList || []).map((m) => ({ name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)], pick: () => this.joinAs(m.id) })),
       netOff: s.screen === 'app' && !s.online, netMsg: 'Offline. Changes will sync when you are back.',
+      isOwnerMe: this.isOwner(),
+      peopleList: Object.keys(s.members || {}).map((k) => s.members[k]).filter((m) => m && !m.bot).sort((a, b) => (a.id === s.owner ? -1 : b.id === s.owner ? 1 : (a.joined || 0) - (b.joined || 0))).map((m) => ({
+        name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)],
+        tag: m.id === this.uid ? (m.id === s.owner ? 'You, owner' : 'You') : m.id === s.owner ? 'Owner' : '',
+        canAct: this.isOwner() && m.id !== this.uid && m.id !== s.owner,
+        rmLabel: s.peopleArm === 'r:' + m.id ? 'Tap again' : 'Remove', banLabel: s.peopleArm === 'b:' + m.id ? 'Tap again' : 'Ban',
+        rmStyle: s.peopleArm === 'r:' + m.id ? 'background:var(--acc);color:#fff;border-color:var(--acc)' : '', banStyle: s.peopleArm === 'b:' + m.id ? 'background:var(--acc);color:#fff;border-color:var(--acc)' : '',
+        remove: () => this.kick(m.id, false), ban: () => this.kick(m.id, true),
+      })),
+      hasBanned: this.isOwner() && (s.banned || []).length > 0,
+      bannedList: (s.banned || []).map((b) => ({ name: b.shown || b.name, allow: () => this.unban(b.name) })),
       pfCode: this.fmtCode(), copyCode: () => this.copyCode(), pfPeople: this.size === 1 ? 'Just you so far. Share the code to invite people.' : this.size + ' people on this team',
       name: s.name, setName: (e) => this.upd({ name: e.target.value }),
       nameKey: (e) => { if (e.key === 'Enter' && nameOk) { if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); } },
@@ -2856,7 +2916,7 @@ class Component extends DCLogic {
       sheetY: 0, sheetDrag: false, sheetClosing: false, findFilter: 'all', exp: {},
       themePref: 'system', sysDark: false,
       online: true, teamCode: '', teamErr: '', teamBusy: false, whoList: [], clearArm: false, members: {},
-      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, pinsOn: false, chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
+      addMedia: [], mediaErr: '', recOn: false, recSec: 0, dragOn: false, msgMenu: null, delArm: false, pinsOn: false, owner: '', banned: [], peopleArm: '', chatReply: null, chatEdit: null, usage: null, upd: { state: 'idle', latest: 0, url: '', size: 0, digest: '', pct: 0, msg: '' }, chatMedia: null, chatMediaErr: '', lb: null, nfDev: 'off', nfBusy: false, nfMsg: '',
     };
     this.loadSession();
     this.S = this.state;
@@ -2913,7 +2973,7 @@ class Component extends DCLogic {
     this.team = team; this.crew = crew;
     this.size = Math.max(1, Object.keys(st.members).filter((k) => !st.members[k].bot).length);
     this.need = Math.floor(this.size / 2) + 1;
-    const out = { items, chat, members: st.members };
+    const out = { items, chat, members: st.members, owner: c.owner || '' };
     const mm = st.members[me];
     if (mm && (first || !this.profT)) { out.name = mm.name; out.avatar = mm.avatar; out.photo = mm.photo; }
     return out;
@@ -2989,7 +3049,8 @@ class Component extends DCLogic {
   // If the team is gone or this device lost its place, go back to the team screen.
   probe() {
     this.api('/api/state', { code: this.code, uid: this.uid, token: this.token }).catch((e) => {
-      if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
+      if (/removed/.test(e.message)) this.leaveTeam(e.message);
+      else if (/unauthorized|No team/.test(e.message)) this.leaveTeam('This team is not available any more.');
     });
   }
   setSession(r) {
@@ -3371,6 +3432,24 @@ class Component extends DCLogic {
     if (target === 'add') { const g = this.S.addMedia.find((x) => x.key === key); if (g && g.local) { try { URL.revokeObjectURL(g.local); } catch (e) {} } this.upd({ addMedia: this.S.addMedia.filter((x) => x.key !== key) }); }
     else { const c = this.S.chatMedia; if (c && c.key === key) { if (c.local) { try { URL.revokeObjectURL(c.local); } catch (e) {} } this.upd({ chatMedia: null }); } }
   }
+  // ---- people: the person who made the team can remove or ban members ----
+  isOwner() { return !!this.uid && this.S.owner === this.uid; }
+  async loadBans() {
+    if (!this.isOwner()) return;
+    try { const r = await this.api('/api/bans', { code: this.code, uid: this.uid, token: this.token }); this.upd({ banned: r.banned || [] }); } catch (e) {}
+  }
+  async kick(id, ban) {
+    const k = (ban ? 'b:' : 'r:') + id;
+    if (this.S.peopleArm !== k) { this.upd({ peopleArm: k }); return; }
+    this.upd({ peopleArm: '' });
+    try {
+      const r = await this.api('/api/kick', { code: this.code, uid: this.uid, token: this.token, target: id, ban: !!ban });
+      this.upd({ banned: r.banned || this.S.banned }); this.toast(ban ? 'Banned' : 'Removed');
+    } catch (e) { this.toast(e.message || 'Could not do that'); }
+  }
+  async unban(name) {
+    try { const r = await this.api('/api/unban', { code: this.code, uid: this.uid, token: this.token, name }); this.upd({ banned: r.banned || [] }); this.toast('They can join again'); } catch (e) { this.toast(e.message || 'Could not do that'); }
+  }
   // ---- message menu: hold a message (or right-click it) for Reply, Copy, Edit and Delete ----
   lpDown(e, id) {
     try { if (e.button > 0 || (e.target && e.target.closest && e.target.closest('audio,video,button,a,input,textarea'))) return; } catch (x) {}
@@ -3577,7 +3656,7 @@ class Component extends DCLogic {
 
   // ---- actions ----
   toggleExp(id) { const e = Object.assign({}, this.S.exp); e[id] = !e[id]; this.upd({ exp: e }); }
-  openSheet(kind, id) { if (kind === 'profile') this.fetchUsage(); this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
+  openSheet(kind, id) { if (kind === 'profile') { this.fetchUsage(); this.loadBans(); this.upd({ peopleArm: '' }); } this.ck = (this.ck || 0) + 1; this.upd({ sheet: kind, sheetId: id || 0, confirmDel: false, sheetY: 0, sheetDrag: false, sheetClosing: false }); }
   // Slides the sheet (and its scrim) out, then removes it. `then` is applied once it is gone.
   closeSheet(then) {
     if (!this.S.sheet || this.S.sheetClosing) return;
@@ -3864,6 +3943,17 @@ class Component extends DCLogic {
       teamBack: () => this.upd({ screen: 'welcome', teamErr: '' }), whoBack: () => this.upd({ screen: 'team', teamErr: '' }), whoNew: () => this.joinNew(),
       whoList: (s.whoList || []).map((m) => ({ name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)], pick: () => this.joinAs(m.id) })),
       netOff: s.screen === 'app' && !s.online, netMsg: 'Offline. Changes will sync when you are back.',
+      isOwnerMe: this.isOwner(),
+      peopleList: Object.keys(s.members || {}).map((k) => s.members[k]).filter((m) => m && !m.bot).sort((a, b) => (a.id === s.owner ? -1 : b.id === s.owner ? 1 : (a.joined || 0) - (b.joined || 0))).map((m) => ({
+        name: m.name, letter: m.photo && m.avatar < 0 ? '' : (m.name || '?').charAt(0).toUpperCase(), bg: m.photo && m.avatar < 0 ? 'url(' + m.photo + ') center/cover no-repeat' : this.AV[Math.max(0, m.avatar)],
+        tag: m.id === this.uid ? (m.id === s.owner ? 'You, owner' : 'You') : m.id === s.owner ? 'Owner' : '',
+        canAct: this.isOwner() && m.id !== this.uid && m.id !== s.owner,
+        rmLabel: s.peopleArm === 'r:' + m.id ? 'Tap again' : 'Remove', banLabel: s.peopleArm === 'b:' + m.id ? 'Tap again' : 'Ban',
+        rmStyle: s.peopleArm === 'r:' + m.id ? 'background:var(--acc);color:#fff;border-color:var(--acc)' : '', banStyle: s.peopleArm === 'b:' + m.id ? 'background:var(--acc);color:#fff;border-color:var(--acc)' : '',
+        remove: () => this.kick(m.id, false), ban: () => this.kick(m.id, true),
+      })),
+      hasBanned: this.isOwner() && (s.banned || []).length > 0,
+      bannedList: (s.banned || []).map((b) => ({ name: b.shown || b.name, allow: () => this.unban(b.name) })),
       pfCode: this.fmtCode(), copyCode: () => this.copyCode(), pfPeople: this.size === 1 ? 'Just you so far. Share the code to invite people.' : this.size + ' people on this team',
       name: s.name, setName: (e) => this.upd({ name: e.target.value }),
       nameKey: (e) => { if (e.key === 'Enter' && nameOk) { if (this.uid) { this.upd({ screen: 'app', name: s.name.trim() }); this.syncProfile(); } else this.upd({ screen: 'team', name: s.name.trim(), teamErr: '' }); } },

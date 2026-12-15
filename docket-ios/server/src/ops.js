@@ -186,5 +186,5 @@ export function applyOp(st, uid, op, now) {
 
 // What leaves the server: members without secrets (tokens are kept in a separate map).
 export function publicState(st) {
-  return { v: st.v, members: st.members, items: st.items, chat: st.chat };
+  return { v: st.v, owner: st.owner || '', members: st.members, items: st.items, chat: st.chat };
 }

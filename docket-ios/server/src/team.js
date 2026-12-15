@@ -58,13 +58,18 @@ export class Team extends DurableObject {
     if (path === '/create') {
       if (this.data) return json({ error: 'exists' }, 409);
       const st = emptyState(); const uid = 'u' + rand(9, ID); const token = rand(32, ID);
-      addMember(st, uid, body, now);
+      addMember(st, uid, body, now); st.owner = uid;
       this.data = { st, tokens: { [uid]: token }, created: now };
       await this.save();
       return json({ uid, token });
     }
     if (!this.data) return json({ error: 'No team with that code.' }, 404);
     const { st, tokens } = this.data;
+    // The owner is whoever made the team; teams made before owners existed go to their earliest member.
+    if (!st.owner) {
+      const first = Object.values(st.members).filter((m) => !m.bot).sort((a, b) => (a.joined || 0) - (b.joined || 0))[0];
+      if (first) { st.owner = first.id; await this.save(); }
+    }
 
     if (path === '/join') {
       if (body.as) {
@@ -76,6 +81,7 @@ export class Team extends DurableObject {
       if (body.name == null) {
         return json({ members: Object.values(st.members).filter((m) => !m.bot).map((m) => ({ id: m.id, name: m.name, avatar: m.avatar, photo: m.photo })) });
       }
+      if ((this.data.banned || []).some((b) => b.name === String(body.name).trim().slice(0, 18).toLowerCase())) return json({ error: 'You cannot join this team.' }, 403);
       // The same name as a member who is already here signs in as that member (a new token; their other devices stay signed in).
       const again = Object.values(st.members).find((m) => !m.bot && sameName(m.name, String(body.name).slice(0, 18)));
       if (again) { const token = rand(32, ID); addToken(tokens, again.id, token); await this.save(); return json({ uid: again.id, token, back: true }); }
@@ -86,7 +92,7 @@ export class Team extends DurableObject {
     }
 
     if (path === '/state') {
-      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
+      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: (this.data.removed || {})[body.uid] ? 'You were removed from this team.' : 'unauthorized' }, 401);
       return json(publicState(st));
     }
 
@@ -94,6 +100,27 @@ export class Team extends DurableObject {
       if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
       const q = this.sql();
       return json({ used: this.usedBytes(), cap: capBytes(this.env), files: Number(q.exec('SELECT COUNT(*) AS n FROM files').one().n) || 0, kept: Number(q.exec('SELECT COALESCE(SUM(size), 0) AS n FROM files WHERE keep = 1').one().n) || 0 });
+    }
+
+    if (path === '/kick' || path === '/unban' || path === '/bans') {
+      if (!tokenOk(tokens, body.uid, body.token)) return json({ error: 'unauthorized' }, 401);
+      if (st.owner !== body.uid) return json({ error: 'Only the person who made the team can do that.' }, 403);
+      const lower = (x) => String(x || '').trim().slice(0, 18).toLowerCase();
+      if (!this.data.banned) this.data.banned = [];
+      if (path === '/bans') return json({ banned: this.data.banned });
+      if (path === '/unban') { this.data.banned = this.data.banned.filter((b) => b.name !== lower(body.name)); await this.save(); return json({ banned: this.data.banned }); }
+      const t = st.members[body.target];
+      if (!t || t.bot) return json({ error: 'No such member.' }, 404);
+      if (t.id === st.owner) return json({ error: 'You cannot remove yourself.' }, 400);
+      delete st.members[t.id]; delete tokens[t.id]; if (this.data.subs) delete this.data.subs[t.id];
+      if (!this.data.removed) this.data.removed = {}; this.data.removed[t.id] = now;
+      for (const it of st.items) { if (it.claimedBy === t.id) it.claimedBy = ''; if (it.votes) delete it.votes[t.id]; }
+      if (body.ban && lower(t.name)) this.data.banned.push({ name: lower(t.name), shown: String(t.name).slice(0, 18), ts: now });
+      st.v = (st.v || 0) + 1;
+      await this.save();
+      for (const ws of this.ctx.getWebSockets()) { try { const a = ws.deserializeAttachment() || {}; if (a.uid === t.id) ws.close(4001, 'removed'); } catch {} }
+      this.broadcast();
+      return json({ ok: true, banned: this.data.banned });
     }
 
     if (path === '/notes' || path === '/pushkey' || path === '/pushsub' || path === '/pushunsub') {

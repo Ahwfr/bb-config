@@ -95,6 +95,10 @@ const route = (async (request, env) => {
       const out = await r.json();
       return json(r.ok ? { code, ...out } : out, r.status);
     }
+    if (p === '/api/kick' || p === '/api/unban' || p === '/api/bans') {
+      const r = await teamStub(env, code).fetch(inner(p.slice(4), body));
+      return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    }
     if (p === '/api/usage') {
       const r = await teamStub(env, code).fetch(inner('/usage', body));
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

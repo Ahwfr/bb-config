@@ -1,0 +1,31 @@
+const B='http://127.0.0.1:8787'; let fails=0; const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n); if(!c)fails++;};
+const post=(p,b)=>fetch(B+p,{method:'POST',body:JSON.stringify(b)}).then(async r=>({s:r.status,j:await r.json().catch(()=>({}))}));
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const own=(await post('/api/team',{name:'Owner'})).j; const code=own.code;
+const bob=(await post('/api/join',{code,name:'Bob'})).j, eve=(await post('/api/join',{code,name:'Eve'})).j;
+const open=(w)=>new Promise((res)=>{const ws=new WebSocket(`ws://127.0.0.1:8787/api/ws?code=${code}&uid=${w.uid}&token=${w.token}`);const st={ws,last:null,closed:null};ws.onmessage=(e)=>{st.last=JSON.parse(e.data).state;};ws.onclose=(e)=>{st.closed=e.code};ws.onopen=()=>res(st);ws.onerror=()=>res(null);});
+const wo=await open(own), wb=await open(bob), we=await open(eve); await sleep(300);
+ok('state names the owner', wo.last.owner===own.uid && wb.last.owner===own.uid);
+const k=(who,target,ban)=>post('/api/kick',{code,uid:who.uid,token:who.token,target,ban});
+ok('a member cannot remove anyone', (await k(bob,eve.uid,false)).s===403);
+ok('owner cannot remove themselves', (await k(own,own.uid,false)).s===400);
+ok('unknown member 404', (await k(own,'unope',false)).s===404);
+// bob claims a fix, then is removed
+wb.ws.send(JSON.stringify({t:'op',id:'a',op:{op:'add',item:{id:5,kind:'fix',title:'x',size:'M',area:'Other'}}})); await sleep(200);
+wb.ws.send(JSON.stringify({t:'op',id:'b',op:{op:'set',id:5,set:{claimedBy:bob.uid}}})); await sleep(300);
+ok('bob has claimed the fix', wo.last.items[0].claimedBy===bob.uid);
+let r=await k(own,bob.uid,false); await sleep(500);
+ok('owner removes Bob', r.s===200 && !wo.last.members[bob.uid] && Object.keys(wo.last.members).length===2);
+ok("Bob's claim is released", wo.last.items[0].claimedBy==='');
+ok("Bob's live connection is closed", wb.closed===4001);
+ok("Bob's token no longer works", (await post('/api/usage',{code,uid:bob.uid,token:bob.token})).s===401);
+const st=await post('/api/state',{code,uid:bob.uid,token:bob.token}); ok('Bob is told he was removed', st.s===401 && /removed/.test(st.j.error));
+const again=(await post('/api/join',{code,name:'Bob'})); ok('a removed (not banned) person can join again as new', again.s===200 && again.j.uid!==bob.uid);
+// ban eve
+r=await k(own,eve.uid,true); ok('owner bans Eve', r.s===200 && r.j.banned.length===1 && r.j.banned[0].name==='eve');
+const rj=await post('/api/join',{code,name:' EVE '}); ok('banned name cannot join (any case)', rj.s===403 && /cannot join/.test(rj.j.error));
+ok('ban list for the owner', (await post('/api/bans',{code,uid:own.uid,token:own.token})).j.banned.length===1);
+ok('members cannot read the ban list', (await post('/api/bans',{code,uid:again.j.uid,token:again.j.token})).s===403);
+ok('owner unbans', (await post('/api/unban',{code,uid:own.uid,token:own.token,name:'Eve'})).j.banned.length===0);
+ok('unbanned name can join', (await post('/api/join',{code,name:'Eve'})).s===200);
+console.log(fails?fails+' FAILED':'ALL PASSED'); process.exit(fails?1:0);
